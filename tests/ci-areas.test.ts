@@ -61,6 +61,21 @@ it('solo documentación y evidencia generada omiten Verify',()=>{
  ])).toEqual({...full,e2e:[],full:false,docsOnly:true})
 })
 
+it('las notas Markdown directas de docs/releases omiten Verify',()=>{
+ expect(classifyPaths(['docs/releases/v0.1.0-alpha.4.md']))
+  .toEqual({...full,e2e:[],full:false,docsOnly:true})
+})
+
+it.each(['docs/releases/anexos/nota.md','docs/releases/v0.1.0-alpha.4.json'])(
+ 'la excepción documental no se amplía a %s',path=>{
+  expect(classifyPaths([path])).toEqual(full)
+ })
+
+it('unas notas de versión no amplían ni ocultan el área del código modificado',()=>{
+ expect(classifyPaths(['docs/releases/v0.1.0-alpha.4.md','src/renderer/components/MarkdownToolbar.svelte']))
+  .toEqual({...full,e2e:['shell','md'],full:false})
+})
+
 it('una captura no amplía un cambio Markdown y una unitaria impide omitir Verify',()=>{
  const evidence='docs/evidence/captura.png'
  expect(classifyPaths(['src/renderer/lib/markdown-commands.ts',evidence])).toEqual({...full,e2e:['shell','md'],full:false})
