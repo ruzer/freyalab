@@ -82,7 +82,7 @@ const unitFixtures=new Set([
   'docs/evidence/seg-s2e-2026-10-30/custom-style-invalid.docx',
   'docs/evidence/i18n-01-baseline-2026-10-28.json',
 ])
-const documentation=/^(?:[^/]+\.md|docs\/[^/]+\.md|docs\/(?:audit|stories)\/.+\.md|docs\/evidence\/.+|docs\/design\/[^/]+\.(?:html|md))$/
+const documentation=/^(?:[^/]+\.md|docs\/[^/]+\.md|docs\/(?:audit|stories)\/.+\.md|docs\/releases\/[^/]+\.md|docs\/evidence\/.+|docs\/design\/[^/]+\.(?:html|md))$/
 // CSV usa workers y una ventana analítica que deben resolverse también desde el paquete.
 const packagePath=/^(?:package(?:-lock)?\.json$|electron\.vite\.config\.ts$|electron-builder\.[^/]+$|(?:build|src\/(?:main|preload))\/)/
 const specPath=/^tests\/e2e\/.+\.spec\.ts$/
