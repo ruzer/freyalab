@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {expect,it} from 'vitest'
 import {areaCommand} from '../scripts/ci-e2e-area.mjs'
+import {evaluateGate,type GateJob} from '../scripts/ci-gate.mjs'
 import {expression,matrix,verifySteps,workflow,type MatrixJob} from './helpers/ci-workflow'
 
 const executable='release/win-unpacked/FreyaLab.exe'
@@ -54,14 +55,10 @@ function command(name:string,values:ReturnType<typeof context>){
  return run.replace(/\$\{\{([\s\S]*?)\}\}/g,(_,code:string)=>String(expression(code,values)??'')).trim().split(/\s+/)
 }
 
-function gatePatterns(){
- const gate=workflow.split('\n  gate:\n')[1]
- if(!gate)throw new Error('Falta Gate.')
- const patterns=gate.match(/case "\$AREAS_RESULT\/\$DOCS_ONLY\/\$VERIFY_RESULT\/\$UBUNTU_SHELL_MD\/\$UBUNTU_CSV\/\$WINDOWS_SHELL_MD\/\$WINDOWS_CSV\/\$MACOS_SHELL_MD\/\$MACOS_CSV" in\n\s+([^\n]+)\) exit 0 ;;/)?.[1]
- if(!patterns)throw new Error('Falta la condición de aceptación del Gate real.')
- const fallback=gate.split(/\n\s*esac\n/)[1]
- if(!fallback||!/^\s*exit 1\s*$/m.test(fallback)||/^\s*exit 0\b/m.test(fallback))throw new Error('Gate debe rechazar los estados no aceptados.')
- return patterns.split('|')
+function gateState(){
+ const env:Record<string,string>={AREAS_RESULT:'success',DOCS_ONLY:'false',VERIFY_RESULT:'success',PACKAGE_REQUIRED:'true',UBUNTU_SHELL_MD:'passed',UBUNTU_CSV:'passed',WINDOWS_SHELL_MD:'passed',WINDOWS_CSV:'passed',MACOS_SHELL_MD:'passed',MACOS_CSV:'passed'}
+ const jobs:GateJob[]=[{name:'Calculate PR areas',status:'completed',conclusion:'success'},...matrix('pull_request',true).map(job=>({name:`Verify ${job.os} (${job.part})`,status:'completed',conclusion:'success',runner_name:job.os,runner_id:1,steps:[]}))]
+ return {env,jobs}
 }
 
 it.each(cases)('Windows %s paquete=%s reparte rápidas y conserva serial y paquete una sola vez',(event,pack)=>{
@@ -161,7 +158,8 @@ it('cada confirmación Windows solo la puede producir su propia parte aprobada',
 })
 
 it.each(['failure','cancelled','skipped'])('Gate rechaza Verify %s aunque ambas partes Windows hayan producido passed',result=>{
- expect(gatePatterns()).not.toContain(`success/false/${result}/passed/passed/passed/passed/passed/passed`)
+ const {env,jobs}=gateState()
+ expect(evaluateGate({...env,VERIFY_RESULT:result},jobs).ok).toBe(false)
 })
 
 it('Gate exige las seis partes de Ubuntu, Windows y ARM; documentación conserva su excepción',()=>{
@@ -174,12 +172,13 @@ it('Gate exige las seis partes de Ubuntu, Windows y ARM; documentación conserva
  expect(condition).toBeDefined()
  expect(expression<boolean>(condition!,{github:{event_name:'pull_request'}})).toBe(true)
  expect(expression<boolean>(condition!,{github:{event_name:'push'}})).toBe(false)
- const accepted=gatePatterns()
- expect(accepted).toEqual(['success/true/skipped//////','success/false/success/passed/passed/passed/passed/passed/passed'])
- for(const index of [3,4,5,6,7,8])for(const missing of ['','failure','cancelled','skipped']){
-  const values=['success','false','success','passed','passed','passed','passed','passed','passed']
-  values[index]=missing
-  expect(accepted).not.toContain(values.join('/'))
+ const {env,jobs}=gateState()
+ expect(evaluateGate(env,jobs).ok).toBe(true)
+ const keys=['UBUNTU_SHELL_MD','UBUNTU_CSV','WINDOWS_SHELL_MD','WINDOWS_CSV','MACOS_SHELL_MD','MACOS_CSV']
+ const docs={...env,DOCS_ONLY:'true',VERIFY_RESULT:'skipped',...Object.fromEntries(keys.map(key=>[key,'']))}
+ expect(evaluateGate(docs,[jobs[0]]).ok).toBe(true)
+ for(const key of keys)for(const missing of ['','failure','cancelled','skipped']){
+  expect(evaluateGate({...env,[key]:missing},jobs).ok).toBe(false)
  }
- expect(accepted).not.toContain('failure/false/success/passed/passed/passed/passed/passed/passed')
+ expect(evaluateGate({...env,AREAS_RESULT:'failure'},jobs).ok).toBe(false)
 })
