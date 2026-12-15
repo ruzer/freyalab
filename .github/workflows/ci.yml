@@ -82,7 +82,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       FREYALAB_E2E_FAST_WORKERS: ${{ matrix.os == 'macos-15' && '2' || '1' }}
-    # Gate exige la confirmación de las tres plataformas, incluso si una queda cancelada en cola.
+    # Cada parte aprobada aporta su confirmación; Gate coteja con la API las cancelaciones ARM sin máquina.
     outputs:
       ubuntu_shell_md: ${{ github.event_name == 'pull_request' && matrix.os == 'ubuntu-24.04' && matrix.part == 'shell-md' && job.status == 'success' && 'passed' || '' }}
       ubuntu_csv: ${{ github.event_name == 'pull_request' && matrix.os == 'ubuntu-24.04' && (matrix.part == 'csv' || matrix.part == 'csv-package') && job.status == 'success' && 'passed' || '' }}
@@ -225,9 +225,19 @@ jobs:
     needs: [areas, verify]
     if: ${{ always() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
       - name: Require the plan and its expected verification
         env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PACKAGE_REQUIRED: ${{ needs.areas.outputs.package }}
           AREAS_RESULT: ${{ needs.areas.result }}
           DOCS_ONLY: ${{ needs.areas.outputs.docs_only }}
           VERIFY_RESULT: ${{ needs.verify.result }}
@@ -237,9 +247,4 @@ jobs:
           WINDOWS_CSV: ${{ needs.verify.outputs.windows_csv }}
           MACOS_SHELL_MD: ${{ needs.verify.outputs.macos_shell_md }}
           MACOS_CSV: ${{ needs.verify.outputs.macos_csv }}
-        run: |
-          case "$AREAS_RESULT/$DOCS_ONLY/$VERIFY_RESULT/$UBUNTU_SHELL_MD/$UBUNTU_CSV/$WINDOWS_SHELL_MD/$WINDOWS_CSV/$MACOS_SHELL_MD/$MACOS_CSV" in
-            success/true/skipped//////|success/false/success/passed/passed/passed/passed/passed/passed) exit 0 ;;
-          esac
-          echo "Gate falló. Áreas: $AREAS_RESULT. Solo documentación: ${DOCS_ONLY:-sin plan}. Matriz: $VERIFY_RESULT. Ubuntu shell/md: ${UBUNTU_SHELL_MD:-sin éxito}. Ubuntu CSV: ${UBUNTU_CSV:-sin éxito}. Windows shell/md: ${WINDOWS_SHELL_MD:-sin éxito}. Windows CSV: ${WINDOWS_CSV:-sin éxito}. macOS shell/md: ${MACOS_SHELL_MD:-sin éxito}. macOS CSV: ${MACOS_CSV:-sin éxito}."
-          exit 1
+        run: node scripts/ci-gate.mjs
