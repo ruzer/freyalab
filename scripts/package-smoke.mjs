@@ -38,8 +38,9 @@ await withCleanup(async () => {
         await cp(join(mount, app), install, { recursive: true, verbatimSymlinks: true })
         return install
       }, () => run('hdiutil', ['detach', mount]))
+      run('codesign', ['--verify', '--deep', '--strict', install])
       smoke(join(install, 'Contents', 'MacOS', 'FreyaLab'), name)
-      results.push({ artifact: name, extractionOrInstallation: 'passed: copied application with preserved symlinks; source DMG detached before launch', packagedExecution: 'passed', userGatekeeperTest: 'pending manual check; no commercial signature/notarization' })
+      results.push({ artifact: name, extractionOrInstallation: 'passed: copied application with preserved symlinks; source DMG detached before launch', codeSignature: 'passed: codesign --verify --deep --strict', packagedExecution: 'passed', userGatekeeperTest: 'pending manual check; no commercial signature/notarization' })
     }
   } else if (process.platform === 'win32') {
     const installers = files.filter(name => name.endsWith('.exe') && !name.toLowerCase().includes('uninstall'))

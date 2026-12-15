@@ -1,0 +1,10 @@
+Prueba antes de cambiar mac.identity (null), sobre el DMG ARM original del candidato 49471713406.
+Comando: node "$WORKTREE/scripts/package-smoke.mjs" (cwd con release/ apuntando al DMG original).
+DMG montado solo lectura, app copiada conservando enlaces, DMG desmontado antes de verificar.
+
+$APP: code has no resources but signature indicates they must be present
+Error: Command failed: codesign --verify --deep --strict $APP
+status: 1
+
+Playwright no se ejecuta: la nueva comprobación bloquea primero la firma inválida.
+Node.js v24.22.1

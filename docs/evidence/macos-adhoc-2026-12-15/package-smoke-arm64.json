@@ -1,0 +1,14 @@
+{
+  "platform": "darwin",
+  "arch": "arm64",
+  "results": [
+    {
+      "artifact": "FreyaLab-0.1.0-alpha.4-mac-arm64.dmg",
+      "extractionOrInstallation": "passed: copied application with preserved symlinks; source DMG detached before launch",
+      "codeSignature": "passed: codesign --verify --deep --strict",
+      "packagedExecution": "passed",
+      "userGatekeeperTest": "pending manual check; no commercial signature/notarization"
+    }
+  ],
+  "completedAt": "2026-12-15T13:55:11.710Z"
+}
