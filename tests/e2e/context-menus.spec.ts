@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {closeElectron} from './close-electron'
 import {traceElectronFailure} from './electron-trace'
-import {openAnalysis} from './panel'
+import {openAnalysis,showTable} from './panel'
 import {runApplicationMenu} from './application-menu'
 
 let app:ElectronApplication,page:Page,folder:string,files:string,csv:string,markdown:string,stopTrace:()=>Promise<void>
@@ -109,7 +109,8 @@ test('SIM-1h texto simple, Mermaid, CSV Texto y SQL comparten edición contextua
  }
  await page.getByRole('tab',{name:'encuesta.csv',exact:true}).click();await page.getByRole('group',{name:'Vista del CSV',exact:true}).getByRole('button',{name:'Texto',exact:true}).click()
  const csvEditor=page.getByRole('textbox',{name:'Editor CSV como texto',exact:true});await expect(csvEditor).toBeVisible();await csvEditor.focus();await csvEditor.press('Shift+F10');expect(await structure(rootMenu())).toEqual(expected);await page.keyboard.press('Escape');await expect(csvEditor).toBeFocused()
- await page.getByRole('group',{name:'Vista del CSV',exact:true}).getByRole('button',{name:'Tabla',exact:true}).click();await openAnalysis(page,'SQL')
+ // La tabla solo aparece al terminar la recarga; antes, Analizar se rechaza («Espera a que termine la recarga»).
+ await page.getByRole('group',{name:'Vista del CSV',exact:true}).getByRole('button',{name:'Tabla',exact:true}).click();await showTable(page);await openAnalysis(page,'SQL')
  const sql=page.getByRole('textbox',{name:'Consulta SQL',exact:true});await expect(sql).toBeVisible();await sql.focus();await sql.press('Shift+F10');expect(await structure(rootMenu())).toEqual(expected);await page.keyboard.press('Escape');await expect(sql).toBeFocused()
  expect((await page.evaluate(()=>window.freya.documents())).every(doc=>!doc.dirty)).toBe(true)
 })
