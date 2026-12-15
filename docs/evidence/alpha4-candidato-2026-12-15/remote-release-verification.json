@@ -1,0 +1,73 @@
+{
+  "verifiedAt": "2026-12-15T08:04:56.762408+00:00",
+  "releaseId": 482835567,
+  "url": "https://github.com/ruzer/freyalab/releases/tag/untagged-00a873fd504960856598",
+  "title": "FreyaLab v0.1.0-alpha.4",
+  "tag": "v0.1.0-alpha.4",
+  "targetCommitish": "2caed46fdde6a79e3a141658c7e24067941b2dce",
+  "draft": true,
+  "prerelease": true,
+  "publishedAt": null,
+  "bodyMatchesApprovedNotes": true,
+  "assets": [
+    {
+      "id": 883917815,
+      "name": "FreyaLab-0.1.0-alpha.4-linux-amd64.deb",
+      "bytes": 170248428,
+      "sha256": "e87c9ced4686e8fafa82d40d22fdb0b2ec37f70af9c3df7c1eadb80ccf14153b",
+      "remoteDigestMatches": true
+    },
+    {
+      "id": 883917801,
+      "name": "FreyaLab-0.1.0-alpha.4-linux-x86_64.AppImage",
+      "bytes": 215566361,
+      "sha256": "115cde7d1c6f5a902f4f96ddb68cd18d52e1a77400a55064105db25c2c942e9a",
+      "remoteDigestMatches": true
+    },
+    {
+      "id": 883917802,
+      "name": "FreyaLab-0.1.0-alpha.4-mac-arm64.dmg",
+      "bytes": 225356200,
+      "sha256": "f3e53b5ba504323edd40abd9194453f905ba09e2ea4505d52715624bd7d6e242",
+      "remoteDigestMatches": true
+    },
+    {
+      "id": 883917799,
+      "name": "FreyaLab-0.1.0-alpha.4-mac-x64.dmg",
+      "bytes": 229104344,
+      "sha256": "c9dabedf78b7d395b61ad1d22d06030b16890a949e60488102a9a8bc6a585450",
+      "remoteDigestMatches": true
+    },
+    {
+      "id": 883917818,
+      "name": "FreyaLab-0.1.0-alpha.4-win-x64.exe",
+      "bytes": 179741821,
+      "sha256": "1342030ae5d667232bd6cf18af1a4ca1d8a0ee8d5b1e92888d5b311eaae6962b",
+      "remoteDigestMatches": true
+    },
+    {
+      "id": 883998190,
+      "name": "RELEASE-EVIDENCE.md",
+      "bytes": 10605,
+      "sha256": "b2792a72fde9d988235d34dfc02325df8f08651db3c228f00581e9dcd0d0938f",
+      "remoteDigestMatches": true
+    },
+    {
+      "id": 883997965,
+      "name": "SHA256SUMS.txt",
+      "bytes": 521,
+      "sha256": "c4d4eb189f936f72e168ca92f5eba6191f88f5cdb0ca9d6e191bddd65569acce",
+      "remoteDigestMatches": true
+    },
+    {
+      "id": 883998114,
+      "name": "VERIFICATION.json",
+      "bytes": 23573,
+      "sha256": "1951306dc601abf23fa65733660b1e91026f5cfd5759447f5e2b05d749a756f6",
+      "remoteDigestMatches": true
+    }
+  ],
+  "alpha3Unchanged": true,
+  "tagReferenceExists": false,
+  "publication": "not performed"
+}

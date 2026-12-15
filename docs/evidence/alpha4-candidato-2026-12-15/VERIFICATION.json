@@ -1,0 +1,649 @@
+{
+  "version": "0.1.0-alpha.4",
+  "commit": "2caed46fdde6a79e3a141658c7e24067941b2dce",
+  "mainCI": "https://github.com/ruzer/freyalab/actions/runs/49445268532",
+  "intelManualCI": "https://github.com/ruzer/freyalab/actions/runs/49446310584",
+  "intelCI": "https://github.com/ruzer/freyalab/actions/runs/49457716563",
+  "candidate": "https://github.com/ruzer/freyalab/actions/runs/49471713406",
+  "artifacts": [
+    {
+      "artifact": "FreyaLab-0.1.0-alpha.4-linux-amd64.deb",
+      "platform": "linux",
+      "arch": "x64",
+      "bytes": 170248428,
+      "sha256": "e87c9ced4686e8fafa82d40d22fdb0b2ec37f70af9c3df7c1eadb80ccf14153b",
+      "candidateArtifactId": 16847418363,
+      "candidateArtifactName": "candidate-ubuntu-x64-2caed46fdde6a79e3a141658c7e24067941b2dce",
+      "extractionOrInstallation": "passed: apt installation",
+      "packagedExecution": "passed",
+      "candidateHashMatches": true,
+      "stagingHashMatches": true,
+      "smoke": {
+        "passed": 10,
+        "skipped": 0,
+        "failed": 0,
+        "flaky": 0,
+        "retryAttempts": 0
+      },
+      "desktopIntegration": "pending manual desktop check"
+    },
+    {
+      "artifact": "FreyaLab-0.1.0-alpha.4-linux-x86_64.AppImage",
+      "platform": "linux",
+      "arch": "x64",
+      "bytes": 215566361,
+      "sha256": "115cde7d1c6f5a902f4f96ddb68cd18d52e1a77400a55064105db25c2c942e9a",
+      "candidateArtifactId": 16847418363,
+      "candidateArtifactName": "candidate-ubuntu-x64-2caed46fdde6a79e3a141658c7e24067941b2dce",
+      "extractionOrInstallation": "passed: AppImage extraction",
+      "packagedExecution": "passed",
+      "candidateHashMatches": true,
+      "stagingHashMatches": true,
+      "smoke": {
+        "passed": 10,
+        "skipped": 0,
+        "failed": 0,
+        "flaky": 0,
+        "retryAttempts": 0
+      },
+      "desktopIntegration": "pending manual desktop check"
+    },
+    {
+      "artifact": "FreyaLab-0.1.0-alpha.4-mac-arm64.dmg",
+      "platform": "darwin",
+      "arch": "arm64",
+      "bytes": 225356200,
+      "sha256": "f3e53b5ba504323edd40abd9194453f905ba09e2ea4505d52715624bd7d6e242",
+      "candidateArtifactId": 16848138088,
+      "candidateArtifactName": "candidate-macos-arm64-2caed46fdde6a79e3a141658c7e24067941b2dce",
+      "extractionOrInstallation": "passed: copied application with preserved symlinks; source DMG detached before launch",
+      "packagedExecution": "passed",
+      "candidateHashMatches": true,
+      "stagingHashMatches": true,
+      "smoke": {
+        "passed": 10,
+        "skipped": 0,
+        "failed": 0,
+        "flaky": 0,
+        "retryAttempts": 0
+      },
+      "userGatekeeperTest": "pending manual check; no commercial signature/notarization"
+    },
+    {
+      "artifact": "FreyaLab-0.1.0-alpha.4-mac-x64.dmg",
+      "platform": "darwin",
+      "arch": "x64",
+      "bytes": 229104344,
+      "sha256": "c9dabedf78b7d395b61ad1d22d06030b16890a949e60488102a9a8bc6a585450",
+      "candidateArtifactId": 16847229678,
+      "candidateArtifactName": "candidate-macos-x64-2caed46fdde6a79e3a141658c7e24067941b2dce",
+      "extractionOrInstallation": "passed: copied application with preserved symlinks; source DMG detached before launch",
+      "packagedExecution": "passed",
+      "candidateHashMatches": true,
+      "stagingHashMatches": true,
+      "smoke": {
+        "passed": 10,
+        "skipped": 0,
+        "failed": 0,
+        "flaky": 0,
+        "retryAttempts": 0
+      },
+      "userGatekeeperTest": "pending manual check; no commercial signature/notarization"
+    },
+    {
+      "artifact": "FreyaLab-0.1.0-alpha.4-win-x64.exe",
+      "platform": "win32",
+      "arch": "x64",
+      "bytes": 179741821,
+      "sha256": "1342030ae5d667232bd6cf18af1a4ca1d8a0ee8d5b1e92888d5b311eaae6962b",
+      "candidateArtifactId": 16847238317,
+      "candidateArtifactName": "candidate-windows-x64-2caed46fdde6a79e3a141658c7e24067941b2dce",
+      "extractionOrInstallation": "passed: silent installation and uninstallation in temporary directory",
+      "packagedExecution": "passed",
+      "candidateHashMatches": true,
+      "stagingHashMatches": true,
+      "smoke": {
+        "passed": 10,
+        "skipped": 0,
+        "failed": 0,
+        "flaky": 0,
+        "retryAttempts": 0
+      },
+      "userSmartScreenTest": "pending manual check; unsigned alpha"
+    }
+  ],
+  "qualification": {
+    "mainPush": {
+      "run": 49445268532,
+      "url": "https://github.com/ruzer/freyalab/actions/runs/49445268532",
+      "sha": "2caed46fdde6a79e3a141658c7e24067941b2dce",
+      "event": "push",
+      "attempt": 1,
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "Verify macos-15 (csv)",
+          "id": 152204673665,
+          "durationSeconds": 1963,
+          "unit": null,
+          "fast": {
+            "passed": 497,
+            "skipped": 0,
+            "flaky": 0,
+            "seconds": 1901,
+            "retryLines": [],
+            "omissions": []
+          },
+          "serial": null,
+          "package": null,
+          "retryLines": [],
+          "initialFailureLines": []
+        },
+        {
+          "name": "Verify macos-15 (package)",
+          "id": 152204673333,
+          "durationSeconds": 1085,
+          "unit": null,
+          "fast": null,
+          "serial": null,
+          "package": {
+            "passed": 114,
+            "skipped": 1,
+            "flaky": 0,
+            "seconds": 985,
+            "retryLines": [],
+            "omissions": [
+              "-    1 [shell] › tests/e2e/commands.spec.ts:49:1 › APP-01 M4: Word se descubre al iniciar y el menú exporta un DOCX real sin abrir la barra"
+            ]
+          },
+          "retryLines": [],
+          "initialFailureLines": []
+        },
+        {
+          "name": "Verify macos-15 (shell-md)",
+          "id": 152204673825,
+          "durationSeconds": 1723,
+          "unit": {
+            "passed": 3350,
+            "skipped": 11,
+            "flaky": 0,
+            "seconds": 110,
+            "retryLines": [],
+            "omissions": [
+              "↓ tests/pandoc-real.test.ts (9 tests | 9 skipped)",
+              "✓ tests/package-smoke.test.ts (2 tests | 1 skipped) 5ms",
+              "↓ tests/files-windows-rename-native.test.ts (1 test | 1 skipped)"
+            ]
+          },
+          "fast": {
+            "passed": 366,
+            "skipped": 7,
+            "flaky": 0,
+            "seconds": 1128,
+            "retryLines": [],
+            "omissions": [
+              "-   28 [shell] › tests/e2e/commands.spec.ts:49:1 › APP-01 M4: Word se descubre al iniciar y el menú exporta un DOCX real sin abrir la barra",
+              "-  146 [md] › tests/e2e/academic-word.spec.ts:48:1 › AC-04 D1/D2 · reporte real en DOCX, HTML y PDF con fuentes, índices, figuras y páginas",
+              "-  147 [md] › tests/e2e/academic-word.spec.ts:98:40 › SEG-S2a · metadatos XML imposibles conservan el documento",
+              "-  148 [md] › tests/e2e/academic-word.spec.ts:98:40 › SEG-S2a · estilos y metadatos XML imposibles conservan el documento",
+              "-  149 [md] › tests/e2e/academic-word.spec.ts:145:1 › SEG-S2a · sustitutos sueltos de custom-style se exportan como U+FFFD sin alterar el original",
+              "-  150 [md] › tests/e2e/academic-word.spec.ts:169:1 › SEG-S2b · límites nombran el campo en español e inglés sin DOCX parcial ni pérdida de texto",
+              "-  151 [md] › tests/e2e/academic-word.spec.ts:208:1 › SEG-S2d · Pandoc real avisa del TeX degradado y el control limpio conserva el resultado habitual"
+            ]
+          },
+          "serial": {
+            "passed": 74,
+            "skipped": 0,
+            "flaky": 0,
+            "seconds": 387,
+            "retryLines": [],
+            "omissions": []
+          },
+          "package": null,
+          "retryLines": [],
+          "initialFailureLines": []
+        },
+        {
+          "name": "Verify ubuntu-24.04 (csv-package)",
+          "id": 152204673520,
+          "durationSeconds": 1818,
+          "unit": null,
+          "fast": {
+            "passed": 497,
+            "skipped": 0,
+            "flaky": 0,
+            "seconds": 1366,
+            "retryLines": [],
+            "omissions": []
+          },
+          "serial": null,
+          "package": {
+            "passed": 114,
+            "skipped": 1,
+            "flaky": 0,
+            "seconds": 393,
+            "retryLines": [],
+            "omissions": [
+              "-    1 [shell] › tests/e2e/commands.spec.ts:49:1 › APP-01 M4: Word se descubre al iniciar y el menú exporta un DOCX real sin abrir la barra"
+            ]
+          },
+          "retryLines": [],
+          "initialFailureLines": []
+        },
+        {
+          "name": "Verify ubuntu-24.04 (shell-md)",
+          "id": 152204673735,
+          "durationSeconds": 1475,
+          "unit": {
+            "passed": 3350,
+            "skipped": 11,
+            "flaky": 0,
+            "seconds": 99,
+            "retryLines": [],
+            "omissions": [
+              "↓ tests/pandoc-real.test.ts (9 tests | 9 skipped)",
+              "✓ tests/package-smoke.test.ts (2 tests | 1 skipped) 7ms",
+              "↓ tests/files-windows-rename-native.test.ts (1 test | 1 skipped)"
+            ]
+          },
+          "fast": {
+            "passed": 366,
+            "skipped": 7,
+            "flaky": 0,
+            "seconds": 896,
+            "retryLines": [],
+            "omissions": [
+              "-   29 [shell] › tests/e2e/commands.spec.ts:49:1 › APP-01 M4: Word se descubre al iniciar y el menú exporta un DOCX real sin abrir la barra",
+              "-  146 [md] › tests/e2e/academic-word.spec.ts:48:1 › AC-04 D1/D2 · reporte real en DOCX, HTML y PDF con fuentes, índices, figuras y páginas",
+              "-  147 [md] › tests/e2e/academic-word.spec.ts:98:40 › SEG-S2a · metadatos XML imposibles conservan el documento",
+              "-  148 [md] › tests/e2e/academic-word.spec.ts:98:40 › SEG-S2a · estilos y metadatos XML imposibles conservan el documento",
+              "-  149 [md] › tests/e2e/academic-word.spec.ts:145:1 › SEG-S2a · sustitutos sueltos de custom-style se exportan como U+FFFD sin alterar el original",
+              "-  150 [md] › tests/e2e/academic-word.spec.ts:169:1 › SEG-S2b · límites nombran el campo en español e inglés sin DOCX parcial ni pérdida de texto",
+              "-  151 [md] › tests/e2e/academic-word.spec.ts:208:1 › SEG-S2d · Pandoc real avisa del TeX degradado y el control limpio conserva el resultado habitual"
+            ]
+          },
+          "serial": {
+            "passed": 74,
+            "skipped": 0,
+            "flaky": 0,
+            "seconds": 420,
+            "retryLines": [],
+            "omissions": []
+          },
+          "package": null,
+          "retryLines": [],
+          "initialFailureLines": []
+        },
+        {
+          "name": "Verify windows-2025 (csv)",
+          "id": 152204673780,
+          "durationSeconds": 1735,
+          "unit": null,
+          "fast": {
+            "passed": 497,
+            "skipped": 0,
+            "flaky": 0,
+            "seconds": 1654,
+            "retryLines": [],
+            "omissions": []
+          },
+          "serial": null,
+          "package": null,
+          "retryLines": [],
+          "initialFailureLines": []
+        },
+        {
+          "name": "Verify windows-2025 (shell-md)",
+          "id": 152204673704,
+          "durationSeconds": 2002,
+          "unit": {
+            "passed": 3347,
+            "skipped": 14,
+            "flaky": 0,
+            "seconds": 98,
+            "retryLines": [],
+            "omissions": [
+              "✓ tests/document-assets.test.ts (41 tests | 2 skipped) 2612ms",
+              "↓ tests/pandoc-real.test.ts (9 tests | 9 skipped)",
+              "✓ tests/document-tags.test.ts (55 tests | 2 skipped) 20426ms",
+              "✓ tests/project-sources.test.ts (9 tests | 1 skipped) 478ms"
+            ]
+          },
+          "fast": {
+            "passed": 370,
+            "skipped": 7,
+            "flaky": 0,
+            "seconds": 955,
+            "retryLines": [],
+            "omissions": [
+              "-   29 [shell] › tests\\e2e\\commands.spec.ts:49:1 › APP-01 M4: Word se descubre al iniciar y el menú exporta un DOCX real sin abrir la barra",
+              "-  146 [md] › tests\\e2e\\academic-word.spec.ts:48:1 › AC-04 D1/D2 · reporte real en DOCX, HTML y PDF con fuentes, índices, figuras y páginas",
+              "-  147 [md] › tests\\e2e\\academic-word.spec.ts:98:40 › SEG-S2a · metadatos XML imposibles conservan el documento",
+              "-  148 [md] › tests\\e2e\\academic-word.spec.ts:98:40 › SEG-S2a · estilos y metadatos XML imposibles conservan el documento",
+              "-  149 [md] › tests\\e2e\\academic-word.spec.ts:145:1 › SEG-S2a · sustitutos sueltos de custom-style se exportan como U+FFFD sin alterar el original",
+              "-  150 [md] › tests\\e2e\\academic-word.spec.ts:169:1 › SEG-S2b · límites nombran el campo en español e inglés sin DOCX parcial ni pérdida de texto",
+              "-  151 [md] › tests\\e2e\\academic-word.spec.ts:208:1 › SEG-S2d · Pandoc real avisa del TeX degradado y el control limpio conserva el resultado habitual"
+            ]
+          },
+          "serial": {
+            "passed": 74,
+            "skipped": 0,
+            "flaky": 0,
+            "seconds": 358,
+            "retryLines": [],
+            "omissions": []
+          },
+          "package": {
+            "passed": 114,
+            "skipped": 1,
+            "flaky": 0,
+            "seconds": 474,
+            "retryLines": [],
+            "omissions": [
+              "-    1 [shell] › tests\\e2e\\commands.spec.ts:49:1 › APP-01 M4: Word se descubre al iniciar y el menú exporta un DOCX real sin abrir la barra"
+            ]
+          },
+          "retryLines": [],
+          "initialFailureLines": []
+        }
+      ]
+    },
+    "intelManual": {
+      "run": 49446310584,
+      "url": "https://github.com/ruzer/freyalab/actions/runs/49446310584",
+      "sha": "2caed46fdde6a79e3a141658c7e24067941b2dce",
+      "event": "workflow_dispatch",
+      "attempt": 1,
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "Verify macos-15-intel (csv)",
+          "id": 152208280750,
+          "durationSeconds": 3500,
+          "unit": null,
+          "fast": {
+            "passed": 497,
+            "skipped": 0,
+            "flaky": 0
+          },
+          "serial": null,
+          "package": null,
+          "retryLines": [],
+          "initialFailureLines": []
+        },
+        {
+          "name": "Verify macos-15-intel (package)",
+          "id": 152208280868,
+          "durationSeconds": 1348,
+          "unit": null,
+          "fast": null,
+          "serial": null,
+          "package": {
+            "passed": 114,
+            "skipped": 1,
+            "flaky": 0
+          },
+          "retryLines": [],
+          "initialFailureLines": []
+        },
+        {
+          "name": "Verify macos-15-intel (shell-md)",
+          "id": 152208280340,
+          "durationSeconds": 3216,
+          "unit": {
+            "passed": 3350,
+            "skipped": 11,
+            "flaky": 0
+          },
+          "fast": {
+            "passed": 366,
+            "skipped": 7,
+            "flaky": 0
+          },
+          "serial": {
+            "passed": 74,
+            "skipped": 0,
+            "flaky": 0
+          },
+          "package": null,
+          "retryLines": [],
+          "initialFailureLines": []
+        }
+      ]
+    },
+    "intelLatestUsedByGate": {
+      "run": 49457716563,
+      "url": "https://github.com/ruzer/freyalab/actions/runs/49457716563",
+      "sha": "2caed46fdde6a79e3a141658c7e24067941b2dce",
+      "event": "schedule",
+      "attempt": 1,
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "Verify macos-15-intel (csv)",
+          "id": 152246809940,
+          "durationSeconds": 3912,
+          "unit": null,
+          "fast": {
+            "passed": 497,
+            "skipped": 0,
+            "flaky": 0
+          },
+          "serial": null,
+          "package": null,
+          "retryLines": [],
+          "initialFailureLines": []
+        },
+        {
+          "name": "Verify macos-15-intel (package)",
+          "id": 152246809554,
+          "durationSeconds": 1498,
+          "unit": null,
+          "fast": null,
+          "serial": null,
+          "package": {
+            "passed": 114,
+            "skipped": 1,
+            "flaky": 0
+          },
+          "retryLines": [],
+          "initialFailureLines": []
+        },
+        {
+          "name": "Verify macos-15-intel (shell-md)",
+          "id": 152246809917,
+          "durationSeconds": 3259,
+          "unit": {
+            "passed": 3350,
+            "skipped": 11,
+            "flaky": 0
+          },
+          "fast": {
+            "passed": 365,
+            "skipped": 7,
+            "flaky": 1
+          },
+          "serial": {
+            "passed": 74,
+            "skipped": 0,
+            "flaky": 0
+          },
+          "package": null,
+          "retryLines": [
+            "2026-12-15T04:05:55.7338180Z   ✓   96 [shell] › tests/e2e/project-source.spec.ts:135:1 › el análisis distingue una fuente completa protegida de una muestra, incluso con el proyecto cerrado (retry #1) (17.9s)"
+          ],
+          "initialFailureLines": [
+            "2026-12-15T04:05:36.0565450Z   ✘   95 [shell] › tests/e2e/project-source.spec.ts:135:1 › el análisis distingue una fuente completa protegida de una muestra, incluso con el proyecto cerrado (25.9s)"
+          ]
+        }
+      ]
+    },
+    "candidate": {
+      "run": 49471713406,
+      "url": "https://github.com/ruzer/freyalab/actions/runs/49471713406",
+      "sha": "2caed46fdde6a79e3a141658c7e24067941b2dce",
+      "event": "workflow_dispatch",
+      "attempt": 1,
+      "conclusion": "success",
+      "verifyMain": {
+        "id": 152293445037,
+        "conclusion": "success"
+      },
+      "jobs": [
+        {
+          "name": "Package macos-arm64",
+          "id": 152293568623,
+          "durationSeconds": 391,
+          "unitPass": 3350,
+          "unitSkip": 11
+        },
+        {
+          "name": "Package macos-x64",
+          "id": 152293568598,
+          "durationSeconds": 873,
+          "unitPass": 3350,
+          "unitSkip": 11
+        },
+        {
+          "name": "Package ubuntu-x64",
+          "id": 152293568535,
+          "durationSeconds": 386,
+          "unitPass": 3350,
+          "unitSkip": 11
+        },
+        {
+          "name": "Package windows-x64",
+          "id": 152293568650,
+          "durationSeconds": 369,
+          "unitPass": 3347,
+          "unitSkip": 14
+        }
+      ],
+      "smokeByArtifact": [
+        {
+          "artifact": "FreyaLab-0.1.0-alpha.4-linux-x86_64.AppImage",
+          "passed": 10,
+          "skipped": 0,
+          "failed": 0,
+          "flaky": 0,
+          "retryAttempts": 0,
+          "sourceJobId": 152293568535,
+          "declaredCases": 10,
+          "successCaseLines": 10,
+          "workers": 1,
+          "summaryLines": [
+            "2026-12-15T05:37:27.8193126Z   10 passed (29.7s)"
+          ],
+          "startedLogLine": "2026-12-15T05:37:00.1650096Z Running 10 tests using 1 worker",
+          "mapping": "first AppImage, then DEB: real script order plus log artifact names"
+        },
+        {
+          "artifact": "FreyaLab-0.1.0-alpha.4-linux-amd64.deb",
+          "passed": 10,
+          "skipped": 0,
+          "failed": 0,
+          "flaky": 0,
+          "retryAttempts": 0,
+          "sourceJobId": 152293568535,
+          "declaredCases": 10,
+          "successCaseLines": 10,
+          "workers": 1,
+          "summaryLines": [
+            "2026-12-15T05:38:13.8917149Z   10 passed (29.0s)"
+          ],
+          "startedLogLine": "2026-12-15T05:37:45.8627819Z Running 10 tests using 1 worker",
+          "mapping": "first AppImage, then DEB: real script order plus log artifact names"
+        },
+        {
+          "artifact": "FreyaLab-0.1.0-alpha.4-mac-x64.dmg",
+          "passed": 10,
+          "skipped": 0,
+          "failed": 0,
+          "flaky": 0,
+          "retryAttempts": 0,
+          "sourceJobId": 152293568598,
+          "declaredCases": 10,
+          "successCaseLines": 10,
+          "workers": 1,
+          "summaryLines": [
+            "2026-12-15T05:46:13.3245300Z   10 passed (1.6m)"
+          ],
+          "startedLogLine": "2026-12-15T05:44:40.5764420Z Running 10 tests using 1 worker",
+          "mapping": "single artifact named in builder log"
+        },
+        {
+          "artifact": "FreyaLab-0.1.0-alpha.4-mac-arm64.dmg",
+          "passed": 10,
+          "skipped": 0,
+          "failed": 0,
+          "flaky": 0,
+          "retryAttempts": 0,
+          "sourceJobId": 152293568623,
+          "declaredCases": 10,
+          "successCaseLines": 10,
+          "workers": 1,
+          "summaryLines": [
+            "2026-12-15T05:48:23.7308090Z   10 passed (57.3s)"
+          ],
+          "startedLogLine": "2026-12-15T05:47:29.1101440Z Running 10 tests using 1 worker",
+          "mapping": "single artifact named in builder log"
+        },
+        {
+          "artifact": "FreyaLab-0.1.0-alpha.4-win-x64.exe",
+          "passed": 10,
+          "skipped": 0,
+          "failed": 0,
+          "flaky": 0,
+          "retryAttempts": 0,
+          "sourceJobId": 152293568650,
+          "declaredCases": 10,
+          "successCaseLines": 10,
+          "workers": 1,
+          "summaryLines": [
+            "2026-12-15T05:38:00.5328935Z   10 passed (38.3s)\r"
+          ],
+          "startedLogLine": "2026-12-15T05:37:25.8054700Z Running 10 tests using 1 worker\r",
+          "mapping": "single artifact named in builder log"
+        }
+      ]
+    }
+  },
+  "manualChecks": {
+    "gatekeeperArm64": "pending owner manual check",
+    "gatekeeperX64": "pending owner manual check",
+    "smartScreen": "pending owner manual check",
+    "appImageFUSE": "pending owner manual check",
+    "linuxDesktopIntegration": "pending owner manual check",
+    "releaseNotesLinksAfterPublication": "pending owner check after publication"
+  },
+  "supersededCandidate": {
+    "run": 49444226025,
+    "url": "https://github.com/ruzer/freyalab/actions/runs/49444226025",
+    "commit": "cdc4641b18b45dee36cc7a027dbfd86b4da0e7a3",
+    "usedForThisRelease": false,
+    "reason": "No utilizado: DMG Intel falló en hdiutil por Resource busy antes del humo; main avanzó. La calificación de CDC no se transfiere y ningún binario se reutiliza."
+  },
+  "evidenceInputs": {
+    "mainPush": {
+      "filename": "summary.json",
+      "sha256": "7adcf3e74ec7138600c723a12f5ba491b2af0db07ba762536f5b044f282a4725"
+    },
+    "intelManual": {
+      "filename": "summary.json",
+      "sha256": "806ac3e18130caf1f3c6a1a7d1260a17396f34ed5237f082f8f2729bd0ec2ddd"
+    },
+    "intelLatest": {
+      "filename": "summary.json",
+      "sha256": "5be46776cc09899d66ba899fb499f11bac2b09b96c22f9397843a70ae72fffee"
+    },
+    "candidate": {
+      "filename": "summary.json",
+      "sha256": "34b8576ef493f67ff99bc676c6bf68ad1878fec9c528fdbe40fa768d2c3f0a8b"
+    },
+    "artifactVerification": {
+      "filename": "artifact-verification.json",
+      "sha256": "4e8ee54de616408201ad375e4dd3125f6d632a2499f098c4b9b84336781f89d4"
+    }
+  },
+  "publication": "pending owner manual release gates; this renderer does not publish or upload"
+}
