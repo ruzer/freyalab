@@ -1,0 +1,11 @@
+{
+  "commit": "32889ae4e769847281aa269f9927c4e19585f70c",
+  "platform": "darwin",
+  "arch": "arm64",
+  "node": "v24.23.0",
+  "artifacts": [
+    "FreyaLab-0.1.0-alpha.4-mac-arm64.dmg"
+  ],
+  "generatedAt": "2026-12-16T04:58:23.978Z",
+  "publication": "pending manual release gates"
+}

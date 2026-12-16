@@ -1,0 +1,12 @@
+{
+  "commit": "32889ae4e769847281aa269f9927c4e19585f70c",
+  "platform": "linux",
+  "arch": "x64",
+  "node": "v24.22.3",
+  "artifacts": [
+    "FreyaLab-0.1.0-alpha.4-linux-amd64.deb",
+    "FreyaLab-0.1.0-alpha.4-linux-x86_64.AppImage"
+  ],
+  "generatedAt": "2026-12-16T04:59:10.066Z",
+  "publication": "pending manual release gates"
+}

@@ -1,0 +1,189 @@
+{
+  "observedAt": "2026-12-16T05:08:04Z",
+  "sha": "32889ae4e769847281aa269f9927c4e19585f70c",
+  "mainAtObservation": "32889ae4e769847281aa269f9927c4e19585f70c",
+  "partial": false,
+  "qualification": {
+    "candidate": {
+      "run": 49721709313,
+      "url": "https://github.com/ruzer/freyalab/actions/runs/49721709313",
+      "sha": "32889ae4e769847281aa269f9927c4e19585f70c",
+      "event": "workflow_dispatch",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "verifyMain": {
+        "id": 153166598970,
+        "url": "https://github.com/ruzer/freyalab/actions/runs/49721709313/job/153166598970",
+        "conclusion": "success",
+        "durationSeconds": 14,
+        "logInspected": true,
+        "sourceMainPushRun": 49710611066
+      },
+      "jobs": [
+        {
+          "name": "Package macos-arm64",
+          "id": 153166728341,
+          "url": "https://github.com/ruzer/freyalab/actions/runs/49721709313/job/153166728341",
+          "status": "completed",
+          "conclusion": "success",
+          "durationSeconds": 341,
+          "unitPass": 3350,
+          "unitSkip": 11,
+          "unitSummaryLine": "2026-12-16T04:55:22.6066770Z       Tests  3350 passed | 11 skipped (3361)",
+          "unitOmissions": [
+            "↓ tests/pandoc-real.test.ts (9 tests | 9 skipped)",
+            "✓ tests/package-smoke.test.ts (2 tests | 1 skipped) 3ms",
+            "↓ tests/files-windows-rename-native.test.ts (1 test | 1 skipped)"
+          ],
+          "logInspected": true
+        },
+        {
+          "name": "Package macos-x64",
+          "id": 153166728317,
+          "url": "https://github.com/ruzer/freyalab/actions/runs/49721709313/job/153166728317",
+          "status": "completed",
+          "conclusion": "success",
+          "durationSeconds": 810,
+          "unitPass": 3350,
+          "unitSkip": 11,
+          "unitSummaryLine": "2026-12-16T04:59:56.1694560Z       Tests  3350 passed | 11 skipped (3361)",
+          "unitOmissions": [
+            "↓ tests/pandoc-real.test.ts (9 tests | 9 skipped)",
+            "✓ tests/package-smoke.test.ts (2 tests | 1 skipped) 6ms",
+            "↓ tests/files-windows-rename-native.test.ts (1 test | 1 skipped)"
+          ],
+          "logInspected": true
+        },
+        {
+          "name": "Package ubuntu-x64",
+          "id": 153166728323,
+          "url": "https://github.com/ruzer/freyalab/actions/runs/49721709313/job/153166728323",
+          "status": "completed",
+          "conclusion": "success",
+          "durationSeconds": 405,
+          "unitPass": 3350,
+          "unitSkip": 11,
+          "unitSummaryLine": "2026-12-16T04:55:07.4315269Z       Tests  3350 passed | 11 skipped (3361)",
+          "unitOmissions": [
+            "↓ tests/pandoc-real.test.ts (9 tests | 9 skipped)",
+            "✓ tests/package-smoke.test.ts (2 tests | 1 skipped) 5ms",
+            "↓ tests/files-windows-rename-native.test.ts (1 test | 1 skipped)"
+          ],
+          "logInspected": true
+        },
+        {
+          "name": "Package windows-x64",
+          "id": 153166728294,
+          "url": "https://github.com/ruzer/freyalab/actions/runs/49721709313/job/153166728294",
+          "status": "completed",
+          "conclusion": "success",
+          "durationSeconds": 310,
+          "unitPass": 3347,
+          "unitSkip": 14,
+          "unitSummaryLine": "2026-12-16T04:55:09.6538436Z       Tests  3347 passed | 14 skipped (3361)",
+          "unitOmissions": [
+            "✓ tests/document-assets.test.ts (41 tests | 2 skipped) 3379ms",
+            "↓ tests/pandoc-real.test.ts (9 tests | 9 skipped)",
+            "✓ tests/document-tags.test.ts (55 tests | 2 skipped) 15761ms",
+            "✓ tests/project-sources.test.ts (9 tests | 1 skipped) 458ms"
+          ],
+          "logInspected": true
+        }
+      ],
+      "smokeByArtifact": [
+        {
+          "artifact": "FreyaLab-0.1.0-alpha.4-linux-amd64.deb",
+          "passed": 10,
+          "skipped": 0,
+          "failed": 0,
+          "flaky": 0,
+          "retryAttempts": 0,
+          "sourceJobId": 153166728323,
+          "declaredCases": 10,
+          "successCaseLines": 10,
+          "workers": 1,
+          "summaryLines": [
+            "2026-12-16T04:59:07.8780767Z   10 passed (21.5s)"
+          ],
+          "startedLogLine": "2026-12-16T04:58:47.1702904Z Running 10 tests using 1 worker",
+          "mapping": "first AppImage, then DEB: scripts/package-smoke.mjs smoke calls at lines 68 and 73 plus actual builder artifact names"
+        },
+        {
+          "artifact": "FreyaLab-0.1.0-alpha.4-linux-x86_64.AppImage",
+          "passed": 10,
+          "skipped": 0,
+          "failed": 0,
+          "flaky": 0,
+          "retryAttempts": 0,
+          "sourceJobId": 153166728323,
+          "declaredCases": 10,
+          "successCaseLines": 10,
+          "workers": 1,
+          "summaryLines": [
+            "2026-12-16T04:58:11.9520593Z   10 passed (37.3s)"
+          ],
+          "startedLogLine": "2026-12-16T04:57:36.2277461Z Running 10 tests using 1 worker",
+          "mapping": "first AppImage, then DEB: scripts/package-smoke.mjs smoke calls at lines 68 and 73 plus actual builder artifact names"
+        },
+        {
+          "artifact": "FreyaLab-0.1.0-alpha.4-mac-arm64.dmg",
+          "passed": 10,
+          "skipped": 0,
+          "failed": 0,
+          "flaky": 0,
+          "retryAttempts": 0,
+          "sourceJobId": 153166728341,
+          "declaredCases": 10,
+          "successCaseLines": 10,
+          "workers": 1,
+          "summaryLines": [
+            "2026-12-16T04:58:22.7495320Z   10 passed (1.0m)"
+          ],
+          "startedLogLine": "2026-12-16T04:57:22.8002390Z Running 10 tests using 1 worker",
+          "mapping": "single artifact named in actual builder log; smoke executed by scripts/package-smoke.mjs"
+        },
+        {
+          "artifact": "FreyaLab-0.1.0-alpha.4-mac-x64.dmg",
+          "passed": 10,
+          "skipped": 0,
+          "failed": 0,
+          "flaky": 0,
+          "retryAttempts": 0,
+          "sourceJobId": 153166728317,
+          "declaredCases": 10,
+          "successCaseLines": 10,
+          "workers": 1,
+          "summaryLines": [
+            "2026-12-16T05:05:37.8815300Z   10 passed (1.9m)"
+          ],
+          "startedLogLine": "2026-12-16T05:03:49.7331990Z Running 10 tests using 1 worker",
+          "mapping": "single artifact named in actual builder log; smoke executed by scripts/package-smoke.mjs"
+        },
+        {
+          "artifact": "FreyaLab-0.1.0-alpha.4-win-x64.exe",
+          "passed": 10,
+          "skipped": 0,
+          "failed": 0,
+          "flaky": 0,
+          "retryAttempts": 0,
+          "sourceJobId": 153166728294,
+          "declaredCases": 10,
+          "successCaseLines": 10,
+          "workers": 1,
+          "summaryLines": [
+            "2026-12-16T04:57:38.6222281Z   10 passed (38.6s)"
+          ],
+          "startedLogLine": "2026-12-16T04:57:03.1798713Z Running 10 tests using 1 worker",
+          "mapping": "single artifact named in actual builder log; smoke executed by scripts/package-smoke.mjs"
+        }
+      ]
+    }
+  },
+  "notes": [
+    "All five actual job URLs and full job logs were inspected. This report uses the candidate handle dispatched once on the qualified SHA; no workflow was rerun by this observer.",
+    "Durations are elapsed API job seconds. Unit omissions are real skipped cases reported by the unit logs, including the nine Pandoc cases.",
+    "Smoke counts come from the actual declared test counts, individual successful case lines and final summaries. Linux runs AppImage smoke before DEB smoke according to the script at the qualified SHA.",
+    "Artifact bytes and local macOS code-signature checks are tracked separately. No local installed application was opened by this observer."
+  ]
+}

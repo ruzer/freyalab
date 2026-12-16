@@ -1,0 +1,485 @@
+{
+  "observedAt": "2026-12-16T04:51:43Z",
+  "sha": "32889ae4e769847281aa269f9927c4e19585f70c",
+  "mainAtObservation": "32889ae4e769847281aa269f9927c4e19585f70c",
+  "partial": false,
+  "status": "success",
+  "candidateHasRun": false,
+  "intelSelectionNote": "At source-qualification observation, the latest eligible Intel run was the successful manual run. No schedule run existed for this SHA. Candidate execution is tracked separately.",
+  "scheduleRunsObserved": [],
+  "qualification": {
+    "mainPush": {
+      "run": 49710611066,
+      "url": "https://github.com/ruzer/freyalab/actions/runs/49710611066",
+      "sha": "32889ae4e769847281aa269f9927c4e19585f70c",
+      "event": "push",
+      "attempt": 1,
+      "conclusion": "success",
+      "status": "completed",
+      "jobs": [
+        {
+          "name": "Verify macos-15 (csv)",
+          "id": 153129982719,
+          "durationSeconds": 1638,
+          "unit": null,
+          "fast": {
+            "passed": 497,
+            "skipped": 0,
+            "flaky": 0,
+            "seconds": 1588,
+            "retryLines": [],
+            "omissions": []
+          },
+          "serial": null,
+          "package": null,
+          "retryLines": [],
+          "initialFailureLines": [],
+          "status": "completed",
+          "conclusion": "success",
+          "logInspected": true
+        },
+        {
+          "name": "Verify macos-15 (package)",
+          "id": 153129983034,
+          "durationSeconds": 892,
+          "unit": null,
+          "fast": null,
+          "serial": null,
+          "package": {
+            "passed": 114,
+            "skipped": 1,
+            "flaky": 0,
+            "seconds": 793,
+            "retryLines": [],
+            "omissions": [
+              "-    1 [shell] › tests/e2e/commands.spec.ts:49:1 › APP-01 M4: Word se descubre al iniciar y el menú exporta un DOCX real sin abrir la barra"
+            ]
+          },
+          "retryLines": [],
+          "initialFailureLines": [],
+          "status": "completed",
+          "conclusion": "success",
+          "logInspected": true
+        },
+        {
+          "name": "Verify macos-15 (shell-md)",
+          "id": 153129983006,
+          "durationSeconds": 1735,
+          "unit": {
+            "passed": 3350,
+            "skipped": 11,
+            "flaky": 0,
+            "seconds": 97,
+            "retryLines": [],
+            "omissions": [
+              "↓ tests/pandoc-real.test.ts (9 tests | 9 skipped)",
+              "✓ tests/package-smoke.test.ts (2 tests | 1 skipped) 3ms",
+              "↓ tests/files-windows-rename-native.test.ts (1 test | 1 skipped)"
+            ]
+          },
+          "fast": {
+            "passed": 366,
+            "skipped": 7,
+            "flaky": 0,
+            "seconds": 1027,
+            "retryLines": [],
+            "omissions": [
+              "-   26 [shell] › tests/e2e/commands.spec.ts:49:1 › APP-01 M4: Word se descubre al iniciar y el menú exporta un DOCX real sin abrir la barra",
+              "-  146 [md] › tests/e2e/academic-word.spec.ts:48:1 › AC-04 D1/D2 · reporte real en DOCX, HTML y PDF con fuentes, índices, figuras y páginas",
+              "-  147 [md] › tests/e2e/academic-word.spec.ts:98:40 › SEG-S2a · metadatos XML imposibles conservan el documento",
+              "-  148 [md] › tests/e2e/academic-word.spec.ts:98:40 › SEG-S2a · estilos y metadatos XML imposibles conservan el documento",
+              "-  149 [md] › tests/e2e/academic-word.spec.ts:145:1 › SEG-S2a · sustitutos sueltos de custom-style se exportan como U+FFFD sin alterar el original",
+              "-  150 [md] › tests/e2e/academic-word.spec.ts:169:1 › SEG-S2b · límites nombran el campo en español e inglés sin DOCX parcial ni pérdida de texto",
+              "-  151 [md] › tests/e2e/academic-word.spec.ts:208:1 › SEG-S2d · Pandoc real avisa del TeX degradado y el control limpio conserva el resultado habitual"
+            ]
+          },
+          "serial": {
+            "passed": 74,
+            "skipped": 0,
+            "flaky": 0,
+            "seconds": 528,
+            "retryLines": [],
+            "omissions": []
+          },
+          "package": null,
+          "retryLines": [],
+          "initialFailureLines": [],
+          "status": "completed",
+          "conclusion": "success",
+          "logInspected": true
+        },
+        {
+          "name": "Verify ubuntu-24.04 (csv-package)",
+          "id": 153129983020,
+          "durationSeconds": 2047,
+          "unit": null,
+          "fast": {
+            "passed": 497,
+            "skipped": 0,
+            "flaky": 0,
+            "seconds": 1541,
+            "retryLines": [],
+            "omissions": []
+          },
+          "serial": null,
+          "package": {
+            "passed": 114,
+            "skipped": 1,
+            "flaky": 0,
+            "seconds": 455,
+            "retryLines": [],
+            "omissions": [
+              "-    1 [shell] › tests/e2e/commands.spec.ts:49:1 › APP-01 M4: Word se descubre al iniciar y el menú exporta un DOCX real sin abrir la barra"
+            ]
+          },
+          "retryLines": [],
+          "initialFailureLines": [],
+          "status": "completed",
+          "conclusion": "success",
+          "logInspected": true
+        },
+        {
+          "name": "Verify ubuntu-24.04 (shell-md)",
+          "id": 153129983100,
+          "durationSeconds": 983,
+          "unit": {
+            "passed": 3350,
+            "skipped": 11,
+            "flaky": 0,
+            "seconds": 54,
+            "retryLines": [],
+            "omissions": [
+              "↓ tests/pandoc-real.test.ts (9 tests | 9 skipped)",
+              "✓ tests/package-smoke.test.ts (2 tests | 1 skipped) 4ms",
+              "↓ tests/files-windows-rename-native.test.ts (1 test | 1 skipped)"
+            ]
+          },
+          "fast": {
+            "passed": 366,
+            "skipped": 7,
+            "flaky": 0,
+            "seconds": 632,
+            "retryLines": [],
+            "omissions": [
+              "-   29 [shell] › tests/e2e/commands.spec.ts:49:1 › APP-01 M4: Word se descubre al iniciar y el menú exporta un DOCX real sin abrir la barra",
+              "-  146 [md] › tests/e2e/academic-word.spec.ts:48:1 › AC-04 D1/D2 · reporte real en DOCX, HTML y PDF con fuentes, índices, figuras y páginas",
+              "-  147 [md] › tests/e2e/academic-word.spec.ts:98:40 › SEG-S2a · metadatos XML imposibles conservan el documento",
+              "-  148 [md] › tests/e2e/academic-word.spec.ts:98:40 › SEG-S2a · estilos y metadatos XML imposibles conservan el documento",
+              "-  149 [md] › tests/e2e/academic-word.spec.ts:145:1 › SEG-S2a · sustitutos sueltos de custom-style se exportan como U+FFFD sin alterar el original",
+              "-  150 [md] › tests/e2e/academic-word.spec.ts:169:1 › SEG-S2b · límites nombran el campo en español e inglés sin DOCX parcial ni pérdida de texto",
+              "-  151 [md] › tests/e2e/academic-word.spec.ts:208:1 › SEG-S2d · Pandoc real avisa del TeX degradado y el control limpio conserva el resultado habitual"
+            ]
+          },
+          "serial": {
+            "passed": 74,
+            "skipped": 0,
+            "flaky": 0,
+            "seconds": 257,
+            "retryLines": [],
+            "omissions": []
+          },
+          "package": null,
+          "retryLines": [],
+          "initialFailureLines": [],
+          "status": "completed",
+          "conclusion": "success",
+          "logInspected": true
+        },
+        {
+          "name": "Verify windows-2025 (csv)",
+          "id": 153129983041,
+          "durationSeconds": 1533,
+          "unit": null,
+          "fast": {
+            "passed": 496,
+            "skipped": 0,
+            "flaky": 1,
+            "seconds": 1475,
+            "retryLines": [
+              "2026-12-16T03:45:33.2702514Z   ok 211 [csv] › tests/e2e/empty-values.spec.ts:156:1 › LIM-1 Cantidad respeta espacios y el valor anterior usa el orden del archivo (retry #1) (2.3s)"
+            ],
+            "omissions": []
+          },
+          "serial": null,
+          "package": null,
+          "retryLines": [
+            "2026-12-16T03:45:33.2702514Z   ok 211 [csv] › tests/e2e/empty-values.spec.ts:156:1 › LIM-1 Cantidad respeta espacios y el valor anterior usa el orden del archivo (retry #1) (2.3s)"
+          ],
+          "initialFailureLines": [
+            "2026-12-16T03:45:30.6786756Z   x  210 [csv] › tests/e2e/empty-values.spec.ts:156:1 › LIM-1 Cantidad respeta espacios y el valor anterior usa el orden del archivo (31.9s)"
+          ],
+          "status": "completed",
+          "conclusion": "success",
+          "logInspected": true
+        },
+        {
+          "name": "Verify windows-2025 (shell-md)",
+          "id": 153129983134,
+          "durationSeconds": 1820,
+          "unit": {
+            "passed": 3347,
+            "skipped": 14,
+            "flaky": 0,
+            "seconds": 81,
+            "retryLines": [],
+            "omissions": [
+              "✓ tests/document-assets.test.ts (41 tests | 2 skipped) 3074ms",
+              "↓ tests/pandoc-real.test.ts (9 tests | 9 skipped)",
+              "✓ tests/document-tags.test.ts (55 tests | 2 skipped) 15137ms",
+              "✓ tests/project-sources.test.ts (9 tests | 1 skipped) 473ms"
+            ]
+          },
+          "fast": {
+            "passed": 370,
+            "skipped": 7,
+            "flaky": 0,
+            "seconds": 903,
+            "retryLines": [],
+            "omissions": [
+              "-   29 [shell] › tests/e2e/commands.spec.ts:49:1 › APP-01 M4: Word se descubre al iniciar y el menú exporta un DOCX real sin abrir la barra",
+              "-  146 [md] › tests/e2e/academic-word.spec.ts:48:1 › AC-04 D1/D2 · reporte real en DOCX, HTML y PDF con fuentes, índices, figuras y páginas",
+              "-  147 [md] › tests/e2e/academic-word.spec.ts:98:40 › SEG-S2a · metadatos XML imposibles conservan el documento",
+              "-  148 [md] › tests/e2e/academic-word.spec.ts:98:40 › SEG-S2a · estilos y metadatos XML imposibles conservan el documento",
+              "-  149 [md] › tests/e2e/academic-word.spec.ts:145:1 › SEG-S2a · sustitutos sueltos de custom-style se exportan como U+FFFD sin alterar el original",
+              "-  150 [md] › tests/e2e/academic-word.spec.ts:169:1 › SEG-S2b · límites nombran el campo en español e inglés sin DOCX parcial ni pérdida de texto",
+              "-  151 [md] › tests/e2e/academic-word.spec.ts:208:1 › SEG-S2d · Pandoc real avisa del TeX degradado y el control limpio conserva el resultado habitual"
+            ]
+          },
+          "serial": {
+            "passed": 74,
+            "skipped": 0,
+            "flaky": 0,
+            "seconds": 296,
+            "retryLines": [],
+            "omissions": []
+          },
+          "package": {
+            "passed": 114,
+            "skipped": 1,
+            "flaky": 0,
+            "seconds": 440,
+            "retryLines": [],
+            "omissions": [
+              "-    1 [shell] › tests/e2e/commands.spec.ts:49:1 › APP-01 M4: Word se descubre al iniciar y el menú exporta un DOCX real sin abrir la barra"
+            ]
+          },
+          "retryLines": [],
+          "initialFailureLines": [],
+          "status": "completed",
+          "conclusion": "success",
+          "logInspected": true
+        }
+      ]
+    },
+    "intelManual": {
+      "run": 49710727084,
+      "url": "https://github.com/ruzer/freyalab/actions/runs/49710727084",
+      "sha": "32889ae4e769847281aa269f9927c4e19585f70c",
+      "event": "workflow_dispatch",
+      "attempt": 1,
+      "conclusion": "success",
+      "status": "completed",
+      "jobs": [
+        {
+          "name": "Verify macos-15-intel (csv)",
+          "id": 153130362204,
+          "durationSeconds": 3770,
+          "unit": null,
+          "fast": {
+            "passed": 497,
+            "skipped": 0,
+            "flaky": 0,
+            "seconds": 3659,
+            "retryLines": [],
+            "omissions": []
+          },
+          "serial": null,
+          "package": null,
+          "retryLines": [],
+          "initialFailureLines": [],
+          "status": "completed",
+          "conclusion": "success",
+          "logInspected": true
+        },
+        {
+          "name": "Verify macos-15-intel (package)",
+          "id": 153130361893,
+          "durationSeconds": 1272,
+          "unit": null,
+          "fast": null,
+          "serial": null,
+          "package": {
+            "passed": 114,
+            "skipped": 1,
+            "flaky": 0,
+            "seconds": 1070,
+            "retryLines": [],
+            "omissions": [
+              "-    1 [shell] › tests/e2e/commands.spec.ts:49:1 › APP-01 M4: Word se descubre al iniciar y el menú exporta un DOCX real sin abrir la barra"
+            ]
+          },
+          "retryLines": [],
+          "initialFailureLines": [],
+          "status": "completed",
+          "conclusion": "success",
+          "logInspected": true
+        },
+        {
+          "name": "Verify macos-15-intel (shell-md)",
+          "id": 153130362425,
+          "durationSeconds": 3639,
+          "unit": {
+            "passed": 3350,
+            "skipped": 11,
+            "flaky": 0,
+            "seconds": 283,
+            "retryLines": [],
+            "omissions": [
+              "↓ tests/pandoc-real.test.ts (9 tests | 9 skipped)",
+              "✓ tests/package-smoke.test.ts (2 tests | 1 skipped) 9ms",
+              "↓ tests/files-windows-rename-native.test.ts (1 test | 1 skipped)"
+            ]
+          },
+          "fast": {
+            "passed": 366,
+            "skipped": 7,
+            "flaky": 0,
+            "seconds": 2186,
+            "retryLines": [],
+            "omissions": [
+              "-   29 [shell] › tests/e2e/commands.spec.ts:49:1 › APP-01 M4: Word se descubre al iniciar y el menú exporta un DOCX real sin abrir la barra",
+              "-  146 [md] › tests/e2e/academic-word.spec.ts:48:1 › AC-04 D1/D2 · reporte real en DOCX, HTML y PDF con fuentes, índices, figuras y páginas",
+              "-  147 [md] › tests/e2e/academic-word.spec.ts:98:40 › SEG-S2a · metadatos XML imposibles conservan el documento",
+              "-  148 [md] › tests/e2e/academic-word.spec.ts:98:40 › SEG-S2a · estilos y metadatos XML imposibles conservan el documento",
+              "-  149 [md] › tests/e2e/academic-word.spec.ts:145:1 › SEG-S2a · sustitutos sueltos de custom-style se exportan como U+FFFD sin alterar el original",
+              "-  150 [md] › tests/e2e/academic-word.spec.ts:169:1 › SEG-S2b · límites nombran el campo en español e inglés sin DOCX parcial ni pérdida de texto",
+              "-  151 [md] › tests/e2e/academic-word.spec.ts:208:1 › SEG-S2d · Pandoc real avisa del TeX degradado y el control limpio conserva el resultado habitual"
+            ]
+          },
+          "serial": {
+            "passed": 74,
+            "skipped": 0,
+            "flaky": 0,
+            "seconds": 1023,
+            "retryLines": [],
+            "omissions": []
+          },
+          "package": null,
+          "retryLines": [],
+          "initialFailureLines": [],
+          "status": "completed",
+          "conclusion": "success",
+          "logInspected": true
+        }
+      ]
+    },
+    "intelLatestUsedByGate": {
+      "run": 49710727084,
+      "url": "https://github.com/ruzer/freyalab/actions/runs/49710727084",
+      "sha": "32889ae4e769847281aa269f9927c4e19585f70c",
+      "event": "workflow_dispatch",
+      "attempt": 1,
+      "conclusion": "success",
+      "status": "completed",
+      "jobs": [
+        {
+          "name": "Verify macos-15-intel (csv)",
+          "id": 153130362204,
+          "durationSeconds": 3770,
+          "unit": null,
+          "fast": {
+            "passed": 497,
+            "skipped": 0,
+            "flaky": 0,
+            "seconds": 3659,
+            "retryLines": [],
+            "omissions": []
+          },
+          "serial": null,
+          "package": null,
+          "retryLines": [],
+          "initialFailureLines": [],
+          "status": "completed",
+          "conclusion": "success",
+          "logInspected": true
+        },
+        {
+          "name": "Verify macos-15-intel (package)",
+          "id": 153130361893,
+          "durationSeconds": 1272,
+          "unit": null,
+          "fast": null,
+          "serial": null,
+          "package": {
+            "passed": 114,
+            "skipped": 1,
+            "flaky": 0,
+            "seconds": 1070,
+            "retryLines": [],
+            "omissions": [
+              "-    1 [shell] › tests/e2e/commands.spec.ts:49:1 › APP-01 M4: Word se descubre al iniciar y el menú exporta un DOCX real sin abrir la barra"
+            ]
+          },
+          "retryLines": [],
+          "initialFailureLines": [],
+          "status": "completed",
+          "conclusion": "success",
+          "logInspected": true
+        },
+        {
+          "name": "Verify macos-15-intel (shell-md)",
+          "id": 153130362425,
+          "durationSeconds": 3639,
+          "unit": {
+            "passed": 3350,
+            "skipped": 11,
+            "flaky": 0,
+            "seconds": 283,
+            "retryLines": [],
+            "omissions": [
+              "↓ tests/pandoc-real.test.ts (9 tests | 9 skipped)",
+              "✓ tests/package-smoke.test.ts (2 tests | 1 skipped) 9ms",
+              "↓ tests/files-windows-rename-native.test.ts (1 test | 1 skipped)"
+            ]
+          },
+          "fast": {
+            "passed": 366,
+            "skipped": 7,
+            "flaky": 0,
+            "seconds": 2186,
+            "retryLines": [],
+            "omissions": [
+              "-   29 [shell] › tests/e2e/commands.spec.ts:49:1 › APP-01 M4: Word se descubre al iniciar y el menú exporta un DOCX real sin abrir la barra",
+              "-  146 [md] › tests/e2e/academic-word.spec.ts:48:1 › AC-04 D1/D2 · reporte real en DOCX, HTML y PDF con fuentes, índices, figuras y páginas",
+              "-  147 [md] › tests/e2e/academic-word.spec.ts:98:40 › SEG-S2a · metadatos XML imposibles conservan el documento",
+              "-  148 [md] › tests/e2e/academic-word.spec.ts:98:40 › SEG-S2a · estilos y metadatos XML imposibles conservan el documento",
+              "-  149 [md] › tests/e2e/academic-word.spec.ts:145:1 › SEG-S2a · sustitutos sueltos de custom-style se exportan como U+FFFD sin alterar el original",
+              "-  150 [md] › tests/e2e/academic-word.spec.ts:169:1 › SEG-S2b · límites nombran el campo en español e inglés sin DOCX parcial ni pérdida de texto",
+              "-  151 [md] › tests/e2e/academic-word.spec.ts:208:1 › SEG-S2d · Pandoc real avisa del TeX degradado y el control limpio conserva el resultado habitual"
+            ]
+          },
+          "serial": {
+            "passed": 74,
+            "skipped": 0,
+            "flaky": 0,
+            "seconds": 1023,
+            "retryLines": [],
+            "omissions": []
+          },
+          "package": null,
+          "retryLines": [],
+          "initialFailureLines": [],
+          "status": "completed",
+          "conclusion": "success",
+          "logInspected": true
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Null phase on an inspected job means its matrix lane did not execute that suite. Intentionally skipped tests are listed in that phase's omissions.",
+    "Windows CSV: 496 passed plus 1 flaky; selector timeout 30000ms, retry passed; cause not demonstrated.",
+    "No workflows rerun, code, CI, release or installed app modified by this observer.",
+    "All 10 unique Verify job logs were inspected in full; durations are API job or step elapsed seconds, with test counts taken from completed suite log summaries."
+  ]
+}
