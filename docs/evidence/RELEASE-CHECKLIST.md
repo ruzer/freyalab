@@ -1,4 +1,4 @@
-# FreyaLab v0.1.0-alpha.4 — checklist del reemplazo sin publicar
+# FreyaLab v0.1.0-alpha.4 — checklist de la publicación
 
 Commit calificado: `32889ae4e769847281aa269f9927c4e19585f70c`. Candidato: [49721709313](https://github.com/ruzer/freyalab/actions/runs/49721709313).
 
@@ -51,8 +51,8 @@ Prueba remota separada: [remote-release-verification.json](alpha4-candidato-3288
 - [ ] SmartScreen: instalador Windows descargado realmente.
 - [ ] AppImage: montaje FUSE.
 - [ ] Escritorio Linux: accesos y asociaciones.
-- [ ] Después de publicar: enlaces de notas en Ayuda y Acerca de de la app instalada.
-- [ ] Publicación por el propietario.
+- [x] Después de publicar, 2026-12-16: «Notas de la versión» de Acerca de y de Ayuda abre `https://github.com/ruzer/freyalab/releases/tag/v0.1.0-alpha.4`, que responde 200 sin sesión. También responden 200 «Código fuente», la documentación, `SECURITY.md` y los nueve enlaces de las notas; «Reportar problema» lleva al inicio de sesión de GitHub. La URL se tomó del código de la app (`AboutDialog.svelte` y el menú Ayuda de `App.svelte`) y se comprobó por HTTP, sin pulsarla en una app instalada. La búsqueda de actualizaciones (`selectRelease`) ofrece alpha.4 a una instalación de alpha.2 con la respuesta pública de la API.
+- [x] Publicación: prerelease publicada el 2026-12-16T14:45:23Z por Codex, con autorización escrita del propietario. La etiqueta `v0.1.0-alpha.4` apunta a `32889ae4e769847281aa269f9927c4e19585f70c`. Los ocho adjuntos conservan sus digests, el borrador de alpha.3 se eliminó y alpha.1 sigue publicada.
 
 Decisión del propietario, 2026-12-16: publicar alpha.4 con Gatekeeper Intel, SmartScreen, AppImage FUSE y escritorio Linux pendientes, como en alpha.1. Siguen sin acreditar hasta que se comprueben.
 
