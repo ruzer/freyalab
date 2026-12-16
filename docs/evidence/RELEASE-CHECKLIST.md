@@ -1,4 +1,6 @@
-# Candidato sin publicar — FreyaLab v0.1.0-alpha.4
+# Candidato descartado — FreyaLab v0.1.0-alpha.4
+
+> **Descartado el 2026-12-15 por firma macOS inválida.** La corrida `49471713406` y los hashes de `2caed46` descritos abajo siguen siendo evidencia histórica de esos bytes, pero no autorizan publicar sus paquetes. La app ARM no sella recursos ni enlaza Info.plist; la x64 no está firmada. Ambas fallan `codesign --verify --deep --strict`. [Rojo y verificación del arreglo](macos-adhoc-2026-12-15.md). El borrador remoto aún contiene esos archivos: se sustituirán los cinco paquetes y los tres adjuntos de evidencia únicamente tras fusionar el arreglo, calificar el nuevo SHA de main en push e Intel y generar un candidato nuevo. Las compilaciones locales del arreglo no son ese candidato.
 
 Commit de código y notas: `2caed46fdde6a79e3a141658c7e24067941b2dce`. Binarios originales del candidato, sin reconstrucción local ni modificación de contenido.
 
@@ -110,4 +112,4 @@ Estos archivos describen los binarios verificados localmente y las corridas púb
 - [ ] Después de publicar: enlaces de notas en Ayuda y Acerca de de la app instalada.
 - [ ] Publicación por el propietario.
 
-El corte de alpha.4 permanece fijado a `2caed46fdde6a79e3a141658c7e24067941b2dce`. Este PR solo documenta el candidato y se mantiene sin fusionar; no incorpora commits posteriores al paquete. La checklist anterior de alpha.3 se conserva íntegra en [su archivo histórico](release-v0.1.0-alpha.3-candidato.md).
+Este registro conserva el corte descartado de `2caed46fdde6a79e3a141658c7e24067941b2dce`; el destino y los ocho adjuntos del reemplazo están pendientes del nuevo candidato calificado. La checklist anterior de alpha.3 se conserva íntegra en [su archivo histórico](release-v0.1.0-alpha.3-candidato.md).

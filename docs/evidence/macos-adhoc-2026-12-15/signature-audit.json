@@ -1,0 +1,138 @@
+{
+  "host": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "macOS": "27.0.1"
+  },
+  "cases": [
+    {
+      "case": "before",
+      "arch": "arm64",
+      "artifact": "FreyaLab-0.1.0-alpha.4-mac-arm64.dmg",
+      "sha256": "f3e53b5ba504323edd40abd9194453f905ba09e2ea4505d52715624bd7d6e242",
+      "codesignExit": 1,
+      "codesignDiagnostic": "$APP: code has no resources but signature indicates they must be present",
+      "identity": [
+        "Identifier=Electron",
+        "CodeDirectory v=20400 size=392 flags=0x20002(adhoc,linker-signed) hashes=9+0 location=embedded",
+        "Signature=adhoc",
+        "Info.plist=not bound",
+        "TeamIdentifier=not set",
+        "Sealed Resources=none"
+      ],
+      "runtimeEntitlements": {},
+      "syspolicyExit": 70,
+      "syspolicyDiagnostics": [
+        {
+          "title": "Adhoc Signed App",
+          "severity": "Warning"
+        },
+        {
+          "title": "Notary Ticket Missing",
+          "severity": "Fatal"
+        },
+        {
+          "title": "Codesign Error",
+          "severity": "Fatal"
+        },
+        {
+          "title": "Codesign Error",
+          "severity": "Fatal"
+        }
+      ]
+    },
+    {
+      "case": "before",
+      "arch": "x64",
+      "artifact": "FreyaLab-0.1.0-alpha.4-mac-x64.dmg",
+      "sha256": "c9dabedf78b7d395b61ad1d22d06030b16890a949e60488102a9a8bc6a585450",
+      "codesignExit": 1,
+      "codesignDiagnostic": "$APP: code object is not signed at all\nIn architecture: x86_64",
+      "identity": [],
+      "runtimeEntitlements": {},
+      "syspolicyExit": 70,
+      "syspolicyDiagnostics": [
+        {
+          "title": "Adhoc Signed App",
+          "severity": "Warning"
+        },
+        {
+          "title": "Notary Ticket Missing",
+          "severity": "Fatal"
+        },
+        {
+          "title": "Codesign Error",
+          "severity": "Fatal"
+        },
+        {
+          "title": "Codesign Error",
+          "severity": "Fatal"
+        }
+      ]
+    },
+    {
+      "case": "after",
+      "arch": "arm64",
+      "artifact": "FreyaLab-0.1.0-alpha.4-mac-arm64.dmg",
+      "sha256": "5c6a6b1a94f5e90a36ec5429d8700b7837f8bd4ec8cdcf6dcdba325da313c03e",
+      "codesignExit": 0,
+      "codesignDiagnostic": "",
+      "identity": [
+        "Identifier=io.github.ruzer.freyalab",
+        "CodeDirectory v=20500 size=441 flags=0x10002(adhoc,runtime) hashes=3+7 location=embedded",
+        "Signature=adhoc",
+        "Info.plist entries=33",
+        "TeamIdentifier=not set",
+        "Sealed Resources version=2 rules=13 files=11"
+      ],
+      "runtimeEntitlements": {
+        "com.apple.security.cs.allow-jit": true,
+        "com.apple.security.cs.allow-unsigned-executable-memory": true,
+        "com.apple.security.cs.disable-library-validation": true
+      },
+      "syspolicyExit": 70,
+      "syspolicyDiagnostics": [
+        {
+          "title": "Adhoc Signed App",
+          "severity": "Warning"
+        },
+        {
+          "title": "Notary Ticket Missing",
+          "severity": "Fatal"
+        }
+      ]
+    },
+    {
+      "case": "after",
+      "arch": "x64",
+      "artifact": "FreyaLab-0.1.0-alpha.4-mac-x64.dmg",
+      "sha256": "2bf37c70ea24783c3bac2d6b9a86029784ef619e850f7607b21d5cf0e3715653",
+      "codesignExit": 0,
+      "codesignDiagnostic": "",
+      "identity": [
+        "Identifier=io.github.ruzer.freyalab",
+        "CodeDirectory v=20500 size=473 flags=0x10002(adhoc,runtime) hashes=4+7 location=embedded",
+        "Signature=adhoc",
+        "Info.plist entries=33",
+        "TeamIdentifier=not set",
+        "Sealed Resources version=2 rules=13 files=11"
+      ],
+      "runtimeEntitlements": {
+        "com.apple.security.cs.allow-jit": true,
+        "com.apple.security.cs.allow-unsigned-executable-memory": true,
+        "com.apple.security.cs.disable-library-validation": true
+      },
+      "syspolicyExit": 70,
+      "syspolicyDiagnostics": [
+        {
+          "title": "Adhoc Signed App",
+          "severity": "Warning"
+        },
+        {
+          "title": "Notary Ticket Missing",
+          "severity": "Fatal"
+        }
+      ]
+    }
+  ]
+}
