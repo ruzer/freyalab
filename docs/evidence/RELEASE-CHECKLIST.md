@@ -44,14 +44,17 @@ Inspección local de los hashes del candidato mediante montaje de solo lectura, 
 
 Prueba remota separada: [remote-release-verification.json](alpha4-candidato-32889ae4-2026-12-16/remote-release-verification.json), SHA-256 `b87bc6082177eb0e4b34778a230d1fbffd1872048c0f75b33e64d20fb18d549c`. Esta checklist no forma parte de los ocho adjuntos y no provoca un ciclo de digests.
 
-## Manual pendiente del propietario
+## Puertas manuales del propietario
 
-- [ ] Gatekeeper/cuarentena: DMG ARM e Intel descargados realmente.
+- [x] Gatekeeper/cuarentena ARM, 2026-12-16, Mac Apple silicon con macOS 27.0.1: descarga real del borrador en Chrome; SHA-256 `c32d6f4ff1f84fb0be7ab3e8c860b5bfa7a7787e6a8e7ea48ca5e4b7566f69d9` coincide; `com.apple.quarantine` presente (`0081`, Chrome) y heredado por la app copiada al Escritorio. Al abrirla, macOS avisó que no podía verificarla y el propietario la abrió con «Abrir igualmente» en Privacidad y seguridad. No apareció «está dañada». «Acerca de»: 0.1.0-alpha.4, compilación `32889ae`, arm64. Un `open` lanzado antes desde una terminal automatizada arrancó la app sin aviso; no cuenta como prueba de usuario.
+- [ ] Gatekeeper/cuarentena Intel: pendiente; el Mac disponible no tiene Rosetta.
 - [ ] SmartScreen: instalador Windows descargado realmente.
 - [ ] AppImage: montaje FUSE.
 - [ ] Escritorio Linux: accesos y asociaciones.
 - [ ] Después de publicar: enlaces de notas en Ayuda y Acerca de de la app instalada.
 - [ ] Publicación por el propietario.
+
+Decisión del propietario, 2026-12-16: publicar alpha.4 con Gatekeeper Intel, SmartScreen, AppImage FUSE y escritorio Linux pendientes, como en alpha.1. Siguen sin acreditar hasta que se comprueben.
 
 ## HISTÓRICO DESCARTADO — corte 2026-12-15, conservado el 2026-12-16
 
