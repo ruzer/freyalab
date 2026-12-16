@@ -1,0 +1,38 @@
+{
+  "artifact": "FreyaLab-0.1.0-alpha.4-mac-arm64.dmg",
+  "arch": "arm64",
+  "sha256": "c32d6f4ff1f84fb0be7ab3e8c860b5bfa7a7787e6a8e7ea48ca5e4b7566f69d9",
+  "mountedReadOnly": true,
+  "applicationOpened": false,
+  "codesignExit": 0,
+  "identity": [
+    "Identifier=io.github.ruzer.freyalab",
+    "CodeDirectory v=20500 size=633 flags=0x10002(adhoc,runtime) hashes=9+7 location=embedded",
+    "Signature=adhoc",
+    "Info.plist entries=33",
+    "TeamIdentifier=not set",
+    "Sealed Resources version=2 rules=13 files=11"
+  ],
+  "runtimeEntitlements": {
+    "com.apple.security.cs.allow-jit": true,
+    "com.apple.security.cs.allow-unsigned-executable-memory": true,
+    "com.apple.security.cs.disable-library-validation": true
+  },
+  "syspolicyExit": 70,
+  "syspolicyDiagnostics": [
+    {
+      "title": "Adhoc Signed App",
+      "severity": "Warning"
+    },
+    {
+      "title": "Notary Ticket Missing",
+      "severity": "Fatal"
+    }
+  ],
+  "outputs": {
+    "codesignDisplay": "arm64-codesign-display.txt",
+    "codesignVerify": "arm64-codesign-verify.txt",
+    "syspolicy": "arm64-syspolicy.json",
+    "syspolicyStderr": "arm64-syspolicy-stderr.txt"
+  }
+}

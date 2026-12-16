@@ -1,0 +1,38 @@
+{
+  "commit": "32889ae4e769847281aa269f9927c4e19585f70c",
+  "runId": 49721709313,
+  "archives": [
+    {
+      "id": 16965130836,
+      "name": "candidate-macos-arm64-32889ae4e769847281aa269f9927c4e19585f70c",
+      "zipBytes": 225527301,
+      "zipSha256": "d0943ac6f164f0b9a7bde9afa22e0417d311df3fa97f1cedd1af20971c77e071",
+      "githubArtifactDigest": "sha256:d0943ac6f164f0b9a7bde9afa22e0417d311df3fa97f1cedd1af20971c77e071",
+      "zipIsNotPackageDigest": true
+    },
+    {
+      "id": 16965121084,
+      "name": "candidate-ubuntu-x64-32889ae4e769847281aa269f9927c4e19585f70c",
+      "zipBytes": 386359382,
+      "zipSha256": "67bfa390ca875ab1950140cabb126ac05d5253c05fb77c96eba83291f60712db",
+      "githubArtifactDigest": "sha256:67bfa390ca875ab1950140cabb126ac05d5253c05fb77c96eba83291f60712db",
+      "zipIsNotPackageDigest": true
+    },
+    {
+      "id": 16965017880,
+      "name": "candidate-macos-x64-32889ae4e769847281aa269f9927c4e19585f70c",
+      "zipBytes": 231131448,
+      "zipSha256": "de0cd0e6450118ee0522c308fbbb0a41e07e402ae48d99096e35e7acf5c4fd96",
+      "githubArtifactDigest": "sha256:de0cd0e6450118ee0522c308fbbb0a41e07e402ae48d99096e35e7acf5c4fd96",
+      "zipIsNotPackageDigest": true
+    },
+    {
+      "id": 16964202285,
+      "name": "candidate-windows-x64-32889ae4e769847281aa269f9927c4e19585f70c",
+      "zipBytes": 180260695,
+      "zipSha256": "e9ea4c0f8eb0879efe44fd241499b2233b42ef0a7a9627e8b32df0698c7c4611",
+      "githubArtifactDigest": "sha256:e9ea4c0f8eb0879efe44fd241499b2233b42ef0a7a9627e8b32df0698c7c4611",
+      "zipIsNotPackageDigest": true
+    }
+  ]
+}

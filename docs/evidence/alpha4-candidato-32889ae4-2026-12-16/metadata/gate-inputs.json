@@ -1,0 +1,52 @@
+{
+  "commit": "32889ae4e769847281aa269f9927c4e19585f70c",
+  "specified": {
+    "push": {
+      "id": 49710611066,
+      "event": "push",
+      "attempt": 1,
+      "head": "32889ae4e769847281aa269f9927c4e19585f70c",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/ruzer/freyalab/actions/runs/49710611066"
+    },
+    "intelManual": {
+      "id": 49710727084,
+      "event": "workflow_dispatch",
+      "attempt": 1,
+      "head": "32889ae4e769847281aa269f9927c4e19585f70c",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/ruzer/freyalab/actions/runs/49710727084"
+    }
+  },
+  "latest": {
+    "push": {
+      "id": 49710611066,
+      "event": "push",
+      "attempt": 1,
+      "head": "32889ae4e769847281aa269f9927c4e19585f70c",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/ruzer/freyalab/actions/runs/49710611066"
+    },
+    "workflow_dispatch": {
+      "id": 49710727084,
+      "event": "workflow_dispatch",
+      "attempt": 1,
+      "head": "32889ae4e769847281aa269f9927c4e19585f70c",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/ruzer/freyalab/actions/runs/49710727084"
+    }
+  },
+  "intelUsedByGate": {
+    "id": 49710727084,
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "head": "32889ae4e769847281aa269f9927c4e19585f70c",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/ruzer/freyalab/actions/runs/49710727084"
+  }
+}

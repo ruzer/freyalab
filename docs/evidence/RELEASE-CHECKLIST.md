@@ -1,4 +1,63 @@
-# Candidato descartado — FreyaLab v0.1.0-alpha.4
+# FreyaLab v0.1.0-alpha.4 — checklist del reemplazo sin publicar
+
+Commit calificado: `32889ae4e769847281aa269f9927c4e19585f70c`. Candidato: [49721709313](https://github.com/ruzer/freyalab/actions/runs/49721709313).
+
+Pruebas del reemplazo: [resumen](alpha4-candidato-32889ae4-2026-12-16/RELEASE-EVIDENCE.md), [verificación completa](alpha4-candidato-32889ae4-2026-12-16/VERIFICATION.json), [verificación remota](alpha4-candidato-32889ae4-2026-12-16/remote-release-verification.json) y [auditoría macOS](alpha4-candidato-32889ae4-2026-12-16/audit/macos-signature-audit.json).
+
+## Corridas del SHA calificado
+
+- [CI push de main — 49710611066](https://github.com/ruzer/freyalab/actions/runs/49710611066): SUCCESS, evento `push`, intento 1, SHA `32889ae4e769847281aa269f9927c4e19585f70c`.
+- [CI Intel manual — 49710727084](https://github.com/ruzer/freyalab/actions/runs/49710727084): SUCCESS, evento `workflow_dispatch`, intento 1, SHA `32889ae4e769847281aa269f9927c4e19585f70c`.
+- [Última CI Intel usada por la compuerta — 49710727084](https://github.com/ruzer/freyalab/actions/runs/49710727084): SUCCESS, evento `workflow_dispatch`, intento 1, SHA `32889ae4e769847281aa269f9927c4e19585f70c`.
+- [Release candidate — 49721709313](https://github.com/ruzer/freyalab/actions/runs/49721709313): SUCCESS, evento `workflow_dispatch`, intento 1, SHA `32889ae4e769847281aa269f9927c4e19585f70c`.
+
+## Auditoría individual de ambos DMG
+
+Inspección local de los hashes del candidato mediante montaje de solo lectura, sin abrir la aplicación. La firma ad-hoc no acredita notarización ni sustituye las comprobaciones manuales de descarga.
+
+| DMG | SHA-256 | codesign estricto | Recursos / Info.plist | syspolicy salida | Diagnósticos observados |
+| --- | --- | --- | --- | --- | --- |
+| FreyaLab-0.1.0-alpha.4-mac-arm64.dmg | `c32d6f4ff1f84fb0be7ab3e8c860b5bfa7a7787e6a8e7ea48ca5e4b7566f69d9` | salida 0 | Sealed Resources v2; Info.plist enlazado | 70 | Warning: Adhoc Signed App; Fatal: Notary Ticket Missing |
+| FreyaLab-0.1.0-alpha.4-mac-x64.dmg | `494ca7b0b253904689803b6620457b5ae615a1a4d59f3c222638b9832dc2ff13` | salida 0 | Sealed Resources v2; Info.plist enlazado | 70 | Warning: Adhoc Signed App; Fatal: Notary Ticket Missing |
+
+## Verificación automatizada y borrador remoto
+
+- [x] Push final e Intel manual/último Intel aprobados en el mismo SHA; logs, flaky y omisiones conservados en la evidencia del candidato.
+- [x] verify-main y cuatro trabajos del candidato aprobados; cinco binarios originales con hashes y tamaños coincidentes.
+- [x] Ambos DMG acreditan codesign --verify --deep --strict; recursos sellados e Info.plist enlazado. Auditoría local de solo lectura, sin abrir la aplicación.
+- [x] syspolicy conserva salida 70: Fatal Notary Ticket Missing y Warning Adhoc Signed App. Firma ad-hoc sin notarización.
+- [x] SHA256SUMS.txt, VERIFICATION.json y RELEASE-EVIDENCE.md preparados antes de subir; los adjuntos permanecen idénticos después de la comprobación remota.
+- [x] [Destino estable v0.1.0-alpha.4](https://github.com/ruzer/freyalab/releases/tag/v0.1.0-alpha.4) verificado por API como release ID `482835567`; la URL estará disponible después de publicar. No se afirma que el enlace público resuelva mientras siga en borrador.
+- [x] API comprobada a `2026-12-16T05:40:09.102363+00:00`: destino exacto `32889ae4e769847281aa269f9927c4e19585f70c`, tag_name `v0.1.0-alpha.4`, draft=true, prerelease=true, published_at=null; cuerpo idéntico a las notas del SHA aprobado.
+- [x] Exactamente ocho adjuntos cotejados por nombre, tamaño y SHA-256 del servidor con staging; alpha.3 permanece idéntica al snapshot previo. Sin publicación ni referencia de etiqueta creada.
+
+| Adjunto | ID remoto | Bytes | SHA-256 |
+| --- | --- | --- | --- |
+| FreyaLab-0.1.0-alpha.4-linux-amd64.deb | 888808217 | 170291568 | `9ccead322b99ffb88a9ca4b40b9e87d101190b4d549c79f14bf4c269c436a4a4` |
+| FreyaLab-0.1.0-alpha.4-linux-x86_64.AppImage | 888816799 | 215566360 | `3f04623a668b3790038a86ab83892a8f38f4a77989d15370d5147cc96fb739fc` |
+| FreyaLab-0.1.0-alpha.4-mac-arm64.dmg | 888842738 | 225369287 | `c32d6f4ff1f84fb0be7ab3e8c860b5bfa7a7787e6a8e7ea48ca5e4b7566f69d9` |
+| FreyaLab-0.1.0-alpha.4-mac-x64.dmg | 888851380 | 230954601 | `494ca7b0b253904689803b6620457b5ae615a1a4d59f3c222638b9832dc2ff13` |
+| FreyaLab-0.1.0-alpha.4-win-x64.exe | 888863759 | 179741903 | `8f5ece78812784a789e271401f4c69b73fed2f29c8dbce96132b6a1d31443dcd` |
+| RELEASE-EVIDENCE.md | 888871309 | 21369 | `76dc98830a062acf020114eb5658c21cbb381a4f8a0ca48999209ce0eca1847c` |
+| SHA256SUMS.txt | 888871444 | 521 | `b1633639c721328c174aff652c28da0843549aceabb4816d74314fc71a8d5eb1` |
+| VERIFICATION.json | 888871644 | 47737 | `ca1bd9207d0414cc839ea514ff5cbe2d184db5d94dc6e87c4df2aaa92b282ba1` |
+
+Prueba remota separada: [remote-release-verification.json](alpha4-candidato-32889ae4-2026-12-16/remote-release-verification.json), SHA-256 `b87bc6082177eb0e4b34778a230d1fbffd1872048c0f75b33e64d20fb18d549c`. Esta checklist no forma parte de los ocho adjuntos y no provoca un ciclo de digests.
+
+## Manual pendiente del propietario
+
+- [ ] Gatekeeper/cuarentena: DMG ARM e Intel descargados realmente.
+- [ ] SmartScreen: instalador Windows descargado realmente.
+- [ ] AppImage: montaje FUSE.
+- [ ] Escritorio Linux: accesos y asociaciones.
+- [ ] Después de publicar: enlaces de notas en Ayuda y Acerca de de la app instalada.
+- [ ] Publicación por el propietario.
+
+## HISTÓRICO DESCARTADO — corte 2026-12-15, conservado el 2026-12-16
+
+> El contenido siguiente corresponde exclusivamente al candidato descartado `2caed46fdde6a79e3a141658c7e24067941b2dce`. Sus checks marcados y afirmaciones remotas describen aquel corte y no acreditan el reemplazo. Se preserva su advertencia de firma inválida. El antiguo enlace untagged se cambió por https://github.com/ruzer/freyalab/releases/tag/v0.1.0-alpha.4, disponible después de publicar.
+
+### Candidato descartado — FreyaLab v0.1.0-alpha.4
 
 > **Descartado el 2026-12-15 por firma macOS inválida.** La corrida `49471713406` y los hashes de `2caed46` descritos abajo siguen siendo evidencia histórica de esos bytes, pero no autorizan publicar sus paquetes. La app ARM no sella recursos ni enlaza Info.plist; la x64 no está firmada. Ambas fallan `codesign --verify --deep --strict`. [Rojo y verificación del arreglo](macos-adhoc-2026-12-15.md). El borrador remoto aún contiene esos archivos: se sustituirán los cinco paquetes y los tres adjuntos de evidencia únicamente tras fusionar el arreglo, calificar el nuevo SHA de main en push e Intel y generar un candidato nuevo. Las compilaciones locales del arreglo no son ese candidato.
 
@@ -9,7 +68,7 @@ Commit de código y notas: `2caed46fdde6a79e3a141658c7e24067941b2dce`. Binarios 
 - [Última CI Intel usada por la compuerta](https://github.com/ruzer/freyalab/actions/runs/49457716563): schedule, SUCCESS, intento 1, mismo SHA. No se sustituye por la manual anterior para ocultar sus reintentos.
 - [Release candidate](https://github.com/ruzer/freyalab/actions/runs/49471713406): SUCCESS, intento 1; verify-main y los cuatro trabajos de paquetes aprobados.
 
-## Archivos comprobados
+#### Archivos comprobados
 
 Los cuatro ZIP se conservaron por separado; se contrastaron commit, plataforma, arquitectura, inventario de `candidate.json` y resultados de `test-results/package-smoke.json`. Los cinco SHA-256 de los binarios descargados coinciden con sus originales del candidato y se recalcularon sobre el staging final. El digest de un ZIP de Actions no se confunde con el del binario.
 
@@ -25,9 +84,9 @@ Los cinco formatos registraron 10/10: 50 ejecuciones aprobadas, sin omisiones, f
 
 La selección de humo no sustituye la CI general ni las E2E CSV del paquete. Tampoco acredita exhaustivamente cada función de Proyectos. Los recuentos de instalación/extracción son automatizados en runners; no equivalen a Gatekeeper, SmartScreen, FUSE ni integración manual del escritorio.
 
-## CI del SHA final
+#### CI del SHA final
 
-### Push Linux / Windows / macOS ARM
+##### Push Linux / Windows / macOS ARM
 
 | Trabajo | Unitarias / omitidas | Rápidas / omitidas | Perf/solo / omitidas | CSV del paquete / omitidas | Duración del job |
 | --- | --- | --- | --- | --- | --- |
@@ -39,7 +98,7 @@ La selección de humo no sustituye la CI general ni las E2E CSV del paquete. Tam
 | [Verify windows-2025 (csv)](https://github.com/ruzer/freyalab/actions/runs/49445268532/job/152204673780) | En otro job / no ejecutado en este carril | 497 / 0 omitidas | En otro job / no ejecutado en este carril | En otro job / no ejecutado en este carril | 28m55s |
 | [Verify windows-2025 (shell-md)](https://github.com/ruzer/freyalab/actions/runs/49445268532/job/152204673704) | 3347 / 14 omitidas | 370 / 7 omitidas | 74 / 0 omitidas | 114 / 1 omitidas | 33m22s |
 
-### Intel manual solicitado
+##### Intel manual solicitado
 
 | Trabajo | Unitarias / omitidas | Rápidas / omitidas | Perf/solo / omitidas | CSV del paquete / omitidas | Duración del job |
 | --- | --- | --- | --- | --- | --- |
@@ -47,7 +106,7 @@ La selección de humo no sustituye la CI general ni las E2E CSV del paquete. Tam
 | [Verify macos-15-intel (package)](https://github.com/ruzer/freyalab/actions/runs/49446310584/job/152208280868) | En otro job / no ejecutado en este carril | En otro job / no ejecutado en este carril | En otro job / no ejecutado en este carril | 114 / 1 omitidas | 22m28s |
 | [Verify macos-15-intel (shell-md)](https://github.com/ruzer/freyalab/actions/runs/49446310584/job/152208280340) | 3350 / 11 omitidas | 366 / 7 omitidas | 74 / 0 omitidas | En otro job / no ejecutado en este carril | 53m36s |
 
-### Intel posterior, usado por la compuerta del candidato
+##### Intel posterior, usado por la compuerta del candidato
 
 | Trabajo | Unitarias / omitidas | Rápidas / omitidas | Perf/solo / omitidas | CSV del paquete / omitidas | Duración del job |
 | --- | --- | --- | --- | --- | --- |
@@ -55,7 +114,7 @@ La selección de humo no sustituye la CI general ni las E2E CSV del paquete. Tam
 | [Verify macos-15-intel (package)](https://github.com/ruzer/freyalab/actions/runs/49457716563/job/152246809554) | En otro job / no ejecutado en este carril | En otro job / no ejecutado en este carril | En otro job / no ejecutado en este carril | 114 / 1 omitidas | 24m58s |
 | [Verify macos-15-intel (shell-md)](https://github.com/ruzer/freyalab/actions/runs/49457716563/job/152246809917) | 3350 / 11 omitidas | 365 + 1 al reintento / 7 omitidas | 74 / 0 omitidas | En otro job / no ejecutado en este carril | 54m19s |
 
-### Reintentos observados
+##### Reintentos observados
 
 - [Verify macos-15-intel (shell-md), corrida 49457716563](https://github.com/ruzer/freyalab/actions/runs/49457716563):
   - 2026-12-15T04:05:36.0565450Z   ✘   95 [shell] › tests/e2e/project-source.spec.ts:135:1 › el análisis distingue una fuente completa protegida de una muestra, incluso con el proyecto cerrado (25.9s)
@@ -63,7 +122,7 @@ La selección de humo no sustituye la CI general ni las E2E CSV del paquete. Tam
 
 SUCCESS no significa cero flaky. Las omisiones de unitarias (incluidas las pruebas reales de Pandoc no disponibles y diferencias de plataforma), las siete rápidas de shell/md y la del CSV empaquetado se conservan como omisiones, no como aprobadas. Los recuentos de los jobs de CI son distintos de los del humo del candidato.
 
-## Trabajos del candidato
+#### Trabajos del candidato
 
 verify-main aprobado sobre el SHA indicado; los cuatro trabajos ejecutaron tipos, unitarias, licencias y empaquetado antes del humo. Las cantidades y duraciones se tomaron de sus resúmenes inspeccionados:
 
@@ -76,11 +135,11 @@ verify-main aprobado sobre el SHA indicado; los cuatro trabajos ejecutaron tipos
 
 El workflow sube artefactos con `if: always()`: no se usó la mera existencia de un ZIP como prueba de aprobación. Los archivos JSON y checksums identifican el mismo corte; no se mezclaron corridas ni arquitecturas.
 
-## Candidato anterior no utilizado
+#### Candidato anterior no utilizado
 
 [Corrida 49444226025](https://github.com/ruzer/freyalab/actions/runs/49444226025), SHA `cdc4641b18b45dee36cc7a027dbfd86b4da0e7a3`: el DMG Intel falló en `hdiutil` con `Resource busy` antes de las pruebas de humo y main avanzó. Este candidato no se utiliza, sus binarios no se reutilizan y su calificación no se transfiere a `2caed46fdde6a79e3a141658c7e24067941b2dce`. Alpha.3 permanece como borrador independiente sin cambios; alpha.1 es la última versión publicada y alpha.2/alpha.3 fueron candidatos sin publicar.
 
-## Puertas manuales y límites
+#### Puertas manuales y límites
 
 - Pendiente del propietario: Gatekeeper y cuarentena de una descarga real de ambos DMG.
 - Pendiente del propietario: SmartScreen con la descarga real del instalador Windows.
@@ -93,7 +152,7 @@ Los paquetes carecen de firma comercial y notarización. Los runners macOS 15/Wi
 
 Estos archivos describen los binarios verificados localmente y las corridas públicas; su generación no afirma que ya estén adjuntos a un borrador remoto. El operador confirma después el inventario remoto de ocho adjuntos, destino exacto y estado draft/prerelease en el checklist.
 
-## Cierre automatizado y borrador remoto
+#### Cierre automatizado y borrador remoto
 
 - [x] Push aprobado en el SHA final y resultados inspeccionados.
 - [x] Intel manual aprobado en el mismo SHA y resultado posterior Intel registrado sin ocultar su flaky.
@@ -101,9 +160,9 @@ Estos archivos describen los binarios verificados localmente y las corridas púb
 - [x] Cinco binarios e identidades contrastados, hashes originales/staging verificados.
 - [x] Resultados de cada formato contrastados con sus logs y smoke JSON; omisiones/reintentos separados.
 - [x] `SHA256SUMS.txt`, `VERIFICATION.json` y `RELEASE-EVIDENCE.md` preparados con datos reales; sin afirmar que ya estén subidos.
-- [x] [Borrador alpha.4](https://github.com/ruzer/freyalab/releases/tag/untagged-00a873fd504960856598) verificado por API: destino `2caed46fdde6a79e3a141658c7e24067941b2dce`, tag_name `v0.1.0-alpha.4`, draft y prerelease. Ocho adjuntos con nombres, tamaños y SHA-256 del servidor cotejados con staging; cuerpo igual a las notas aprobadas. Alpha.3 permanece intacta. Sin publicación y sin referencia de etiqueta creada.
+- [x] [Borrador alpha.4](https://github.com/ruzer/freyalab/releases/tag/v0.1.0-alpha.4) verificado por API: destino `2caed46fdde6a79e3a141658c7e24067941b2dce`, tag_name `v0.1.0-alpha.4`, draft y prerelease. Ocho adjuntos con nombres, tamaños y SHA-256 del servidor cotejados con staging; cuerpo igual a las notas aprobadas. Alpha.3 permanece intacta. Sin publicación y sin referencia de etiqueta creada.
 
-## Manual pendiente del propietario
+#### Manual pendiente del propietario
 
 - [ ] Gatekeeper/cuarentena: DMG ARM e Intel descargados realmente.
 - [ ] SmartScreen: instalador Windows descargado realmente.

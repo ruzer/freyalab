@@ -1,0 +1,16 @@
+{"output": [{
+  "SyspolicyCheckAdvice" : "Sign the app with a valid Developer ID certificate for distribution.",
+  "SyspolicyCheckErrorLevel" : "Warning",
+  "SyspolicyCheckLongError" : "This app is adhoc signed. While it may run locally, adhoc signed apps are not suitable for distribution.",
+  "SyspolicyCheckAdditionalInformation" : "",
+  "SyspolicyCheckShortError" : "Adhoc Signed App",
+  "SyspolicyCheckDocumentationLink" : "https://developer.apple.com/documentation/security/notarizing_macos_software_before_distribution"
+},{
+  "SyspolicyCheckErrorLevel" : "Fatal",
+  "SyspolicyCheckAdvice" : "If this application has already been uploaded to the Apple notary service, please make sure to attach the ticket with the `stapler staple` command. If not, please upload to the Apple notary service using Xcode or via `notarytool`. ",
+  "SyspolicyCheckShortError" : "Notary Ticket Missing",
+  "SyspolicyCheckLongError" : "A Notarization ticket is not stapled to this application.",
+  "SyspolicyCheckErrorFile" : "$APP",
+  "SyspolicyCheckDocumentationLink" : "https://developer.apple.com/documentation/security/notarizing_macos_software_before_distribution.",
+  "SyspolicyCheckAdditionalInformation" : ""
+}]}

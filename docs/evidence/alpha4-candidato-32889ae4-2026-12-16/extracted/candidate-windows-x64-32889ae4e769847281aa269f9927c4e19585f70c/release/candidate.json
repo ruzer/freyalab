@@ -1,0 +1,11 @@
+{
+  "commit": "32889ae4e769847281aa269f9927c4e19585f70c",
+  "platform": "win32",
+  "arch": "x64",
+  "node": "v24.23.0",
+  "artifacts": [
+    "FreyaLab-0.1.0-alpha.4-win-x64.exe"
+  ],
+  "generatedAt": "2026-12-16T04:57:42.138Z",
+  "publication": "pending manual release gates"
+}

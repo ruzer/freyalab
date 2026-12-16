@@ -1,0 +1,1 @@
+Only one signature found in file://$APP, skipping dual signature check

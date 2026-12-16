@@ -1,0 +1,26 @@
+Executable=$APP/Contents/MacOS/FreyaLab
+Identifier=io.github.ruzer.freyalab
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20500 size=633 flags=0x10002(adhoc,runtime) hashes=9+7 location=embedded
+VersionPlatform=1
+VersionMin=851968
+VersionSDK=1705216
+Hash type=sha256 size=32
+CandidateCDHash sha256=d5df660f725edfdf7296d1d37c059777055098de
+CandidateCDHashFull sha256=d5df660f725edfdf7296d1d37c059777055098dedceea7b15249335b95acdb90
+Hash choices=sha256
+CMSDigest=d5df660f725edfdf7296d1d37c059777055098dedceea7b15249335b95acdb90
+CMSDigestType=2
+Executable Segment base=0
+Executable Segment limit=16384
+Executable Segment flags=0x1
+Page size=4096
+CDHash=d5df660f725edfdf7296d1d37c059777055098de
+Signature=adhoc
+Info.plist entries=33
+TeamIdentifier=not set
+Runtime Version=26.5.0
+Sealed Resources version=2 rules=13 files=11
+Internal requirements count=0 size=12
+Total signatures=1
+Chosen signature=1

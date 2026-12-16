@@ -1,0 +1,5 @@
+9ccead322b99ffb88a9ca4b40b9e87d101190b4d549c79f14bf4c269c436a4a4  FreyaLab-0.1.0-alpha.4-linux-amd64.deb
+3f04623a668b3790038a86ab83892a8f38f4a77989d15370d5147cc96fb739fc  FreyaLab-0.1.0-alpha.4-linux-x86_64.AppImage
+c32d6f4ff1f84fb0be7ab3e8c860b5bfa7a7787e6a8e7ea48ca5e4b7566f69d9  FreyaLab-0.1.0-alpha.4-mac-arm64.dmg
+494ca7b0b253904689803b6620457b5ae615a1a4d59f3c222638b9832dc2ff13  FreyaLab-0.1.0-alpha.4-mac-x64.dmg
+8f5ece78812784a789e271401f4c69b73fed2f29c8dbce96132b6a1d31443dcd  FreyaLab-0.1.0-alpha.4-win-x64.exe
