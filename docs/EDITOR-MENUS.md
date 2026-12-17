@@ -16,6 +16,14 @@ La vista previa oculta la barra. Los documentos de solo lectura desactivan todos
 
 Las flechas de los encabezados permiten plegar secciones sin cambiar el texto ni el estado de guardado. Con el cursor en el encabezado, usa Ctrl+Mayús+[ / Ctrl+Mayús+] en Windows/Linux, o ⌘+Alt+[ / ⌘+Alt+] en macOS para plegar/desplegar. El widget indica «Sección plegada» y el editor anuncia las líneas afectadas. Intro continúa listas, tareas y citas; en un elemento vacío sale de la lista. Retroceso elimina el marcador vacío. CSV-texto y texto plano mantienen su comportamiento propio.
 
+## Modo lectura
+
+**Ver → Modo lectura** bloquea los cambios del documento activo sin convertirlo en una muestra. La marca del menú sigue a cada pestaña y no tiene un atajo nuevo. En Markdown y Mermaid muestra la vista previa a todo el ancho; al salir se recupera la vista de edición anterior.
+
+El aviso **Modo lectura. Los cambios están bloqueados.** incluye **Editar** para desbloquear el documento. Mientras está activo, puedes buscar, seleccionar y copiar, analizar un CSV, exportar e imprimir, o usar **Guardar como**. **Guardar** solo está disponible si ya había cambios pendientes antes de activar el modo. Los documentos que ya eran de solo lectura conservan su restricción y no ofrecen **Editar**.
+
+En **Ajustes → Archivos**, **Al abrir un archivo desde fuera de FreyaLab** permite elegir **Editar** o **Leer**. Solo afecta a la apertura desde el sistema; **Abrir…**, recientes, explorador, proyectos, arrastrar archivos y recuperación conservan la apertura editable.
+
 ## Barra de estado del editor de texto
 
 Markdown, texto plano, Mermaid y CSV en modo Texto muestran la línea física y columna visible del cursor, la extensión de la selección y la sangría de Ajustes. En una selección, un salto CRLF cuenta como un carácter y una letra combinada o emoji se cuenta como una unidad visual.

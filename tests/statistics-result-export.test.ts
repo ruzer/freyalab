@@ -22,7 +22,7 @@ const origin={name:'original.csv',revision:3,dirty:true,exportedAt:'2026-11-23T1
 let docs:Documents,id:string,source:string
 beforeEach(async()=>{
  vi.stubEnv('FREYALAB_TEST','0');state.folder=await mkdtemp(join(tmpdir(),'freya-statistics-result-'));source=join(state.folder,'original.csv');state.destination=join(state.folder,'result.json');state.cancelled=false;state.onDialog=()=>{};state.saveDialog.mockClear();state.table.mockReset();state.table.mockRejectedValue(new Error('La exportación no debe serializar ni recalcular la fuente.'));await writeFile(source,sourceBytes)
- docs=new Documents(()=>{});id=randomUUID();docs.records.set(id,{info:{id,name:'original.csv',path:source,kind:'csv',revision:3,readonly:false,dirty:true,encoding:'utf8',delimiter:',',rowCount:2,headers:['ID','N']},text:'',undo:[],redo:[],root:state.folder,saving:false})
+ docs=new Documents(()=>{});id=randomUUID();docs.records.set(id,{info:{id,name:'original.csv',path:source,kind:'csv',revision:3,locked:false,readonly:false,dirty:true,encoding:'utf8',delimiter:',',rowCount:2,headers:['ID','N']},text:'',undo:[],redo:[],root:state.folder,saving:false})
 })
 afterEach(async()=>{vi.restoreAllMocks();vi.unstubAllEnvs();await rm(state.folder,{recursive:true,force:true})})
 
