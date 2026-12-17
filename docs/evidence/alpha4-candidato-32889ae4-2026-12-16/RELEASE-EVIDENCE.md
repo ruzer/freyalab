@@ -1,4 +1,22 @@
-# FreyaLab v0.1.0-alpha.4 — candidato con firma ad-hoc, sin publicar
+# FreyaLab v0.1.0-alpha.4 — evidencia de la publicación
+
+## Sustitución de los DMG macOS, 2026-12-17
+
+Los dos DMG macOS de la release se sustituyeron por los mismos binarios del candidato, re-firmados con **Developer ID Application** (equipo `3UJ75XWK5W`) y **notarizados por Apple**, con el ticket grabado en la app y en el DMG. No se recompiló nada. Los demás paquetes no cambian.
+
+| Archivo | SHA-256 anterior (ad-hoc) | SHA-256 actual (notarizado) | Bytes actuales |
+| --- | --- | --- | --- |
+| FreyaLab-0.1.0-alpha.4-mac-arm64.dmg | `c32d6f4ff1f84fb0be7ab3e8c860b5bfa7a7787e6a8e7ea48ca5e4b7566f69d9` | `86952673ba3dca13b4637f24d6f0f87272df908aa682f2353918c879fd47aa18` | 224170919 |
+| FreyaLab-0.1.0-alpha.4-mac-x64.dmg | `494ca7b0b253904689803b6620457b5ae615a1a4d59f3c222638b9832dc2ff13` | `39275ca4fd1a6585e06e0401ebef6975467911422109154521d6fd971a31fa74` | 231032771 |
+
+- `codesign --verify --deep --strict`, `spctl` (app y DMG: *Notarized Developer ID*) y `stapler validate` aprobados en ambos.
+- Contenido frente al DMG ad-hoc: 264 de 281 archivos idénticos, incluido `app.asar`. Los 14 Mach-O solo cambian por la firma: sin firma, su código es idéntico.
+- Ejecución empaquetada: arm64 10/10; x64 no ejecutada por falta de Rosetta.
+- Gatekeeper con una descarga real del DMG notarizado: pendiente.
+
+Detalle en `macosNotarizedReplacement` de VERIFICATION.json. Lo que sigue es la evidencia original del candidato y describe los DMG ad-hoc.
+
+## Candidato con firma ad-hoc
 
 Commit de código y notas: `32889ae4e769847281aa269f9927c4e19585f70c`. Cinco binarios originales del candidato, sin reconstrucción local ni modificación de contenido.
 

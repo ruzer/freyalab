@@ -1212,5 +1212,70 @@
     }
   },
   "remoteUploadVerification": "pending separate remote-release-verification.json after upload; not asserted by this evidence",
-  "publication": "pending owner manual release gates; this renderer does not publish or upload"
+  "publication": "pending owner manual release gates; this renderer does not publish or upload",
+  "macosNotarizedReplacement": {
+    "date": "2026-12-17",
+    "reason": "Los DMG macOS publicados el 2026-12-16 llevaban firma ad-hoc. Se sustituyeron por los mismos binarios del candidato re-firmados con Developer ID y notarizados por Apple, para que Gatekeeper no exija «Abrir igualmente».",
+    "authorizedBy": "propietario, en el chat",
+    "signedBy": "Codex en el Mac del propietario; sin recompilar",
+    "signature": {
+      "type": "Developer ID Application",
+      "teamId": "3UJ75XWK5W",
+      "certificateIssuerGeneration": "G2",
+      "certificateExpiresAt": "2028-01-15T23:18:32Z",
+      "hardenedRuntime": true
+    },
+    "replacedAssets": [
+      {
+        "asset": "FreyaLab-0.1.0-alpha.4-mac-arm64.dmg",
+        "architecture": "arm64",
+        "previousSha256": "c32d6f4ff1f84fb0be7ab3e8c860b5bfa7a7787e6a8e7ea48ca5e4b7566f69d9",
+        "previousBytes": 225369287,
+        "sha256": "86952673ba3dca13b4637f24d6f0f87272df908aa682f2353918c879fd47aa18",
+        "bytes": 224170919,
+        "notarization": {
+          "status": "Accepted",
+          "applicationSubmissionId": "40c141d9-29f7-4f3d-889f-f7f018c1a445",
+          "dmgSubmissionId": "54593ae0-40e1-4fb2-a7c3-0377c7ee234d",
+          "stapled": [
+            "application",
+            "dmg"
+          ]
+        }
+      },
+      {
+        "asset": "FreyaLab-0.1.0-alpha.4-mac-x64.dmg",
+        "architecture": "x64",
+        "previousSha256": "494ca7b0b253904689803b6620457b5ae615a1a4d59f3c222638b9832dc2ff13",
+        "previousBytes": 230954601,
+        "sha256": "39275ca4fd1a6585e06e0401ebef6975467911422109154521d6fd971a31fa74",
+        "bytes": 231032771,
+        "notarization": {
+          "status": "Accepted",
+          "applicationSubmissionId": "215b76af-11bf-4385-ae7e-f6b68344698f",
+          "dmgSubmissionId": "d3cd7f82-7152-42af-9db4-1808b479a7e6",
+          "stapled": [
+            "application",
+            "dmg"
+          ]
+        }
+      }
+    ],
+    "independentChecks": {
+      "codesignVerifyDeepStrict": "passed (ambas apps)",
+      "spctlExecute": "accepted, source=Notarized Developer ID (ambas apps)",
+      "spctlOpenDmg": "accepted, source=Notarized Developer ID (ambos DMG)",
+      "staplerValidate": "passed (apps y DMG)",
+      "version": "0.1.0-alpha.4 en ambas apps",
+      "contentComparison": "Frente al DMG publicado: 264 de 281 archivos idénticos byte a byte, incluido Contents/Resources/app.asar; 14 Mach-O cambian solo por la firma (tras codesign --remove-signature el código es idéntico y como mucho difiere el vmsize de __LINKEDIT); 3 archivos _CodeSignature cambian y se añade Contents/CodeResources con el ticket. Igual en arm64 y x64."
+    },
+    "runtime": {
+      "arm64": "10/10 pruebas de ejecución empaquetada, 0 reintentos (Codex, local)",
+      "x64": "no ejecutada: el Mac disponible no tiene Rosetta"
+    },
+    "manualChecks": {
+      "gatekeeperArm64": "aprobada el 2026-12-16 con el DMG ad-hoc (Abrir igualmente); con el DMG notarizado falta una descarga real",
+      "gatekeeperX64": "pendiente"
+    }
+  }
 }

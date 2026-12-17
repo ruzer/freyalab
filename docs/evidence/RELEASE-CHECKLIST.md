@@ -4,6 +4,19 @@ Commit calificado: `32889ae4e769847281aa269f9927c4e19585f70c`. Candidato: [49721
 
 Pruebas del reemplazo: [resumen](alpha4-candidato-32889ae4-2026-12-16/RELEASE-EVIDENCE.md), [verificación completa](alpha4-candidato-32889ae4-2026-12-16/VERIFICATION.json), [verificación remota](alpha4-candidato-32889ae4-2026-12-16/remote-release-verification.json) y [auditoría macOS](alpha4-candidato-32889ae4-2026-12-16/audit/macos-signature-audit.json).
 
+## Sustitución de los DMG macOS, 2026-12-17
+
+Con autorización del propietario, los dos DMG macOS de la release publicada se sustituyeron por los mismos binarios del candidato, re-firmados con Developer ID Application (equipo `3UJ75XWK5W`) y notarizados por Apple. Se mantuvieron los nombres de archivo. También se actualizaron `SHA256SUMS.txt`, `VERIFICATION.json`, `RELEASE-EVIDENCE.md` y la frase de las notas sobre firma. Las tablas de abajo describen los DMG ad-hoc originales.
+
+- [x] arm64: `c32d6f4f…69d9` → `86952673ba3dca13b4637f24d6f0f87272df908aa682f2353918c879fd47aa18` (224170919 bytes).
+- [x] x64: `494ca7b0…ff13` → `39275ca4fd1a6585e06e0401ebef6975467911422109154521d6fd971a31fa74` (231032771 bytes).
+- [x] Firma y notarización: `codesign --verify --deep --strict`, `spctl` (app y DMG: *Notarized Developer ID*) y `stapler validate` (app y DMG) aprobados en ambos.
+- [x] Mismo contenido: 264 de 281 archivos idénticos, incluido `app.asar`; los 14 Mach-O tienen el mismo código sin firma (como mucho cambia el vmsize de `__LINKEDIT`).
+- [x] Release tras la sustitución: sigue publicada como prerelease y la etiqueta apunta a `32889ae4`. Los ocho digests del servidor coinciden con staging y los cinco paquetes, con `SHA256SUMS.txt`. El cuerpo coincide con las notas actualizadas.
+- [x] Descarga pública sin sesión del DMG arm64: HTTP 200, SHA-256 correcto, `spctl` *Notarized Developer ID* y ticket válido.
+- [ ] Gatekeeper con una descarga real del DMG notarizado en un navegador: pendiente. Se espera solo el aviso de app descargada de Internet, con «Abrir».
+- [ ] Ejecución del DMG x64: pendiente, sin Rosetta.
+
 ## Corridas del SHA calificado
 
 - [CI push de main — 49710611066](https://github.com/ruzer/freyalab/actions/runs/49710611066): SUCCESS, evento `push`, intento 1, SHA `32889ae4e769847281aa269f9927c4e19585f70c`.
