@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "markdown",
+    "theme": "light",
+    "foreground": "rgb(37, 37, 43)",
+    "background": "rgb(242, 242, 247)",
+    "ratio": 13.65530438837685
+  },
+  {
+    "kind": "markdown",
+    "theme": "dark",
+    "foreground": "rgb(232, 232, 237)",
+    "background": "rgb(32, 32, 36)",
+    "ratio": 13.29474932910281
+  },
+  {
+    "kind": "csv",
+    "theme": "light",
+    "foreground": "rgb(37, 37, 43)",
+    "background": "rgb(242, 242, 247)",
+    "ratio": 13.65530438837685
+  },
+  {
+    "kind": "csv",
+    "theme": "dark",
+    "foreground": "rgb(232, 232, 237)",
+    "background": "rgb(32, 32, 36)",
+    "ratio": 13.29474932910281
+  }
+]
