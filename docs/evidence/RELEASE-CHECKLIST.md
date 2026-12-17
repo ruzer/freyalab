@@ -14,8 +14,8 @@ Con autorización del propietario, los dos DMG macOS de la release publicada se 
 - [x] Mismo contenido: 264 de 281 archivos idénticos, incluido `app.asar`; los 14 Mach-O tienen el mismo código sin firma (como mucho cambia el vmsize de `__LINKEDIT`).
 - [x] Release tras la sustitución: sigue publicada como prerelease y la etiqueta apunta a `32889ae4`. Los ocho digests del servidor coinciden con staging y los cinco paquetes, con `SHA256SUMS.txt`. El cuerpo coincide con las notas actualizadas.
 - [x] Descarga pública sin sesión del DMG arm64: HTTP 200, SHA-256 correcto, `spctl` *Notarized Developer ID* y ticket válido.
-- [ ] Gatekeeper con una descarga real del DMG notarizado en un navegador: pendiente. Se espera solo el aviso de app descargada de Internet, con «Abrir».
-- [ ] Ejecución del DMG x64: pendiente, sin Rosetta.
+- [x] Gatekeeper con descarga real de ambos DMG notarizados, 2026-12-17, Mac Apple silicon con macOS 27.0.1. Los dos se descargaron en Chrome desde la release publicada. Sus SHA-256 coinciden (`86952673…aa18` y `39275ca4…fa74`) y ambos llevan `com.apple.quarantine` `0081` de Chrome. Según el propietario, las dos apps abrieron sin problema con doble clic; no se registró el texto exacto del aviso. La copia x64 instalada en Aplicaciones conserva la cuarentena, `spctl` la acepta como *Notarized Developer ID* y `stapler validate` aprueba.
+- [x] Apertura del DMG x64 en Apple silicon, 2026-12-17: al abrir la copia x64 (`x86_64`), el Mac instaló Rosetta 2 (21:10Z) y la app arrancó. Corre traducida por Rosetta, así que no acredita un Mac Intel real. Tampoco sustituye la prueba de humo x64, que no se ejecutó.
 
 ## Corridas del SHA calificado
 
@@ -60,7 +60,8 @@ Prueba remota separada: [remote-release-verification.json](alpha4-candidato-3288
 ## Puertas manuales del propietario
 
 - [x] Gatekeeper/cuarentena ARM, 2026-12-16, Mac Apple silicon con macOS 27.0.1: descarga real del borrador en Chrome; SHA-256 `c32d6f4ff1f84fb0be7ab3e8c860b5bfa7a7787e6a8e7ea48ca5e4b7566f69d9` coincide; `com.apple.quarantine` presente (`0081`, Chrome) y heredado por la app copiada al Escritorio. Al abrirla, macOS avisó que no podía verificarla y el propietario la abrió con «Abrir igualmente» en Privacidad y seguridad. No apareció «está dañada». «Acerca de»: 0.1.0-alpha.4, compilación `32889ae`, arm64. Un `open` lanzado antes desde una terminal automatizada arrancó la app sin aviso; no cuenta como prueba de usuario.
-- [ ] Gatekeeper/cuarentena Intel: pendiente; el Mac disponible no tiene Rosetta.
+- [x] Gatekeeper/cuarentena Intel, 2026-12-17: el DMG x64 notarizado pasó Gatekeeper en Apple silicon con Rosetta 2 (ver «Sustitución de los DMG macOS»).
+- [ ] Ejecución en un Mac Intel real: pendiente.
 - [ ] SmartScreen: instalador Windows descargado realmente.
 - [ ] AppImage: montaje FUSE.
 - [ ] Escritorio Linux: accesos y asociaciones.
