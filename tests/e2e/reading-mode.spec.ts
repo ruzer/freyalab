@@ -111,6 +111,7 @@ test('LEC-1: CSV del sistema bloquea doble clic, teclado y pegado; SQL conserva 
  const doc=await opened('lectura.csv'),grid=page.getByRole('grid',{name:'Tabla de datos',exact:true}),cell=grid.getByRole('gridcell',{name:'Fila 1, Ciudad',exact:true})
  await expect(banner()).toBeVisible()
  await expect(grid).toHaveAttribute('aria-readonly','true')
+ await expect(page.getByRole('button',{name:'Reemplazar',exact:true})).toBeDisabled()
  await expect(cell).toHaveText('Oaxaca')
  await cell.dblclick();await expect(page.getByRole('textbox',{name:'Editar celda',exact:true})).toHaveCount(0)
  await cell.focus();await page.keyboard.press('F2');await page.keyboard.type('Cambio bloqueado')
