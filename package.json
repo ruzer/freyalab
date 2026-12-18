@@ -25,7 +25,7 @@
     "test:e2e:perf": "npm run build && playwright test --grep \"@perf|@solo\"",
     "test:e2e:area": "node scripts/ci-e2e-area.mjs",
     "build": "electron-vite build",
-    "dist": "npm run build && electron-builder",
+    "dist": "npm run build && node scripts/package.mjs",
     "licenses": "node scripts/licenses.mjs"
   },
   "build": {
