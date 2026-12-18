@@ -74,3 +74,18 @@ Pista, contraste de los tokens sobre el fondo de la barra: **5,07:1 claro**, **5
 - Sin arrastrar esquina, series de texto, otras fechas, dependencias, red ni cambios del guardado/exportaciones.
 
 **Detenerse para revisión UX. Sin fusionar, publicar ni actualizar la app instalada.**
+
+## Compatibilidad con las pruebas anteriores tras la primera CI
+
+La [CI 50325612047](https://github.com/ruzer/freyalab/actions/runs/50325612047), head `d4b1133c`, detectó expectativas antiguas. No se considera verde. Las nuevas funciones pasaron en los carriles CSV; el fallo definitivo de CSV fue la ubicación del contador, y Shell se detuvo por la lista exacta anterior del menú. El paquete macOS pasó en esa ejecución.
+
+Se cambiaron **solo dos líneas de pruebas**, sin modificar el producto, los títulos, etiquetas, grupos, tiempos ni reintentos:
+
+| Archivo:línea | Antes | Después y motivo |
+|---|---|---|
+| tests/e2e/context-menus-accessibility.spec.ts:141 | Lista exacta del menú sin las acciones nuevas | Incluye Rellenar hacia abajo y Rellenar serie, con las claves traducidas y en su posición real. Conserva todas las acciones anteriores y las comprobaciones de geometría, teclado, foco y motivos. |
+| tests/e2e/sim3c-ui.spec.ts:64 | Busca «2 celdas» al final del estado anterior | Comprueba el plural exacto «2 celdas · » al principio de la pista nueva. Se conservan los demás plurales y la comprobación de datos. |
+
+Rojo real: [menú](rel1-rojo/ci-50325612047-menu-red.log) y [contador](rel1-rojo/ci-50325612047-contador-red.log). Verde enfocado sobre las mismas fuentes del producto: **22/22 CSV** (12 REL-1 + 10 SIM-3c), **40,0 s**, más **8/8 Shell**, **33,5 s**. En total **30/30**, un worker y cero reintentos. Las ocho variantes cubren es/en-XA, claro/oscuro y 1440×900/1280×720. Check vuelve a pasar y npm test completo repite **3 413 passed / 2 skips**, en **37,32 s**. El inventario permanece en 956: no se añade ni elimina ningún caso en este ajuste.
+
+La ejecución anterior también registró en Ubuntu un caso de Proyectos que pasó al reintento (Añadir fuente devolvió cero encabezados temporalmente). No se atribuye al relleno ni se cambia esa prueba fuera de alcance; se informa por separado de los dos fallos definitivos corregidos. Los resultados del nuevo head se registran en el PR; no se transfieren los de d4b1133c.

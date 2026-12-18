@@ -138,7 +138,7 @@ for(const locale of ['es','en-XA'] as const)for(const theme of ['light','dark'] 
 
   const cell=page.locator('.csv-cell[data-row="0"][data-column="1"]'),cellTitle=label('csv.context.cell',{column:'Importe',row:1})
   await expect(cell).toHaveAttribute('role','gridcell')
-  await captureFamily(info,'cell',cell,[cellTitle,...['cut','copy','paste'].map(id=>label('csv.context.'+id)),'|',label('csv.context.fill'),label('csv.context.clear'),label('csv.columnMenu.clean'),'|',label('csv.context.rangeStatistics')],referenceHeight,measurements)
+  await captureFamily(info,'cell',cell,[cellTitle,...['cut','copy','paste'].map(id=>label('csv.context.'+id)),'|',label('csv.context.fill'),label('csv.shortcut.fillDown'),label('csv.range.series.action'),label('csv.context.clear'),label('csv.columnMenu.clean'),'|',label('csv.context.rangeStatistics')],referenceHeight,measurements)
   await cleanKeyboard(cell,cellTitle,['trim','upper','lower','replace'].map(id=>label('csv.context.'+id)),referenceHeight)
 
   // Las filas se identifican por su semántica y posición, sin traducir los datos del CSV.

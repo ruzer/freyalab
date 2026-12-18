@@ -61,7 +61,7 @@ for(const [width,height]of [[1440,900],[1280,720]] as const)for(const kind of ['
 test('SIM-3c: una celda, una fila y una columna usan singular sin cambiar datos',async()=>{
  const first=page.getByRole('gridcell',{name:'Fila 1, ID',exact:true})
  await first.click();await expect(footer().locator('.csv-status > span[role="status"]')).toContainText(/1 celda$/)
- await page.getByRole('gridcell',{name:'Fila 1, Carrera',exact:true}).click({modifiers:['Shift']});await expect(footer().locator('.csv-status > span[role="status"]')).toContainText(/2 celdas$/)
+ await page.getByRole('gridcell',{name:'Fila 1, Carrera',exact:true}).click({modifiers:['Shift']});await expect(footer().locator('.rel1-hint-essential')).toHaveText(/^2 celdas · /)
  await page.getByRole('button',{name:'Seleccionar fila 1',exact:true}).click();await expect(footer().locator('.csv-status > span').filter({hasText:'seleccionad'})).toHaveText('1 fila seleccionada')
  await page.getByRole('button',{name:'Seleccionar fila 2',exact:true}).click({modifiers:[process.platform==='darwin'?'Meta':'Control']});await expect(footer().locator('.csv-status > span').filter({hasText:'seleccionad'})).toHaveText('2 filas seleccionadas')
  await page.getByRole('button',{name:'Seleccionar fila 1',exact:true}).click();await page.getByLabel('Seleccionar columna Carrera',{exact:true}).check()

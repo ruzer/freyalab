@@ -1,0 +1,50 @@
+2026-12-18T15:55:28.6316650Z   1) [csv] › tests\e2e\sim3c-ui.spec.ts:61:1 › SIM-3c: una celda, una fila y una columna usan singular sin cambiar datos 
+2026-12-18T15:55:28.6317080Z 
+2026-12-18T15:55:28.6317266Z     Error: expect(locator).toContainText(expected) failed
+2026-12-18T15:55:28.6317521Z 
+2026-12-18T15:55:28.6317790Z     Locator: locator('footer.statusbar').locator('.csv-status > span[role="status"]')
+2026-12-18T15:55:28.6318238Z     Expected pattern: /2 celdas$/
+2026-12-18T15:55:28.6318708Z     Received string:  "Rango: filas 1–1, columnas 1–2"
+2026-12-18T15:55:28.6319116Z     Timeout: 15000ms
+2026-12-18T15:55:28.6319261Z 
+2026-12-18T15:55:28.6319374Z     Call log:
+2026-12-18T15:55:28.6319951Z       - Expect "toContainText" locator('footer.statusbar').locator('.csv-status > span[role="status"]') with timeout 15000ms
+2026-12-18T15:55:28.6320883Z       - waiting for locator('footer.statusbar').locator('.csv-status > span[role="status"]')
+2026-12-18T15:55:28.6321651Z         34 × locator resolved to <span role="status" class="svelte-auiwhu rel1-range-summary">…</span>
+2026-12-18T15:55:28.6322198Z            - unexpected value "Rango: filas 1–1, columnas 1–2"
+2026-12-18T15:55:28.6322456Z 
+2026-12-18T15:55:28.6322463Z 
+2026-12-18T15:55:28.6322774Z       62 |  const first=page.getByRole('gridcell',{name:'Fila 1, ID',exact:true})
+2026-12-18T15:55:28.6323359Z       63 |  await first.click();await expect(footer().locator('.csv-status > span[role="status"]')).toContainText(/1 celda$/)
+2026-12-18T15:55:28.6324271Z     > 64 |  await page.getByRole('gridcell',{name:'Fila 1, Carrera',exact:true}).click({modifiers:['Shift']});await expect(footer().locator('.csv-status > span[role="status"]')).toContainText(/2 celdas$/)
+2026-12-18T15:55:28.6325074Z          |                                                                                                                                                                        ^
+2026-12-18T15:55:28.6326203Z       65 |  await page.getByRole('button',{name:'Seleccionar fila 1',exact:true}).click();await expect(footer().locator('.csv-status > span').filter({hasText:'seleccionad'})).toHaveText('1 fila seleccionada')
+2026-12-18T15:55:28.6327478Z       66 |  await page.getByRole('button',{name:'Seleccionar fila 2',exact:true}).click({modifiers:[process.platform==='darwin'?'Meta':'Control']});await expect(footer().locator('.csv-status > span').filter({hasText:'seleccionad'})).toHaveText('2 filas seleccionadas')
+2026-12-18T15:55:28.6328923Z       67 |  await page.getByRole('button',{name:'Seleccionar fila 1',exact:true}).click();await page.getByLabel('Seleccionar columna Carrera',{exact:true}).check()
+2026-12-18T15:55:28.6329593Z         at D:\a\freyalab\freyalab\tests\e2e\sim3c-ui.spec.ts:64:168
+2026-12-18T15:55:28.6329833Z 
+2026-12-18T15:55:28.6330239Z     attachment #1: electron-context (application/zip) ──────────────────────────────────────────────
+2026-12-18T15:55:28.6331082Z     test-results-fast\sim3c-ui-SIM-3c-una-celda--9a96e--singular-sin-cambiar-datos-csv\attachments\electron-context-6689f547f0a002b8ec78f50d07d76a143f583a21.zip
+2026-12-18T15:55:28.6331912Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-18T15:55:28.6332146Z 
+2026-12-18T15:55:28.6332533Z     Error Context: test-results-fast\sim3c-ui-SIM-3c-una-celda--9a96e--singular-sin-cambiar-datos-csv\error-context.md
+2026-12-18T15:55:28.6332943Z 
+2026-12-18T15:55:28.6333272Z     attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+2026-12-18T15:55:28.6334025Z     test-results-fast\sim3c-ui-SIM-3c-una-celda--9a96e--singular-sin-cambiar-datos-csv\trace.zip
+2026-12-18T15:55:28.6334499Z     Usage:
+2026-12-18T15:55:28.6334638Z 
+2026-12-18T15:55:28.6335010Z         npx playwright show-trace test-results-fast\sim3c-ui-SIM-3c-una-celda--9a96e--singular-sin-cambiar-datos-csv\trace.zip
+2026-12-18T15:55:28.6335430Z 
+2026-12-18T15:55:28.6335750Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-18T15:55:28.6336012Z 
+2026-12-18T15:55:28.6336287Z     Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+2026-12-18T15:55:28.6336589Z 
+2026-12-18T15:55:28.6336776Z     Error: expect(locator).toContainText(expected) failed
+2026-12-18T15:55:28.6337005Z 
+2026-12-18T15:55:28.6337257Z     Locator: locator('footer.statusbar').locator('.csv-status > span[role="status"]')
+2026-12-18T15:55:28.6337669Z     Expected pattern: /2 celdas$/
+2026-12-18T15:55:28.6338072Z     Received string:  "Rango: filas 1–1, columnas 1–2"
+2026-12-18T15:55:28.6338379Z     Timeout: 15000ms
+2026-12-18T15:55:28.6338528Z 
+2026-12-18T15:55:28.6338613Z     Call log:
+2026-12-18T15:55:28.6339104Z       - Expect "toContainText" locator('footer.statusbar').locator('.csv-status > span[role="status"]') with timeout 15000ms

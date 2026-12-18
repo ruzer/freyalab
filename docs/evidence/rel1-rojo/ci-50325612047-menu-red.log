@@ -1,0 +1,50 @@
+2026-12-18T15:27:37.5956259Z   1) [shell] › tests/e2e/context-menus-accessibility.spec.ts:129:2 › SIM-1h cinco menús: forma, teclado, motivos y geometría [es/light/1440x900] 
+2026-12-18T15:27:37.5956940Z 
+2026-12-18T15:27:37.5957240Z     Error: expect(received).toEqual(expected) // deep equality
+2026-12-18T15:27:37.5957531Z 
+2026-12-18T15:27:37.5957660Z     - Expected  - 0
+2026-12-18T15:27:37.5965301Z     + Received  + 2
+2026-12-18T15:27:37.5965472Z 
+2026-12-18T15:27:37.5965587Z     @@ -3,10 +3,12 @@
+2026-12-18T15:27:37.5965986Z         "Cortar…",
+2026-12-18T15:27:37.5966208Z         "Copiar",
+2026-12-18T15:27:37.5966438Z         "Pegar…",
+2026-12-18T15:27:37.5966636Z         "|",
+2026-12-18T15:27:37.5966867Z         "Rellenar…",
+2026-12-18T15:27:37.5967113Z     +   "Rellenar hacia abajo",
+2026-12-18T15:27:37.5967399Z     +   "Rellenar serie…",
+2026-12-18T15:27:37.5967652Z         "Vaciar…",
+2026-12-18T15:27:37.5968012Z         "Limpiar",
+2026-12-18T15:27:37.5968225Z         "|",
+2026-12-18T15:27:37.5968896Z         "Estadísticas de la selección",
+2026-12-18T15:27:37.5969167Z       ]
+2026-12-18T15:27:37.5969279Z 
+2026-12-18T15:27:37.5969594Z        96 |  await origin.click({button:'right'});let menu=rootMenu();await expect(menu).toBeVisible()
+2026-12-18T15:27:37.5970376Z        97 |  if(family==='files')await expect(menu.getByRole('menuitem',{name:label('csvText.openText'),exact:true})).toBeEnabled()
+2026-12-18T15:27:37.5970984Z     >  98 |  expect(await structure(menu)).toEqual(expected)
+2026-12-18T15:27:37.5971328Z           |                                ^
+2026-12-18T15:27:37.5971711Z        99 |  measurements[family]=await measure(menu,referenceHeight)
+2026-12-18T15:27:37.5972548Z       100 |  await page.screenshot({path:info.outputPath(`sim1h-${family}-${variant.locale}-${variant.theme}-${variant.width}x${variant.height}.png`),animations:'disabled'})
+2026-12-18T15:27:37.5973552Z       101 |  await page.keyboard.press('Escape');await expect(page.getByRole('menu')).toHaveCount(0);await expect(origin).toBeFocused()
+2026-12-18T15:27:37.5974383Z         at captureFamily (/home/runner/work/freyalab/freyalab/tests/e2e/context-menus-accessibility.spec.ts:98:32)
+2026-12-18T15:27:37.5975114Z         at /home/runner/work/freyalab/freyalab/tests/e2e/context-menus-accessibility.spec.ts:141:3
+2026-12-18T15:27:37.5975476Z 
+2026-12-18T15:27:37.5975911Z     attachment #1: electron-context (application/zip) ──────────────────────────────────────────────
+2026-12-18T15:27:37.5976997Z     test-results-fast/context-menus-accessibilit-6d849-eometría-es-light-1440x900--shell/attachments/electron-context-92217076f76a113f925a7fe001c36fecc87cb6e9.zip
+2026-12-18T15:27:37.5978164Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-18T15:27:37.5978437Z 
+2026-12-18T15:27:37.5978999Z     Error Context: test-results-fast/context-menus-accessibilit-6d849-eometría-es-light-1440x900--shell/error-context.md
+2026-12-18T15:27:37.5979472Z 
+2026-12-18T15:27:37.5979900Z     attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+2026-12-18T15:27:37.5980711Z     test-results-fast/context-menus-accessibilit-6d849-eometría-es-light-1440x900--shell/trace.zip
+2026-12-18T15:27:37.5981426Z     Usage:
+2026-12-18T15:27:37.5981548Z 
+2026-12-18T15:27:37.5982157Z         npx playwright show-trace test-results-fast/context-menus-accessibilit-6d849-eometría-es-light-1440x900--shell/trace.zip
+2026-12-18T15:27:37.5982752Z 
+2026-12-18T15:27:37.5983166Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+2026-12-18T15:27:37.5983479Z 
+2026-12-18T15:27:37.5983863Z     Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+2026-12-18T15:27:37.5984223Z 
+2026-12-18T15:27:37.5984467Z     Error: expect(received).toEqual(expected) // deep equality
+2026-12-18T15:27:37.5984691Z 
+2026-12-18T15:27:37.5984788Z     - Expected  - 0
