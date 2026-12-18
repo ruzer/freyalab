@@ -1,5 +1,6 @@
 import {test,expect,_electron as electron,type ElectronApplication,type Page} from '@playwright/test'
 import { closeElectron } from './close-electron'
+import {readTablePage} from './csv-rows'
 import electronPath from 'electron'
 import {mkdtemp,mkdir,open,readFile,readdir,realpath,rm,writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
@@ -88,7 +89,7 @@ for(const example of malformed)test(`D: ${example.name} se abre como Texto, se c
  if(process.env.FREYALAB_TXT_EVIDENCE==='1'&&example.name==='comilla sin cerrar'){await page.getByRole('combobox',{name:'Tema',exact:true}).selectOption('light');await page.screenshot({animations:'disabled',path:'docs/evidence/txt-01-error-claro.png'});await page.getByRole('combobox',{name:'Tema',exact:true}).selectOption('dark');await page.screenshot({animations:'disabled',path:'docs/evidence/txt-01-error-oscuro.png'})}
  await warning.getByRole('button',{name:'Abrir como texto',exact:true}).click();await expect(editor()).toBeVisible();await expect(warning).toHaveCount(0);await expect(page.locator('.cm-activeLine')).toHaveText(example.raw.split('\n')[example.line-1]);expect(await readFile(join(files,'datos.csv'),'utf8')).toBe(example.raw);await editor().press('ControlOrMeta+a');const corrected='ID,Nombre\n1,abc\n2,fin\n';await page.keyboard.insertText(corrected);const current=(await page.evaluate(()=>window.freya.documents())).find(doc=>doc.kind==='csv')!;await expect.poll(async()=>(await page.evaluate(()=>window.freya.documents())).find(doc=>doc.id===current.id)?.text).toBe(corrected);expect(await readFile(join(files,'datos.csv'),'utf8')).toBe(example.raw);await page.getByRole('button',{name:'Guardar',exact:true}).click();await expect.poll(async()=>(await page.evaluate(()=>window.freya.documents())).find(doc=>doc.id===current.id)?.dirty).toBe(false);expect(await readFile(join(files,'datos.csv'),'utf8')).toBe(corrected);
  await expect(page.getByRole('button',{name:'Guardar',exact:true})).toHaveAttribute('aria-busy','false')
- await views().getByRole('button',{name:'Tabla',exact:true}).click();await expect(table()).toBeVisible();const values=await page.evaluate(id=>window.freya.tablePage(id,{offset:0,limit:10,requestId:1}),current.id);expect(values.rows.map(row=>row.cells)).toEqual([['1','abc'],['2','fin']]);expect(await readFile(previous,'utf8')).toBe('# Documento previo\nIntacto.\n')
+ await views().getByRole('button',{name:'Tabla',exact:true}).click();await expect(table()).toBeVisible();const values=await readTablePage(page,current.id,{offset:0,limit:10,requestId:1});expect(values.rows.map(row=>row.cells)).toEqual([['1','abc'],['2','fin']]);expect(await readFile(previous,'utf8')).toBe('# Documento previo\nIntacto.\n')
 })
 
 test('D: apertura inicial múltiple conserva los archivos válidos tras un CSV fallido',async()=>{
@@ -106,7 +107,7 @@ test('C: cambiar espera la celda enfocada y conserva su valor al cancelar, desca
  const doc=await openCsv(),dialog=page.getByRole('dialog',{name:'Cambiar vista del CSV',exact:true})
  async function draft(value:string){await table().getByRole('gridcell').filter({hasText:'Ana'}).first().dblclick();const input=page.getByRole('textbox',{name:'Editar celda',exact:true});await input.fill(value);await expect(input).toBeFocused()}
  // AXPress/comando activa el control sin trasladar primero el foco de la celda.
- await draft('Pendiente tabla');await views().getByRole('button',{name:'Texto',exact:true}).evaluate(button=>(button as HTMLButtonElement).click());await expect(dialog).toBeVisible({timeout:1000});expect(await readFile(join(files,'datos.csv'),'utf8')).toBe(source);await dialog.getByRole('button',{name:'Cancelar',exact:true}).click();await expect(table()).toBeVisible();await expect(table().getByRole('gridcell').filter({hasText:'Pendiente tabla'})).toHaveCount(1);expect((await page.evaluate(id=>window.freya.tablePage(id,{offset:0,limit:10,requestId:1}),doc.id)).rows[0].cells).toEqual(['001','Pendiente tabla'])
+ await draft('Pendiente tabla');await views().getByRole('button',{name:'Texto',exact:true}).evaluate(button=>(button as HTMLButtonElement).click());await expect(dialog).toBeVisible({timeout:1000});expect(await readFile(join(files,'datos.csv'),'utf8')).toBe(source);await dialog.getByRole('button',{name:'Cancelar',exact:true}).click();await expect(table()).toBeVisible();await expect(table().getByRole('gridcell').filter({hasText:'Pendiente tabla'})).toHaveCount(1);expect((await readTablePage(page,doc.id,{offset:0,limit:10,requestId:1})).rows[0].cells).toEqual(['001','Pendiente tabla'])
  await views().getByRole('button',{name:'Texto',exact:true}).click();await dialog.getByRole('button',{name:'Descartar cambios y cambiar',exact:true}).click();await expect(editor()).toBeVisible();expect((await page.evaluate(()=>window.freya.documents()))[0].text).toBe(source);expect(await readFile(join(files,'datos.csv'),'utf8')).toBe(source)
  await views().getByRole('button',{name:'Tabla',exact:true}).click();await draft('Guardada tabla');await views().getByRole('button',{name:'Texto',exact:true}).click();await expect(dialog).toBeVisible();await dialog.getByRole('button',{name:'Guardar y cambiar',exact:true}).click();await expect(editor()).toBeVisible();const expected='ID,Nombre\n001,Guardada tabla\n9007199254740993,"dos\nlíneas"\n';expect(await readFile(join(files,'datos.csv'),'utf8')).toBe(expected);expect(await page.evaluate(()=>window.freya.documents())).toMatchObject([{id:doc.id,kind:'csv',csvView:'text',dirty:false,text:expected}])
 })
@@ -127,7 +128,7 @@ test('C: el encabezado rechazado conserva su borrador y permite corregirlo antes
  expect((await page.evaluate(()=>window.freya.documents())).find(value=>value.id===doc.id)).toMatchObject({csvView:'table',headers:['ID','Nombre'],dirty:false})
  // La lectura auxiliar no debe cancelar la primera carga de la interfaz.
  await expect(table().locator('.csv-row')).toHaveCount(2)
- expect((await page.evaluate(id=>window.freya.tablePage(id,{offset:0,limit:10,requestId:1}),doc.id)).rows.map(row=>row.cells)).toEqual([['001','Ana'],['9007199254740993','dos\nlíneas']])
+ expect((await readTablePage(page,doc.id,{offset:0,limit:10,requestId:1})).rows.map(row=>row.cells)).toEqual([['001','Ana'],['9007199254740993','dos\nlíneas']])
  expect((await readFile(join(files,'datos.csv'))).equals(original)).toBe(true)
  await expect(input).toHaveValue(draft)
  await expect(input).not.toBeFocused()
