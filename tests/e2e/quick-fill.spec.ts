@@ -55,6 +55,9 @@ test('REL-1 B: la pista de rango es visible sin anuncios repetidos y desaparece 
  await cell(1,'Nota').click();await expect(page.locator('.rel1-hint-essential')).toHaveCount(0)
  await page.keyboard.press('Shift+ArrowDown')
  const hint=page.locator('.rel1-hint-essential');await expect(hint).toBeVisible();await expect(hint).toContainText('Escribe para rellenar')
+ // Cada parte de la pista es una celda de rejilla y su espacio inicial se colapsa: medir el hueco visible antes de «·».
+ const gap=await page.locator('.rel1-range-hint').evaluate(node=>{const shortcuts=node.querySelector('.rel1-hint-shortcuts')!,walker=document.createTreeWalker(shortcuts,NodeFilter.SHOW_TEXT);let text=walker.nextNode();while(text&&!text.textContent!.includes('·'))text=walker.nextNode();const range=document.createRange(),start=text!.textContent!.indexOf('·');range.setStart(text!,start);range.setEnd(text!,start+1);return range.getBoundingClientRect().left-node.querySelector('.rel1-hint-essential')!.getBoundingClientRect().right})
+ expect(gap).toBeGreaterThanOrEqual(2)
  expect(await hint.evaluate(node=>!!node.closest('[aria-live],[role="status"]'))).toBe(false)
  const rectangle=await hint.boundingBox();expect(rectangle).not.toBeNull();expect(rectangle!.x).toBeGreaterThanOrEqual(0);expect(rectangle!.x+rectangle!.width).toBeLessThanOrEqual(1280)
  const visible=await hint.evaluate(node=>{const text=node.getBoundingClientRect(),parent=node.parentElement!.getBoundingClientRect();return{text:{left:text.left,right:text.right},parent:{left:parent.left,right:parent.right}}});expect(visible.text.left).toBeGreaterThanOrEqual(visible.parent.left);expect(visible.text.right).toBeLessThanOrEqual(visible.parent.right)
