@@ -7,7 +7,7 @@
  let dialog:HTMLDialogElement,origin:HTMLElement|null=null,generation=0
  let data=$state<ApplicationShortcuts>(),query=$state(''),error=$state('')
  const commands=$derived((data?.commands??[]).filter(command=>command.accelerator&&command.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())))
- const tableCommands=$derived(csvShortcuts.filter(command=>t(command.label).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())))
+ const tableCommands=$derived(csvShortcuts.filter(command=>t(command.labelKey).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())))
  function close(){dialog.close();onclose()}
  $effect(()=>{getUILanguage();const token=++generation;void window.freya.applicationShortcuts().then(value=>{if(token===generation){data=value;error=''}}).catch(()=>{if(token===generation)error=t('shortcuts.error')});return()=>{generation++}})
  onMount(()=>{origin=document.activeElement instanceof HTMLElement?document.activeElement:null;dialog.showModal();return()=>{dialog.close();if(origin?.isConnected)origin.focus()}})
@@ -18,7 +18,7 @@
  <div class="shortcuts-content">
   {#if error}<p role="status">{error}</p>{:else if !data}<p role="status">{t('shortcuts.loading')}</p>{:else}
    <table><thead><tr><th scope="col">{t('shortcuts.action')}</th><th scope="col">{t('shortcuts.shortcut')}</th></tr></thead><tbody>{#each commands as command (command.id)}<tr><td>{command.label}</td><td><kbd>{formatApplicationShortcut(command.accelerator!,data.platform)}</kbd></td></tr>{/each}</tbody></table>
-   {#if tableCommands.length}<h3 id="csv-shortcuts-title">{t('csv.shortcut.section')}</h3><table aria-labelledby="csv-shortcuts-title"><thead><tr><th scope="col">{t('shortcuts.action')}</th><th scope="col">{t('shortcuts.shortcut')}</th></tr></thead><tbody>{#each tableCommands as command (command.action)}<tr><td>{t(command.label)}</td><td><kbd>{formatCsvShortcut(command.action,data.platform,getUILanguage())}</kbd></td></tr>{/each}</tbody></table>{/if}
+   {#if tableCommands.length}<h3 id="csv-shortcuts-title">{t('csv.shortcut.section')}</h3><table aria-labelledby="csv-shortcuts-title"><thead><tr><th scope="col">{t('shortcuts.action')}</th><th scope="col">{t('shortcuts.shortcut')}</th></tr></thead><tbody>{#each tableCommands as command (command.action)}<tr><td>{t(command.labelKey)}</td><td><kbd>{formatCsvShortcut(command.action,data.platform,getUILanguage())}</kbd></td></tr>{/each}</tbody></table>{/if}
    {#if !commands.length&&!tableCommands.length}<p>{t('shortcuts.empty')}</p>{/if}
   {/if}
  </div>

@@ -3,15 +3,15 @@ import {t,type Language} from './i18n'
 
 /** Single source for the grid handler, CSV help and range-status shortcuts. */
 export const csvShortcuts=[
- {action:'type',key:'x',label:'csv.shortcut.type'},
- {action:'fill',key:'Enter',mod:true,accelerator:'CommandOrControl+Enter',label:'csv.shortcut.fill'},
- {action:'fillDown',key:'d',mod:true,accelerator:'CommandOrControl+D',label:'csv.shortcut.fillDown'},
- {action:'clear',key:'Delete',accelerator:'Delete',label:'csv.shortcut.clear'},
- {action:'selectAll',key:'a',mod:true,accelerator:'CommandOrControl+A',label:'csv.shortcut.selectAll'},
- {action:'copy',key:'c',mod:true,accelerator:'CommandOrControl+C',label:'csv.shortcut.copy'},
- {action:'cut',key:'x',mod:true,accelerator:'CommandOrControl+X',label:'csv.shortcut.cut'},
- {action:'transformations',key:'t',mod:true,shift:true,accelerator:'CommandOrControl+Shift+T',label:'csv.shortcut.transform'},
- {action:'escape',key:'Escape',accelerator:'Escape',label:'csv.shortcut.escape'}
+ {action:'type',key:'x',labelKey:'csv.shortcut.type'},
+ {action:'fill',key:'Enter',mod:true,accelerator:'CommandOrControl+Enter',labelKey:'csv.shortcut.fill'},
+ {action:'fillDown',key:'d',mod:true,accelerator:'CommandOrControl+D',labelKey:'csv.shortcut.fillDown'},
+ {action:'clear',key:'Delete',accelerator:'Delete',labelKey:'csv.shortcut.clear'},
+ {action:'selectAll',key:'a',mod:true,accelerator:'CommandOrControl+A',labelKey:'csv.shortcut.selectAll'},
+ {action:'copy',key:'c',mod:true,accelerator:'CommandOrControl+C',labelKey:'csv.shortcut.copy'},
+ {action:'cut',key:'x',mod:true,accelerator:'CommandOrControl+X',labelKey:'csv.shortcut.cut'},
+ {action:'transformations',key:'t',mod:true,shift:true,accelerator:'CommandOrControl+Shift+T',labelKey:'csv.shortcut.transform'},
+ {action:'escape',key:'Escape',accelerator:'Escape',labelKey:'csv.shortcut.escape'}
 ] as const
 export type CsvShortcutAction=typeof csvShortcuts[number]['action']
 type GridKey=Pick<KeyboardEvent,'key'|'metaKey'|'ctrlKey'|'altKey'|'shiftKey'|'isComposing'>
