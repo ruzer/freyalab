@@ -3,7 +3,7 @@
  import {onMount,tick} from 'svelte'
  import appIcon from '../../../build/icon.png'
  import {t,getUILanguage} from '../lib/i18n.svelte'
- import {platformName,type ApplicationInfo} from '../../shared/app-info'
+ import {architectureName,platformName,releasePageUrl,type ApplicationInfo} from '../../shared/app-info'
  let{onclose,onupdates,initialLicenses=false}:{onclose:()=>void;onupdates:()=>void;initialLicenses?:boolean}=$props()
  let dialog:HTMLDialogElement,info=$state<ApplicationInfo>(),message=$state(''),copying=$state(false),showNotices=$state(false),notices=$state<string>(),generation=0
  $effect(()=>{
@@ -40,7 +40,7 @@
     <dt>{t('about.chromium')}</dt><dd data-info="chromium">{info.chromium||t('about.unavailable')}</dd>
     <dt>{t('about.node')}</dt><dd data-info="node">{info.node}</dd>
     <dt>{t('about.system')}</dt><dd>{platformName(info.platform)}</dd>
-    <dt>{t('about.architecture')}</dt><dd data-info="arch">{info.arch}</dd>
+    <dt>{t('about.architecture')}</dt><dd data-info="arch">{#if info.platform==='darwin'&&info.arch==='x64'&&info.translated}{t('about.architecture.intelRosetta')} <a href={releasePageUrl(info.version)} onclick={event=>{event.preventDefault();void link(releasePageUrl(info!.version))}}>{t('about.architecture.downloadAppleSilicon')}</a>{:else}{architectureName(info,getUILanguage())}{/if}</dd>
    </dl>
   {:else}<p role="status">{t('about.loading')}</p>{/if}
   <p>{t('about.license')}</p>
@@ -50,7 +50,7 @@
  <footer>
   <p role="status" aria-live="polite">{message}</p>
   <button onclick={onupdates}>{t('about.checkUpdates')}</button>
-  <button {...controlHint(!info?'loading':null)} disabled={!info} onclick={()=>link(`https://github.com/ruzer/freyalab/releases/tag/${encodeURIComponent('v'+info!.version)}`)}>{t('about.releaseNotes')}</button>
+  <button {...controlHint(!info?'loading':null)} disabled={!info} onclick={()=>link(releasePageUrl(info!.version))}>{t('about.releaseNotes')}</button>
   <button onclick={()=>link('https://github.com/ruzer/freyalab')}>{t('about.source')}</button>
   <button aria-expanded={showNotices} aria-controls="about-notices" onclick={licenses}>{t('about.thirdParty')}</button>
   <button {...controlHint(copying?'busy':!info?'loading':null)} disabled={!info||copying} onclick={copy}>{t('about.copy')}</button>

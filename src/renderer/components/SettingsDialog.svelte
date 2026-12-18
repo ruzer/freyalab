@@ -3,7 +3,7 @@
  import {onMount,tick} from 'svelte'
  import {t,formatNumber,formatDate} from '../lib/i18n.svelte'
  import {defaultSettings,type Settings,type SettingsPatch,type SettingsState} from '../../shared/settings'
- let{settings,onsave,onreset,onclearrecents,onshowdata,onupdates,onclose}:{settings:SettingsState;onsave:(patch:SettingsPatch)=>Promise<void>;onreset:()=>Promise<boolean>;onclearrecents:()=>Promise<boolean>;onshowdata:()=>Promise<void>;onupdates:()=>void;onclose:()=>void}=$props()
+ let{settings,mac=false,onsave,onreset,onclearrecents,onshowdata,onupdates,onclose}:{settings:SettingsState;mac?:boolean;onsave:(patch:SettingsPatch)=>Promise<void>;onreset:()=>Promise<boolean>;onclearrecents:()=>Promise<boolean>;onshowdata:()=>Promise<void>;onupdates:()=>void;onclose:()=>void}=$props()
  const sections=['general','appearance','files','updates','privacy','advanced'] as const
  type Section=typeof sections[number]
  let section=$state<Section>('general'),dialog:HTMLDialogElement,busy=$state(false),message=$state('')
@@ -26,7 +26,7 @@
   const values=defaultSettings()
   if(section==='general')void save({idioma:values.idioma})
   else if(section==='appearance')void save({tema:values.tema,decimalesAnalisis:values.decimalesAnalisis,barraLateral:values.barraLateral,markdown:values.markdown,editor:values.editor,division:values.division})
-  else if(section==='updates')void save({actualizaciones:values.actualizaciones})
+  else if(section==='updates')void save({actualizaciones:values.actualizaciones,avisosIntelPospuestos:values.avisosIntelPospuestos})
   else if(section==='advanced')void save({avanzado:values.avanzado})
  }
  async function security(){await run(()=>window.freya.openLink('https://github.com/ruzer/freyalab/blob/main/SECURITY.md'),'')}
@@ -74,6 +74,7 @@
     <p>{t('settings.updates.skipped',{count:formatNumber(settings.values.actualizaciones.versionesOmitidas.length)})}</p>
     {#if settings.values.actualizaciones.versionesOmitidas.length}<ul class="skipped-versions">{#each settings.values.actualizaciones.versionesOmitidas as version}<li>{version}</li>{/each}</ul>{/if}
     <button {...controlHint(busy?'busy':settings.readonly?'readonly':!settings.values.actualizaciones.versionesOmitidas.length?'noSkipped':null)} disabled={busy||settings.readonly||!settings.values.actualizaciones.versionesOmitidas.length} onclick={()=>save({actualizaciones:{versionesOmitidas:[]}})}>{t('updates.forget')}</button>
+    {#if mac}<p><strong>{t('settings.rosetta.label')}</strong>: {t('settings.rosetta.count',{count:formatNumber(settings.values.avisosIntelPospuestos)})}</p>{/if}
    {:else if section==='privacy'}
     <p>{t('settings.privacy.local')}</p><p>{t('settings.privacy.updates')}</p>
     <button {...controlHint(busy?'busy':null)} disabled={busy} onclick={security}>{t('menu.help.security')}</button>

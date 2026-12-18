@@ -34,6 +34,17 @@ describe('APP-04 · versiones y frontera de confianza',()=>{
   expect(selectRelease(releases,'0.0.9')?.version).toBe('0.1.0')
   expect(selectRelease(releases,'1.0.0')).toBeNull()
  })
+ it.each([
+  ['nombres legados',[`FreyaLab-${nextVersion}-mac-arm64.dmg`,`FreyaLab-${nextVersion}-mac-x64.dmg`]],
+  ['nombres legibles',[`FreyaLab-${nextVersion}-mac-apple-silicon.dmg`,`FreyaLab-${nextVersion}-mac-intel.dmg`]],
+  ['sin adjuntos',[]],
+  ['nombre cualquiera',['un-adjunto-cualquiera.bin']],
+ ] as const)('DSC-1 · selecciona la misma release sin depender de los adjuntos: %s',(_label,names)=>{
+  const assets=names.map(name=>({name})),url='https://github.com/ruzer/freyalab/releases/tag/v'+nextVersion
+  const selected=selectRelease([release(nextVersion,{assets})],current)
+  expect(selected).toMatchObject({version:nextVersion,url});expect(releaseUrl(selected?.url??'')).toBe(true)
+  expect(()=>selectRelease([release(nextVersion,{assets,html_url:'https://github.com.evil.invalid/ruzer/freyalab/releases/tag/v'+nextVersion})],current)).toThrow()
+ })
  it.each(['http://github.com/ruzer/freyalab/releases/tag/v1','https://evil.invalid/ruzer/freyalab/releases/tag/v1','https://github.com.evil.invalid/ruzer/freyalab/releases/v1','https://user:pass@github.com/ruzer/freyalab/releases/tag/v1','https://github.com:444/ruzer/freyalab/releases/tag/v1','https://github.com/ruzer/other/releases/tag/v1','https://github.com/ruzer/freyalab/releases/../issues','https://github.com/ruzer/freyalab/releases/'])('U7 · rechaza URL ajena o ambigua %s',url=>expect(releaseUrl(url)).toBe(false))
  it('U3 · el producto ignora el endpoint de pruebas y las pruebas no pueden elegir un host externo',()=>{
   expect(updatesEndpoint({FREYALAB_TEST_UPDATES_URL:'http://127.0.0.1:1'})).toBe('https://api.github.com/repos/ruzer/freyalab/releases?per_page=10')

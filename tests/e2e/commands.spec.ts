@@ -71,6 +71,7 @@ test('APP-02: Acerca de muestra versión real, copia sólo diagnóstico y lee li
  const path=join(folder,'CANARIO_DOCUMENTO_PRIVADO.md'),source='# CANARIO_CONTENIDO_PRIVADO\n';await writeFile(path,source);await page.evaluate(path=>window.freya.openPaths([path]),path)
  const metadata=await app.evaluate(({app})=>({version:app.getVersion(),electron:process.versions.electron,chromium:process.versions.chrome,node:process.versions.node,arch:process.arch}))
  expect(metadata.version).toBe((JSON.parse(await readFile('package.json','utf8')) as {version:string}).version)
+ const architecture=await app.evaluate(({app})=>({platform:process.platform,translated:!!app.runningUnderARM64Translation}))
  const build=execFileSync('git',['rev-parse','--short=7','HEAD'],{encoding:'utf8',timeout:2000}).trim()
  const notices=await readFile('THIRD_PARTY_NOTICES.txt','utf8'),opener=page.locator('.sidebar-bottom .text-button')
  const contrasts:{locale:string;theme:string;minimum:number}[]=[]
@@ -84,7 +85,9 @@ test('APP-02: Acerca de muestra versión real, copia sólo diagnóstico y lee li
     const dialog=page.getByRole('dialog'),copy=dialog.getByRole('button',{name:labels.copy,exact:true})
     await expect(copy).toBeVisible();await expect(dialog).toHaveAccessibleName(labels.dialog);await expect(dialog.locator('#about-version')).toHaveText(metadata.version)
     await expect(dialog.locator('[data-info="build"]')).toHaveText(build)
-    for(const key of ['electron','chromium','node','arch'] as const)await expect(dialog.locator(`[data-info="${key}"]`)).toHaveText(metadata[key]!)
+    for(const key of ['electron','chromium','node'] as const)await expect(dialog.locator(`[data-info="${key}"]`)).toHaveText(metadata[key]!)
+    const architectureText=architecture.platform!=='darwin'?metadata.arch:metadata.arch==='arm64'?'Apple silicon (arm64)':metadata.arch==='x64'?(architecture.translated?(locale==='es'?'Intel (x64) con Rosetta: descarga la versión para Apple silicon':'Intel (x64) with Rosetta: download the Apple silicon version'):'Intel (x64)'):metadata.arch
+    await expect(dialog.locator('[data-info="arch"]')).toHaveText(architectureText)
     await expect(dialog.getByRole('button',{name:labels.updates,exact:true})).toBeEnabled()
     if(!intercepted){
      await app.evaluate(({clipboard})=>{
