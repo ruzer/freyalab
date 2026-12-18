@@ -1,0 +1,898 @@
+
+Running 4 tests using 1 worker
+
+(node:29758) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/4] [csv] › tests/e2e/quick-fill.spec.ts:50:1 › REL-1 B: la pista de rango es visible sin anuncios repetidos y desaparece con una celda
+  1) [csv] › tests/e2e/quick-fill.spec.ts:50:1 › REL-1 B: la pista de rango es visible sin anuncios repetidos y desaparece con una celda 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Escribe para rellenar', { exact: true })
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Escribe para rellenar', { exact: true }) with timeout 15000ms
+      - waiting for getByText('Escribe para rellenar', { exact: true })
+
+
+      52 |  await cell(1,'Nota').click();await expect(page.getByText('Escribe para rellenar',{exact:true})).toHaveCount(0)
+      53 |  await page.keyboard.press('Shift+ArrowDown')
+    > 54 |  const hint=page.getByText('Escribe para rellenar',{exact:true});await expect(hint).toBeVisible()
+         |                                                                                     ^
+      55 |  expect(await hint.evaluate(node=>!!node.closest('[aria-live],[role="status"]'))).toBe(false)
+      56 |  const rectangle=await hint.boundingBox();expect(rectangle).not.toBeNull();expect(rectangle!.x).toBeGreaterThanOrEqual(0);expect(rectangle!.x+rectangle!.width).toBeLessThanOrEqual(1280)
+      57 |  for(const theme of ['light','dark']){await page.getByLabel('Tema',{exact:true}).selectOption(theme);await expect.poll(()=>page.locator('html').evaluate(node=>node.classList.contains('dark'))).toBe(theme==='dark');await page.screenshot({path:test.info().outputPath(`rel1-pista-${theme}-1280x720.png`)})}
+        at $WORKTREE/tests/e2e/quick-fill.spec.ts:54:85
+
+    Error Context: ../../../../../..$EVIDENCE/e2e-b-e-red-results/quick-fill-REL-1-B-la-pist-577a7--y-desaparece-con-una-celda-csv/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../..$EVIDENCE/e2e-b-e-red-results/quick-fill-REL-1-B-la-pist-577a7--y-desaparece-con-una-celda-csv/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../..$EVIDENCE/e2e-b-e-red-results/quick-fill-REL-1-B-la-pist-577a7--y-desaparece-con-una-celda-csv/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+(node:29924) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[2/4] [csv] › tests/e2e/quick-fill.spec.ts:61:1 › REL-1 D: rellenar hacia abajo tres columnas y 50 filas visibles conserva ocultas y deshace en un paso
+  2) [csv] › tests/e2e/quick-fill.spec.ts:61:1 › REL-1 D: rellenar hacia abajo tres columnas y 50 filas visibles conserva ocultas y deshace en un paso 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 147
+    + Received  + 147
+
+    @@ -10,589 +10,589 @@
+          "valor 2",
+          "otro 2",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "003",
+    +     "valor 3",
+    +     "otro 3",
+          "visible",
+        ],
+        Array [
+          "004",
+          "valor 4",
+          "otro 4",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "005",
+    +     "valor 5",
+    +     "otro 5",
+          "visible",
+        ],
+        Array [
+          "006",
+          "valor 6",
+          "otro 6",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "007",
+    +     "valor 7",
+    +     "otro 7",
+          "visible",
+        ],
+        Array [
+          "008",
+          "valor 8",
+          "otro 8",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "009",
+    +     "valor 9",
+    +     "otro 9",
+          "visible",
+        ],
+        Array [
+          "010",
+          "valor 10",
+          "otro 10",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "011",
+    +     "valor 11",
+    +     "otro 11",
+          "visible",
+        ],
+        Array [
+          "012",
+          "valor 12",
+          "otro 12",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "013",
+    +     "valor 13",
+    +     "otro 13",
+          "visible",
+        ],
+        Array [
+          "014",
+          "valor 14",
+          "otro 14",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "015",
+    +     "valor 15",
+    +     "otro 15",
+          "visible",
+        ],
+        Array [
+          "016",
+          "valor 16",
+          "otro 16",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "017",
+    +     "valor 17",
+    +     "otro 17",
+          "visible",
+        ],
+        Array [
+          "018",
+          "valor 18",
+          "otro 18",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "019",
+    +     "valor 19",
+    +     "otro 19",
+          "visible",
+        ],
+        Array [
+          "020",
+          "valor 20",
+          "otro 20",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "021",
+    +     "valor 21",
+    +     "otro 21",
+          "visible",
+        ],
+        Array [
+          "022",
+          "valor 22",
+          "otro 22",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "023",
+    +     "valor 23",
+    +     "otro 23",
+          "visible",
+        ],
+        Array [
+          "024",
+          "valor 24",
+          "otro 24",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "025",
+    +     "valor 25",
+    +     "otro 25",
+          "visible",
+        ],
+        Array [
+          "026",
+          "valor 26",
+          "otro 26",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "027",
+    +     "valor 27",
+    +     "otro 27",
+          "visible",
+        ],
+        Array [
+          "028",
+          "valor 28",
+          "otro 28",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "029",
+    +     "valor 29",
+    +     "otro 29",
+          "visible",
+        ],
+        Array [
+          "030",
+          "valor 30",
+          "otro 30",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "031",
+    +     "valor 31",
+    +     "otro 31",
+          "visible",
+        ],
+        Array [
+          "032",
+          "valor 32",
+          "otro 32",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "033",
+    +     "valor 33",
+    +     "otro 33",
+          "visible",
+        ],
+        Array [
+          "034",
+          "valor 34",
+          "otro 34",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "035",
+    +     "valor 35",
+    +     "otro 35",
+          "visible",
+        ],
+        Array [
+          "036",
+          "valor 36",
+          "otro 36",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "037",
+    +     "valor 37",
+    +     "otro 37",
+          "visible",
+        ],
+        Array [
+          "038",
+          "valor 38",
+          "otro 38",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "039",
+    +     "valor 39",
+    +     "otro 39",
+          "visible",
+        ],
+        Array [
+          "040",
+          "valor 40",
+          "otro 40",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "041",
+    +     "valor 41",
+    +     "otro 41",
+          "visible",
+        ],
+        Array [
+          "042",
+          "valor 42",
+          "otro 42",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "043",
+    +     "valor 43",
+    +     "otro 43",
+          "visible",
+        ],
+        Array [
+          "044",
+          "valor 44",
+          "otro 44",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "045",
+    +     "valor 45",
+    +     "otro 45",
+          "visible",
+        ],
+        Array [
+          "046",
+          "valor 46",
+          "otro 46",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "047",
+    +     "valor 47",
+    +     "otro 47",
+          "visible",
+        ],
+        Array [
+          "048",
+          "valor 48",
+          "otro 48",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "049",
+    +     "valor 49",
+    +     "otro 49",
+          "visible",
+        ],
+        Array [
+          "050",
+          "valor 50",
+          "otro 50",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "051",
+    +     "valor 51",
+    +     "otro 51",
+          "visible",
+        ],
+        Array [
+          "052",
+          "valor 52",
+          "otro 52",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "053",
+    +     "valor 53",
+    +     "otro 53",
+          "visible",
+        ],
+        Array [
+          "054",
+          "valor 54",
+          "otro 54",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "055",
+    +     "valor 55",
+    +     "otro 55",
+          "visible",
+        ],
+        Array [
+          "056",
+          "valor 56",
+          "otro 56",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "057",
+    +     "valor 57",
+    +     "otro 57",
+          "visible",
+        ],
+        Array [
+          "058",
+          "valor 58",
+          "otro 58",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "059",
+    +     "valor 59",
+    +     "otro 59",
+          "visible",
+        ],
+        Array [
+          "060",
+          "valor 60",
+          "otro 60",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "061",
+    +     "valor 61",
+    +     "otro 61",
+          "visible",
+        ],
+        Array [
+          "062",
+          "valor 62",
+          "otro 62",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "063",
+    +     "valor 63",
+    +     "otro 63",
+          "visible",
+        ],
+        Array [
+          "064",
+          "valor 64",
+          "otro 64",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "065",
+    +     "valor 65",
+    +     "otro 65",
+          "visible",
+        ],
+        Array [
+          "066",
+          "valor 66",
+          "otro 66",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "067",
+    +     "valor 67",
+    +     "otro 67",
+          "visible",
+        ],
+        Array [
+          "068",
+          "valor 68",
+          "otro 68",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "069",
+    +     "valor 69",
+    +     "otro 69",
+          "visible",
+        ],
+        Array [
+          "070",
+          "valor 70",
+          "otro 70",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "071",
+    +     "valor 71",
+    +     "otro 71",
+          "visible",
+        ],
+        Array [
+          "072",
+          "valor 72",
+          "otro 72",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "073",
+    +     "valor 73",
+    +     "otro 73",
+          "visible",
+        ],
+        Array [
+          "074",
+          "valor 74",
+          "otro 74",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "075",
+    +     "valor 75",
+    +     "otro 75",
+          "visible",
+        ],
+        Array [
+          "076",
+          "valor 76",
+          "otro 76",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "077",
+    +     "valor 77",
+    +     "otro 77",
+          "visible",
+        ],
+        Array [
+          "078",
+          "valor 78",
+          "otro 78",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "079",
+    +     "valor 79",
+    +     "otro 79",
+          "visible",
+        ],
+        Array [
+          "080",
+          "valor 80",
+          "otro 80",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "081",
+    +     "valor 81",
+    +     "otro 81",
+          "visible",
+        ],
+        Array [
+          "082",
+          "valor 82",
+          "otro 82",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "083",
+    +     "valor 83",
+    +     "otro 83",
+          "visible",
+        ],
+        Array [
+          "084",
+          "valor 84",
+          "otro 84",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "085",
+    +     "valor 85",
+    +     "otro 85",
+          "visible",
+        ],
+        Array [
+          "086",
+          "valor 86",
+          "otro 86",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "087",
+    +     "valor 87",
+    +     "otro 87",
+          "visible",
+        ],
+        Array [
+          "088",
+          "valor 88",
+          "otro 88",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "089",
+    +     "valor 89",
+    +     "otro 89",
+          "visible",
+        ],
+        Array [
+          "090",
+          "valor 90",
+          "otro 90",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "091",
+    +     "valor 91",
+    +     "otro 91",
+          "visible",
+        ],
+        Array [
+          "092",
+          "valor 92",
+          "otro 92",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "093",
+    +     "valor 93",
+    +     "otro 93",
+          "visible",
+        ],
+        Array [
+          "094",
+          "valor 94",
+          "otro 94",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "095",
+    +     "valor 95",
+    +     "otro 95",
+          "visible",
+        ],
+        Array [
+          "096",
+          "valor 96",
+          "otro 96",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "097",
+    +     "valor 97",
+    +     "otro 97",
+          "visible",
+        ],
+        Array [
+          "098",
+          "valor 98",
+          "otro 98",
+          "oculta",
+        ],
+        Array [
+    -     "001",
+    -     "valor 1",
+    -     "otro 1",
+    +     "099",
+    +     "valor 99",
+    +     "otro 99",
+          "visible",
+        ],
+        Array [
+          "100",
+          "valor 100",
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      65 |  await expect(page.getByRole('dialog')).toHaveCount(0)
+      66 |  const expected=original.map((row,i)=>i%2?row:[...original[0].slice(0,3),row[3]])
+    > 67 |  await expect.poll(()=>values(doc.id)).toEqual(expected)
+         |                                        ^
+      68 |  await expect(page.locator('#dock-announcement')).toContainText('hacia abajo')
+      69 |  await page.keyboard.press('ControlOrMeta+Z');await expect.poll(()=>values(doc.id)).toEqual(original);expect(await readFile(path,'utf8')).toBe(source)
+      70 | })
+        at $WORKTREE/tests/e2e/quick-fill.spec.ts:67:40
+
+    Error Context: ../../../../../..$EVIDENCE/e2e-b-e-red-results/quick-fill-REL-1-D-rellena-328bb-cultas-y-deshace-en-un-paso-csv/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../..$EVIDENCE/e2e-b-e-red-results/quick-fill-REL-1-D-rellena-328bb-cultas-y-deshace-en-un-paso-csv/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../..$EVIDENCE/e2e-b-e-red-results/quick-fill-REL-1-D-rellena-328bb-cultas-y-deshace-en-un-paso-csv/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+(node:29962) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[3/4] [csv] › tests/e2e/quick-fill.spec.ts:72:1 › REL-1 E: serie desde 001 hasta 120 por menú de rango conserva ceros y un paso de deshacer
+  3) [csv] › tests/e2e/quick-fill.spec.ts:72:1 › REL-1 E: serie desde 001 hasta 120 por menú de rango conserva ceros y un paso de deshacer 
+
+    Error: expect(locator).toBeEnabled() failed
+
+    Locator: getByRole('menu', { name: 'Acciones del rango', exact: true }).getByRole('menuitem', { name: 'Rellenar serie…', exact: true })
+    Expected: enabled
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeEnabled" getByRole('menu', { name: 'Acciones del rango', exact: true }).getByRole('menuitem', { name: 'Rellenar serie…', exact: true }) with timeout 15000ms
+      - waiting for getByRole('menu', { name: 'Acciones del rango', exact: true }).getByRole('menuitem', { name: 'Rellenar serie…', exact: true })
+
+
+      74 |  await range(1,120,'Código');await page.keyboard.press('Shift+F10')
+      75 |  const menu=page.getByRole('menu',{name:'Acciones del rango',exact:true})
+    > 76 |  await expect(menu.getByRole('menuitem',{name:'Rellenar serie…',exact:true})).toBeEnabled();await menu.getByRole('menuitem',{name:'Rellenar serie…',exact:true}).click()
+         |                                                                               ^
+      77 |  const dialog=page.getByRole('dialog',{name:'Rellenar serie',exact:true})
+      78 |  await expect(dialog).toBeVisible();await expect(dialog.getByLabel('Empieza en',{exact:true})).toHaveValue('001');await expect(dialog.getByLabel('Incremento',{exact:true})).toHaveValue('1')
+      79 |  await dialog.getByRole('button',{name:'Vista previa',exact:true}).click();await expect(dialog.locator('tbody')).toContainText('120')
+        at $WORKTREE/tests/e2e/quick-fill.spec.ts:76:79
+
+    Error Context: ../../../../../..$EVIDENCE/e2e-b-e-red-results/quick-fill-REL-1-E-serie-d-508a7-ceros-y-un-paso-de-deshacer-csv/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../..$EVIDENCE/e2e-b-e-red-results/quick-fill-REL-1-E-serie-d-508a7-ceros-y-un-paso-de-deshacer-csv/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../..$EVIDENCE/e2e-b-e-red-results/quick-fill-REL-1-E-serie-d-508a7-ceros-y-un-paso-de-deshacer-csv/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+(node:30094) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[4/4] [csv] › tests/e2e/quick-fill.spec.ts:87:1 › REL-1 C: Ayuda filtra los tres atajos para rellenar sin duplicar comandos del menú
+  4) [csv] › tests/e2e/quick-fill.spec.ts:87:1 › REL-1 C: Ayuda filtra los tres atajos para rellenar sin duplicar comandos del menú 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('dialog', { name: 'Atajos de teclado', exact: true }).getByRole('heading', { name: 'Tabla CSV', exact: true })
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('dialog', { name: 'Atajos de teclado', exact: true }).getByRole('heading', { name: 'Tabla CSV', exact: true }) with timeout 15000ms
+      - waiting for getByRole('dialog', { name: 'Atajos de teclado', exact: true }).getByRole('heading', { name: 'Tabla CSV', exact: true })
+
+
+      88 |  await open('ID\n001\n002\n');await runApplicationMenu(app,'help.shortcuts')
+      89 |  const dialog=page.getByRole('dialog',{name:'Atajos de teclado',exact:true});await expect(dialog).toBeVisible()
+    > 90 |  await dialog.getByRole('textbox').fill('rellenar');await expect(dialog.getByRole('heading',{name:'Tabla CSV',exact:true})).toBeVisible()
+         |                                                                                                                             ^
+      91 |  const rows=dialog.getByRole('row').filter({hasText:/[Rr]ellena/});await expect(rows).toHaveCount(3)
+      92 |  for(const action of ['Escribir (rellena la selección)','Rellenar rango','Rellenar hacia abajo'])await expect(dialog.getByRole('cell',{name:action,exact:true})).toBeVisible()
+      93 |  await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0)
+        at $WORKTREE/tests/e2e/quick-fill.spec.ts:90:125
+
+    Error Context: ../../../../../..$EVIDENCE/e2e-b-e-red-results/quick-fill-REL-1-C-Ayuda-f-69502--duplicar-comandos-del-menú-csv/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../..$EVIDENCE/e2e-b-e-red-results/quick-fill-REL-1-C-Ayuda-f-69502--duplicar-comandos-del-menú-csv/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../..$EVIDENCE/e2e-b-e-red-results/quick-fill-REL-1-C-Ayuda-f-69502--duplicar-comandos-del-menú-csv/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  4 failed
+    [csv] › tests/e2e/quick-fill.spec.ts:50:1 › REL-1 B: la pista de rango es visible sin anuncios repetidos y desaparece con una celda 
+    [csv] › tests/e2e/quick-fill.spec.ts:61:1 › REL-1 D: rellenar hacia abajo tres columnas y 50 filas visibles conserva ocultas y deshace en un paso 
+    [csv] › tests/e2e/quick-fill.spec.ts:72:1 › REL-1 E: serie desde 001 hasta 120 por menú de rango conserva ceros y un paso de deshacer 
+    [csv] › tests/e2e/quick-fill.spec.ts:87:1 › REL-1 C: Ayuda filtra los tres atajos para rellenar sin duplicar comandos del menú 

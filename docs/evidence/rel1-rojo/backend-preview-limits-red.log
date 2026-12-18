@@ -1,0 +1,63 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./tests/helpers/blocking-timeout" without a file extension (vitest.config.ts:2:31). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.5 $WORKTREE
+
+ ❯ tests/fill-series.test.ts (35 tests | 1 failed) 10ms
+   × rechaza un exponente que superaría el límite de registro antes de reservar su texto 3ms
+ ❯ tests/table-range-rel1.test.ts (12 tests | 1 failed) 118ms
+   × previsualiza el inicio y el final de una serie aunque el inicio no cambie 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/fill-series.test.ts > rechaza un exponente que superaría el límite de registro antes de reservar su texto
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ tests/fill-series.test.ts:49:53
+     47|  const format=vi.spyOn(Decimal.prototype,'toFixed')
+     48|  try{
+     49|   expect(()=>createFillSeries('1e-1000000001','1')).toThrow('csv.range…
+       |                                                     ^
+     50|   expect(format).not.toHaveBeenCalled()
+     51|  }finally{format.mockRestore()}
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/table-range-rel1.test.ts > previsualiza el inicio y el final de una serie aunque el inicio no cambie
+AssertionError: expected [ 1, 2, 3, 6, 7, 8, 9 ] to deeply equal [ +0, 1, 2, 3, 6, 7, 8, 9 ]
+
+- Expected
++ Received
+
+@@ -1,7 +1,6 @@
+  [
+-   0,
+    1,
+    2,
+    3,
+    6,
+    7,
+
+ ❯ tests/table-range-rel1.test.ts:79:46
+     77|  const preview=await engine.rangePreview('a',{type:'range',operation:'…
+     78|  expect(preview.changed).toBe(9)
+     79|  expect(preview.samples.map(cell=>cell.row)).toEqual([0,1,2,3,6,7,8,9])
+       |                                              ^
+     80|  expect(preview.samples[0]).toMatchObject({before:'001',after:'001'})
+     81| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 45 passed (47)
+   Start at  08:59:42
+   Duration  323ms (tests 37%, transform 34%, import 27%, worker 1%)
+

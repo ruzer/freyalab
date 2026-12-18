@@ -1,0 +1,44 @@
+
+Running 1 test using 1 worker
+
+(node:21397) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/1] [csv] › tests/e2e/quick-fill.spec.ts:26:1 › REL-1 A: escribir ok en K1:K200 rellena 200 celdas y un deshacer devuelve el original
+  1) [csv] › tests/e2e/quick-fill.spec.ts:26:1 › REL-1 A: escribir ok en K1:K200 rellena 200 celdas y un deshacer devuelve el original 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('dialog', { name: 'Escribir en 200 celdas', exact: true })
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('dialog', { name: 'Escribir en 200 celdas', exact: true }) with timeout 15000ms
+      - waiting for getByRole('dialog', { name: 'Escribir en 200 celdas', exact: true })
+
+
+      29 |  await grid.evaluate(element=>{element.scrollLeft=1800});await range(1,200,'K');await page.keyboard.type('ok')
+      30 |  const dialog=page.getByRole('dialog',{name:'Escribir en 200 celdas',exact:true})
+    > 31 |  await expect(dialog).toBeVisible();await expect(dialog.getByLabel('Valor del rango',{exact:true})).toHaveValue('ok')
+         |                       ^
+      32 |  await dialog.getByLabel('Valor del rango',{exact:true}).press('Enter');await expect(dialog).toHaveCount(0)
+      33 |  await expect.poll(async()=>(await values(doc.id)).map(row=>row[10])).toEqual(Array(200).fill('ok'))
+      34 |  await page.keyboard.press('ControlOrMeta+Z');await expect.poll(()=>values(doc.id)).toEqual(Array.from({length:200},(_,i)=>headers.map((name,j)=>j===10?`anterior ${i+1}`:name)))
+        at $WORKTREE/tests/e2e/quick-fill.spec.ts:31:23
+
+    Error Context: ../../../../../..$EVIDENCE/e2e-red-results/quick-fill-REL-1-A-escribi-8217c-shacer-devuelve-el-original-csv/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../..$EVIDENCE/e2e-red-results/quick-fill-REL-1-A-escribi-8217c-shacer-devuelve-el-original-csv/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../..$EVIDENCE/e2e-red-results/quick-fill-REL-1-A-escribi-8217c-shacer-devuelve-el-original-csv/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [csv] › tests/e2e/quick-fill.spec.ts:26:1 › REL-1 A: escribir ok en K1:K200 rellena 200 celdas y un deshacer devuelve el original 
