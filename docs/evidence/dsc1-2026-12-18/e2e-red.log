@@ -1,0 +1,81 @@
+
+Running 2 tests using 1 worker
+
+(node:54528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [shell] › tests/e2e/mac-download.spec.ts:20:1 › DSC-1 · Rosetta avisa sin bloquear el contenido (16.7s)
+(node:54619) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [shell] › tests/e2e/mac-download.spec.ts:29:1 › DSC-1 · Acerca de explica Intel con Rosetta en palabras (15.8s)
+
+
+  1) [shell] › tests/e2e/mac-download.spec.ts:20:1 › DSC-1 · Rosetta avisa sin bloquear el contenido 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('status').filter({ has: getByRole('button', { name: 'Descargar la versión para Apple silicon', exact: true }) })
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('status').filter({ has: getByRole('button', { name: 'Descargar la versión para Apple silicon', exact: true }) }) with timeout 15000ms
+      - waiting for getByRole('status').filter({ has: getByRole('button', { name: 'Descargar la versión para Apple silicon', exact: true }) })
+
+
+      21 |  test.skip(process.platform!=='darwin','La simulación de Rosetta sólo corresponde a macOS.')
+      22 |  await launch()
+    > 23 |  await expect(notice()).toBeVisible()
+         |                         ^
+      24 |  await expect(notice()).toContainText('Estás usando la versión para Intel en un Mac con chip Apple. La versión para Apple silicon es mucho más rápida.')
+      25 |  await expect(notice().getByRole('button',{name:'Ahora no',exact:true})).toBeVisible()
+      26 |  await expect(page.getByRole('dialog')).toHaveCount(0)
+        at <worktree>/tests/e2e/mac-download.spec.ts:23:25
+
+    Error Context: ../../../../../../private/tmp/freyalab-dsc1-evidence/red-artifacts/mac-download-DSC-1-·-Rosetta-avisa-sin-bloquear-el-contenido-shell/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../../private/tmp/freyalab-dsc1-evidence/red-artifacts/mac-download-DSC-1-·-Rosetta-avisa-sin-bloquear-el-contenido-shell/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../../private/tmp/freyalab-dsc1-evidence/red-artifacts/mac-download-DSC-1-·-Rosetta-avisa-sin-bloquear-el-contenido-shell/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [shell] › tests/e2e/mac-download.spec.ts:29:1 › DSC-1 · Acerca de explica Intel con Rosetta en palabras 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('dialog', { name: 'Acerca de FreyaLab', exact: true }).locator('[data-info="arch"]')
+    Expected: "Intel (x64) con Rosetta: descarga la versión para Apple silicon"
+    Received: "arm64"
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('dialog', { name: 'Acerca de FreyaLab', exact: true }).locator('[data-info="arch"]') with timeout 15000ms
+      - waiting for getByRole('dialog', { name: 'Acerca de FreyaLab', exact: true }).locator('[data-info="arch"]')
+        34 × locator resolved to <dd data-info="arch" class="svelte-z0kzj9">arm64</dd>
+           - unexpected value "arm64"
+
+
+      32 |  await runApplicationMenu(app!,'app.about')
+      33 |  const about=page.getByRole('dialog',{name:'Acerca de FreyaLab',exact:true})
+    > 34 |  await expect(about.locator('[data-info="arch"]')).toHaveText('Intel (x64) con Rosetta: descarga la versión para Apple silicon')
+         |                                                    ^
+      35 | })
+      36 |
+        at <worktree>/tests/e2e/mac-download.spec.ts:34:52
+
+    Error Context: ../../../../../../private/tmp/freyalab-dsc1-evidence/red-artifacts/mac-download-DSC-1-·-Acerc-32d9a-tel-con-Rosetta-en-palabras-shell/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../../private/tmp/freyalab-dsc1-evidence/red-artifacts/mac-download-DSC-1-·-Acerc-32d9a-tel-con-Rosetta-en-palabras-shell/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../../private/tmp/freyalab-dsc1-evidence/red-artifacts/mac-download-DSC-1-·-Acerc-32d9a-tel-con-Rosetta-en-palabras-shell/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [shell] › tests/e2e/mac-download.spec.ts:20:1 › DSC-1 · Rosetta avisa sin bloquear el contenido 
+    [shell] › tests/e2e/mac-download.spec.ts:29:1 › DSC-1 · Acerca de explica Intel con Rosetta en palabras 

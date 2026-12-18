@@ -51,6 +51,9 @@
  import AssetWarnings from './components/AssetWarnings.svelte'
  import AboutDialog from './components/AboutDialog.svelte'
  import SettingsDialog from './components/SettingsDialog.svelte'
+ import RosettaNotice from './components/RosettaNotice.svelte'
+ import {releasePageUrl,type ApplicationInfo} from '../shared/app-info'
+ import {shouldShowRosettaNotice,nextRosettaDismissal} from '../shared/rosetta'
  import UpdateDialog from './components/UpdateDialog.svelte'
  import UpdateNotice from './components/UpdateNotice.svelte'
  import type {UpdateResult} from '../shared/updates'
@@ -80,6 +83,16 @@
  }
  async function savePreferences(patch:SettingsPatch){settingsWrites++;try{await settingsReady;applySettings(await window.freya.setSettings(patch))}finally{settingsWrites--;if(!settingsWrites)applySettings(preferencesState)}}
  function remember(patch:SettingsPatch){void action(()=>savePreferences(patch))}
+ let runtimeInfo=$state<ApplicationInfo>(),rosettaDismissed=$state(false)
+ const showRosettaNotice=$derived(!rosettaDismissed&&!!runtimeInfo&&shouldShowRosettaNotice(runtimeInfo,preferencesState.values.avisosIntelPospuestos))
+ async function dismissRosettaNotice(){
+  rosettaDismissed=true
+  // Estado transitorio de esta ventana: sobrevive una recarga, no otro arranque.
+  try{window.sessionStorage.setItem('freya-rosetta-dismissed','1')}catch{}
+  try{await savePreferences({avisosIntelPospuestos:nextRosettaDismissal(preferencesState.values.avisosIntelPospuestos)})}
+  catch{notify(t('rosetta.notSaved'),'warning')}
+ }
+
  async function resetPreferences(){const state=await window.freya.resetSettings();if(!state)return false;applySettings(state);return true}
  async function clearRecentList(){const cleared=await window.freya.clearRecents();if(cleared)recent=[];return cleared}
  let external=$state<string[]>([])
@@ -693,7 +706,7 @@
     case'help.documentation':await window.freya.openLink('https://github.com/ruzer/freyalab#readme');return
     case'help.security':await window.freya.openLink('https://github.com/ruzer/freyalab/blob/main/SECURITY.md');return
     case'help.issue':await window.freya.openLink('https://github.com/ruzer/freyalab/issues/new');return
-    case'help.releaseNotes':{const info=await window.freya.appInfo();await window.freya.openLink(`https://github.com/ruzer/freyalab/releases/tag/v${encodeURIComponent(info.version)}`);return}
+    case'help.releaseNotes':{const info=await window.freya.appInfo();await window.freya.openLink(releasePageUrl(info.version));return}
     case'export.pdf':await exportDocument('pdf');return
     case'export.html':await exportDocument('html');return
     case'export.docx':await exportDocument('docx');return
@@ -709,9 +722,11 @@
  function resizeSidebar(event:PointerEvent){const start=event.clientX,width=sidebarWidth;const move=(e:PointerEvent)=>sidebarWidth=Math.min(420,Math.max(180,width+e.clientX-start));const stop=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',stop);remember({barraLateral:{ancho:sidebarWidth}})};window.addEventListener('pointermove',move);window.addEventListener('pointerup',stop)}
  function resizeSplit(event:PointerEvent){const pane=(event.currentTarget as Element).parentElement!;const rect=pane.getBoundingClientRect();const move=(e:PointerEvent)=>split=Math.max(20,Math.min(80,(e.clientX-rect.left)/rect.width*100));const stop=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',stop);remember({division:split})};window.addEventListener('pointermove',move);window.addEventListener('pointerup',stop)}
  onMount(()=>{
+  try{rosettaDismissed=window.sessionStorage.getItem('freya-rosetta-dismissed')==='1'}catch{}
   const mq=matchMedia('(prefers-color-scheme: dark)'),change=()=>systemDark=mq.matches;mq.addEventListener('change',change)
   settingsReady=(async()=>{let storage:Storage|undefined;try{storage=window.localStorage}catch{}applySettings(await loadSettings(window.freya,storage));setUILanguage((await window.freya.language()).language)})()
   void settingsReady.then(()=>{applicationReady=true;queueApplicationState()}).catch(()=>{})
+  void action(async()=>{await settingsReady;runtimeInfo=await window.freya.appInfo()})
   window.addEventListener('freya-context-edit',executeContextEdit)
  const unsubscribeCommand=window.freya.onCommand(applicationCommand)
   const unsubscribeClose=window.freya.onPrepareClose({prepare:()=>closingFlow.prepare(),aborted:()=>{closingFlow.abort();if(closingNotice?.kind==='progress')closingNotice=null}})
@@ -788,6 +803,7 @@
    <div class="sidebar-bottom"><img class="brand-mark small" src={appIcon} alt=""/><button class="text-button" aria-label={t('about.title')} onclick={()=>appDialog='about'}>{t('about.product')}</button><span class="spacer"></span><select aria-label="Tema" value={theme} onchange={e=>themeChange(e.currentTarget.value)}><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></div>
   </aside><button class="resize-handle sidebar-handle" aria-valuenow={sidebarWidth} aria-valuemin="180" aria-valuemax="420" role="slider" aria-label="Ancho del explorador" aria-orientation="vertical" tabindex="0" onpointerdown={resizeSidebar} onkeydown={e=>{if(e.key==='ArrowRight')sidebarWidth=Math.min(420,sidebarWidth+10);if(e.key==='ArrowLeft')sidebarWidth=Math.max(180,sidebarWidth-10);if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();remember({barraLateral:{ancho:sidebarWidth}})}}}></button>{/if}
   <main class="main-area">
+   {#if showRosettaNotice&&runtimeInfo}<RosettaNotice ondownload={()=>void action(()=>window.freya.openLink(releasePageUrl(runtimeInfo!.version)))} ondismiss={()=>void dismissRosettaNotice()}/>{/if}
    {#if csvFailure&&!csvChange}<CsvOpenError issue={csvFailure} saved={csvFailure.saved} textOpen={documents.some(document=>document.path===csvFailure?.path&&document.csvView==='text')} busy={csvOpening} onopen={()=>void openFailedCsv()} onclose={()=>void dismissCsvError()}/>{/if}
    {#if tabs.length}<div class="tabs" role="tablist" aria-label="Documentos abiertos">
     {#each tabs as tab,index (tab.id)}
@@ -870,7 +886,7 @@
  {/if}
  {#if csvFileMenu}{#key csvFileMenu.path}<CsvFileMenu path={csvFileMenu.path} directory={csvFileMenu.directory} x={csvFileMenu.x} y={csvFileMenu.y} onfileopen={path=>void openPath(path)} onopen={(path,view)=>void chooseCsvView(view,path)} onclose={closeCsvContext} onerror={error} onproject={activeProject&&!activeProject.readonly?addProjectSource:undefined}/>{/key}{/if}
  {#if toast}<div class="toast {toastKind}" role="status"><Icon name={toastKind==='success'?'circle-check':toastKind==='info'?'info':'triangle-alert'} size={16}/><span>{toast}</span><button title={"Cerrar aviso"} onclick={()=>toast=''} aria-label="Cerrar aviso"><Icon name="x" size={14}/></button></div>{/if}
- {#if appDialog==='about'||appDialog==='licenses'}<AboutDialog initialLicenses={appDialog==='licenses'} onupdates={()=>openUpdates()} onclose={()=>appDialog=null}/>{:else if appDialog==='settings'}<SettingsDialog settings={preferencesState} onsave={savePreferences} onreset={resetPreferences} onclearrecents={clearRecentList} onshowdata={()=>window.freya.showDataFolder()} onupdates={()=>openUpdates()} onclose={()=>appDialog=null}/>{:else if appDialog==='shortcuts'}<ShortcutsDialog onclose={()=>appDialog=null}/>{/if}
+ {#if appDialog==='about'||appDialog==='licenses'}<AboutDialog initialLicenses={appDialog==='licenses'} onupdates={()=>openUpdates()} onclose={()=>appDialog=null}/>{:else if appDialog==='settings'}<SettingsDialog mac={runtimeInfo?.platform==='darwin'} settings={preferencesState} onsave={savePreferences} onreset={resetPreferences} onclearrecents={clearRecentList} onshowdata={()=>window.freya.showDataFolder()} onupdates={()=>openUpdates()} onclose={()=>appDialog=null}/>{:else if appDialog==='shortcuts'}<ShortcutsDialog onclose={()=>appDialog=null}/>{/if}
  {#if updateNotice}<UpdateNotice release={updateNotice.release} onview={()=>openUpdates(updateNotice!)} ondismiss={()=>updateNotice=null}/>{/if}
  {#if updatesOpen}<UpdateDialog initialResult={updateInitial} onclose={()=>updatesOpen=false}/>{/if}
  {#if pandocOpen}<PandocDialog onstatus={status=>{pandocGeneration++;pandocStatus=status}} onclose={()=>{pandocOpen=false;void tick().then(()=>editor?.focus())}}/>{/if}

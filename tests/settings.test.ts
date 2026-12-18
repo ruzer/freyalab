@@ -6,7 +6,7 @@ vi.mock('../src/main/files',async original=>{const actual=await original<typeof 
 vi.mock('node:fs/promises',async original=>{const actual=await original<typeof import('node:fs/promises')>();return{...actual,readFile:vi.fn(actual.readFile),copyFile:vi.fn(actual.copyFile)}})
 import {atomicWrite} from '../src/main/files'
 import {SettingsStore} from '../src/main/settings'
-import {defaultSettings,settingsSchema,legacySettingsInputSchema} from '../src/shared/settings'
+import {defaultSettings,settingsSchema,settingsPatchSchema,legacySettingsInputSchema} from '../src/shared/settings'
 let folder:string,path:string,store:SettingsStore
 beforeEach(async()=>{folder=await mkdtemp(join(tmpdir(),'freya-settings-'));path=join(folder,'settings.json');store=new SettingsStore(path)})
 afterEach(async()=>{await rm(folder,{recursive:true,force:true});vi.clearAllMocks()})
@@ -212,3 +212,36 @@ it('S3/S8 · el cierre espera los ajustes pendientes antes de terminar',async()=
  try{let finished=false;const flushing=store.flush().then(()=>{finished=true});await Promise.resolve();expect(finished).toBe(false);release();await flushing;expect(finished).toBe(true)}finally{release();await writing}
  expect((await disk()).tema).toBe('dark')
 })
+
+it('DSC-1 · leer un perfil anterior no lo reescribe y añade contador cero solo en memoria',async()=>{
+ const{folder,path}=await rosettaProfile(),previous={...defaultSettings(),tema:'dark'} as Record<string,unknown>
+ delete previous.avisosIntelPospuestos
+ const bytes=JSON.stringify(previous,null,2)+'\n';await writeFile(path,bytes)
+ const state=await new SettingsStore(path).get()
+ expect(state).toMatchObject({readonly:false,migrationPending:false,values:{tema:'dark',avisosIntelPospuestos:0}})
+ expect(state.notice).toBeUndefined();expect(await readFile(path,'utf8')).toBe(bytes)
+ expect(await readdir(folder)).toEqual(['settings.json'])
+})
+it('DSC-1 · contador persiste, un parche ajeno no lo reinicia y reset lo devuelve a cero',async()=>{
+ const{path}=await rosettaProfile(),store=new SettingsStore(path)
+ await store.migrate({})
+ for(const count of [1,2,3]){await store.set({avisosIntelPospuestos:count});await store.set({tema:'dark'});expect((await new SettingsStore(path).get()).values.avisosIntelPospuestos).toBe(count)}
+ const{version:_,...defaults}=defaultSettings();await store.set(defaults);expect((await store.get()).values.avisosIntelPospuestos).toBe(0)
+})
+it.each([-1,4,1.5,'1',null])('DSC-1 · contador inválido %j no se escribe',async count=>{
+ const{path}=await rosettaProfile(),store=new SettingsStore(path);await store.migrate({});const before=await readFile(path)
+ await expect(store.set({avisosIntelPospuestos:count})).rejects.toThrow()
+ expect(await readFile(path)).toEqual(before)
+})
+it('DSC-1 · parche vacío no introduce un contador que borre el existente',()=>{
+ expect(settingsPatchSchema.parse({tema:'light'})).toEqual({tema:'light'})
+})
+it('DSC-1 · perfil futuro permanece intacto y no admite guardar el contador',async()=>{
+ const{path}=await rosettaProfile(),bytes=JSON.stringify({...defaultSettings(),version:2,avisosIntelPospuestos:2,opcionFutura:true})
+ await writeFile(path,bytes);const store=new SettingsStore(path)
+ expect((await store.get()).readonly).toBe(true)
+ await expect(store.set({avisosIntelPospuestos:3})).rejects.toThrow()
+ expect(await readFile(path,'utf8')).toBe(bytes)
+})
+
+async function rosettaProfile(){return{folder,path}}

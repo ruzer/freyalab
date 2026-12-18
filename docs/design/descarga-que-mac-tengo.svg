@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="340" viewBox="0 0 760 340" role="img" aria-labelledby="titulo desc">
+  <title id="titulo">¿Qué archivo descargo para Mac?</title>
+  <desc id="desc">Mac con chip Apple M1, M2, M3, M4 o M5: descarga el archivo que termina en mac-apple-silicon.dmg. Mac con procesador Intel: descarga el que termina en mac-intel.dmg. Para saberlo, abre el menú Apple y elige Acerca de este Mac.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; fill: #18181b; }
+    .mono { font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+    .t { font-size: 22px; font-weight: 700; }
+    .s { font-size: 14px; fill: #52525b; }
+    .h { font-size: 18px; font-weight: 700; }
+    .b { font-size: 14px; fill: #3f3f46; }
+    .f { font-size: 13px; font-weight: 600; }
+    .n { font-size: 12.5px; fill: #52525b; }
+    .chip { font-size: 15px; font-weight: 700; fill: #ffffff; }
+  </style>
+  <rect x="0.5" y="0.5" width="759" height="339" rx="16" fill="#ffffff" stroke="#d4d4d8"/>
+  <text class="t" x="28" y="44">¿Qué archivo descargo para Mac?</text>
+  <text class="s" x="28" y="70">Abre el menú Apple → «Acerca de este Mac» y mira la línea «Chip» o «Procesador».</text>
+
+  <!-- Tarjeta Apple silicon -->
+  <rect x="28" y="92" width="340" height="204" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <g transform="translate(48 112)">
+    <g stroke="#2563eb" stroke-width="2.5" stroke-linecap="round">
+      <path d="M10 -5v5M20 -5v5M30 -5v5M10 40v5M20 40v5M30 40v5M-5 10h5M-5 20h5M-5 30h5M40 10h5M40 20h5M40 30h5"/>
+    </g>
+    <rect width="40" height="40" rx="7" fill="#2563eb"/>
+    <text class="chip" x="20" y="26" text-anchor="middle">M</text>
+  </g>
+  <text class="h" x="108" y="128">Mac con chip Apple</text>
+  <text class="b" x="108" y="150">Dice «Chip: Apple M1, M2, M3, M4 o M5»</text>
+  <rect x="48" y="178" width="300" height="40" rx="8" fill="#ffffff" stroke="#93c5fd"/>
+  <text class="f mono" x="62" y="203">FreyaLab-…-mac-apple-silicon.dmg</text>
+  <text class="n" x="48" y="248">La mayoría de los Mac desde finales de 2020.</text>
+  <text class="n" x="48" y="270">Es la versión más rápida en estos Mac.</text>
+
+  <!-- Tarjeta Intel -->
+  <rect x="392" y="92" width="340" height="204" rx="12" fill="#fafafa" stroke="#a1a1aa" stroke-width="2"/>
+  <g transform="translate(412 112)">
+    <g stroke="#71717a" stroke-width="2.5" stroke-linecap="round">
+      <path d="M10 -5v5M20 -5v5M30 -5v5M10 40v5M20 40v5M30 40v5M-5 10h5M-5 20h5M-5 30h5M40 10h5M40 20h5M40 30h5"/>
+    </g>
+    <rect width="40" height="40" rx="7" fill="#71717a"/>
+    <text class="chip" x="20" y="26" text-anchor="middle">i</text>
+  </g>
+  <text class="h" x="472" y="128">Mac con Intel</text>
+  <text class="b" x="472" y="150">Dice «Procesador: Intel Core…»</text>
+  <rect x="412" y="178" width="300" height="40" rx="8" fill="#ffffff" stroke="#d4d4d8"/>
+  <text class="f mono" x="426" y="203">FreyaLab-…-mac-intel.dmg</text>
+  <text class="n" x="412" y="248">Mac más antiguos con procesador Intel.</text>
+  <text class="n" x="412" y="270">No la instales en un Mac con chip Apple.</text>
+
+  <text class="n" x="28" y="322">¿Instalaste la equivocada? Funciona, pero en un Mac con chip Apple va mucho más lenta. Descarga la correcta y reemplázala.</text>
+</svg>

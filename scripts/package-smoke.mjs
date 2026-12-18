@@ -34,7 +34,8 @@ await withCleanup(async () => {
       const install = await withCleanup(async () => {
         const app = (await readdir(mount)).find(value => value.endsWith('.app'))
         if (!app) throw new Error('DMG contains no application')
-        const install = join(temp, 'installed', app)
+        // Keep architecture bundles separate: merging copies invalidates sealed resources.
+        const install = join(temp, 'installed', name, app)
         await cp(join(mount, app), install, { recursive: true, verbatimSymlinks: true })
         return install
       }, () => run('hdiutil', ['detach', mount]))

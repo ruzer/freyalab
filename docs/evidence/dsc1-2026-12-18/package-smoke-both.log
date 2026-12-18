@@ -1,0 +1,90 @@
+Calculando suma de Protective Master Boot Record (MBR: 0)…
+Protective Master Boot Record (MBR: : verificado   CRC32 $0212E9EA
+Calculando suma de GPT Header (Primary GPT Header: 1)…
+  GPT Header (Primary GPT Header: 1): verificado   CRC32 $5727CFBB
+Calculando suma de GPT Partition Data (Primary GPT Table: 2)…
+GPT Partition Data (Primary GPT Tabl: verificado   CRC32 $DFEABCDD
+Calculando suma de  (Apple_Free: 3)…
+                     (Apple_Free: 3): verificado   CRC32 $00000000
+Calculando suma de disk image (Apple_HFS: 4)…
+           disk image (Apple_HFS: 4): verificado   CRC32 $8C448F90
+Calculando suma de  (Apple_Free: 5)…
+                     (Apple_Free: 5): verificado   CRC32 $00000000
+Calculando suma de GPT Partition Data (Backup GPT Table: 6)…
+GPT Partition Data (Backup GPT Table: verificado   CRC32 $DFEABCDD
+Calculando suma de GPT Header (Backup GPT Header: 7)…
+   GPT Header (Backup GPT Header: 7): verificado   CRC32 $0F5A59FB
+verificado   CRC32 $BE849571
+hdiutil: WARNING: 'hdiutil attach -readonly -nobrowse -mountpoint ...' is deprecated. Please use 'diskutil image attach --readOnly --mountOptions nobrowse --mountPoint ...' instead.
+/dev/disk15         	GUID_partition_scheme          	
+/dev/disk15s1       	Apple_HFS                      	/private/var/folders/rx/v31ttmp51ds_6_9cwlsdn4lr0000gn/T/freyalab-package-29Kufv/mount
+hdiutil: WARNING: 'hdiutil detach ...' is deprecated. Please use 'diskutil eject ...' instead.
+"disk15" ejected.
+Downloading Electron binary...
+
+Running 10 tests using 1 worker
+
+(node:90769) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [shell] › tests/e2e/app.spec.ts:40:1 › renderer aislado, documento Markdown editable y guardado real @package-smoke (5.1s)
+  ✓   2 [shell] › tests/e2e/app.spec.ts:68:1 › CSV: ceros, multilinea, filtro, edición por identificador y guardado @package-smoke (1.0s)
+  ✓   3 [shell] › tests/e2e/app.spec.ts:88:1 › exportación PDF con varias páginas y texto recuperable @package-smoke (1.5s)
+  ✓   4 [shell] › tests/e2e/app.spec.ts:123:1 › HTML autónomo incluye fuentes y SVG, excluye recursos remotos y scripts @package-smoke (741ms)
+  ✓   5 [shell] › tests/e2e/commands.spec.ts:70:1 › APP-02: Acerca de muestra versión real, copia sólo diagnóstico y lee licencias del paquete @package-smoke (8.2s)
+  ✓   6 [shell] › tests/e2e/commands.spec.ts:358:1 › APP-03: Ajustes usa teclado, aplica apariencia y restablece sólo su sección @package-smoke (1.4s)
+(node:90849) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   7 [md] › tests/e2e/academic-citations.spec.ts:8:1 › AC-03 · citas, problemas y recarga bibliográfica conservan el archivo @package-smoke (1.8s)
+  ✓   8 [md] › tests/e2e/academic-citations.spec.ts:54:1 › AC-03 · HTML y PDF sin Pandoc usan la biblioteca actual aunque el Markdown no cambie @package-smoke (2.7s)
+  ✓   9 [md] › tests/e2e/pandoc-export.spec.ts:8:1 › AC-00 P1/P5 · Pandoc opcional explica DOCX sin bloquear PDF, con diálogo accesible @package-smoke (908ms)
+(node:90891) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  10 [csv] › tests/e2e/csv-summary.spec.ts:21:1 › AN-1b: pestaña de análisis crea gráfico y resumen a petición, con opciones plegadas y fuente intacta @package-smoke (3.0s)
+
+  10 passed (29.2s)
+Calculando suma de Protective Master Boot Record (MBR: 0)…
+Protective Master Boot Record (MBR: : verificado   CRC32 $9C486AAF
+Calculando suma de GPT Header (Primary GPT Header: 1)…
+  GPT Header (Primary GPT Header: 1): verificado   CRC32 $9190C897
+Calculando suma de GPT Partition Data (Primary GPT Table: 2)…
+GPT Partition Data (Primary GPT Tabl: verificado   CRC32 $502EFC02
+Calculando suma de  (Apple_Free: 3)…
+                     (Apple_Free: 3): verificado   CRC32 $00000000
+Calculando suma de disk image (Apple_HFS: 4)…
+           disk image (Apple_HFS: 4): verificado   CRC32 $9952D720
+Calculando suma de  (Apple_Free: 5)…
+                     (Apple_Free: 5): verificado   CRC32 $00000000
+Calculando suma de GPT Partition Data (Backup GPT Table: 6)…
+GPT Partition Data (Backup GPT Table: verificado   CRC32 $502EFC02
+Calculando suma de GPT Header (Backup GPT Header: 7)…
+   GPT Header (Backup GPT Header: 7): verificado   CRC32 $5368380D
+verificado   CRC32 $2665EC71
+hdiutil: WARNING: 'hdiutil attach -readonly -nobrowse -mountpoint ...' is deprecated. Please use 'diskutil image attach --readOnly --mountOptions nobrowse --mountPoint ...' instead.
+/dev/disk15         	GUID_partition_scheme          	
+/dev/disk15s1       	Apple_HFS                      	/private/var/folders/rx/v31ttmp51ds_6_9cwlsdn4lr0000gn/T/freyalab-package-29Kufv/mount
+hdiutil: WARNING: 'hdiutil detach ...' is deprecated. Please use 'diskutil eject ...' instead.
+"disk15" ejected.
+/var/folders/rx/v31ttmp51ds_6_9cwlsdn4lr0000gn/T/freyalab-package-29Kufv/installed/FreyaLab.app: a sealed resource is missing or invalid
+In subcomponent: /private/var/folders/rx/v31ttmp51ds_6_9cwlsdn4lr0000gn/T/freyalab-package-29Kufv/installed/FreyaLab.app/Contents/Frameworks/Electron Framework.framework
+node:internal/errors:986
+  const err = new Error(message);
+              ^
+
+Error: Command failed: codesign --verify --deep --strict /var/folders/rx/v31ttmp51ds_6_9cwlsdn4lr0000gn/T/freyalab-package-29Kufv/installed/FreyaLab.app
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at checkExecSyncError (node:child_process:943:11)
+    at execFileSync (node:child_process:979:15)
+    at run (file://<worktree>/scripts/package-smoke.mjs:11:43)
+    at mkdir.recursive (file://<worktree>/scripts/package-smoke.mjs:41:7)
+    at async withCleanup (file://<worktree>/scripts/package-smoke-support.mjs:6:16)
+    at async file://<worktree>/scripts/package-smoke.mjs:26:1 {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 90962,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v24.22.1

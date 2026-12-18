@@ -1,0 +1,41 @@
+
+Running 5 tests using 1 worker
+
+(node:7186) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [shell] › tests/e2e/mac-download.spec.ts:40:1 › DSC-1 · Rosetta permite editar y respeta tres Ahora no entre arranques (6.4s)
+  ✓  2 [shell] › tests/e2e/mac-download.spec.ts:69:1 › DSC-1 · Acerca de explica Intel con Rosetta en palabras (1.1s)
+  ✓  3 [shell] › tests/e2e/mac-download.spec.ts:85:1 › DSC-1 · los tres caminos abren la página de esta versión sin descargar (774ms)
+  ✓  4 [shell] › tests/e2e/mac-download.spec.ts:99:1 › DSC-1 · una ejecución nativa no avisa y otras plataformas ignoran la simulación (776ms)
+  ✘  5 [shell] › tests/e2e/mac-download.spec.ts:109:1 › DSC-1 · franja y Acerca de caben y conservan contraste en es, en y en-XA (2.8s)
+
+
+  1) [shell] › tests/e2e/mac-download.spec.ts:109:1 › DSC-1 · franja y Acerca de caben y conservan contraste en es, en y en-XA 
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4.5
+    Received:    3.3334435397413213
+
+      118 |    await expect(notice()).toBeVisible();await withinViewport(notice())
+      119 |    await expect.poll(()=>minimumContrast(notice())).toBeGreaterThanOrEqual(4.5)
+    > 120 |    const noticeContrast=await minimumContrast(notice());expect(noticeContrast).toBeGreaterThanOrEqual(4.5)
+          |                                                                                ^
+      121 |    reports.push({locale,theme,surface:'notice',minimum:noticeContrast})
+      122 |    await page.screenshot({path:directory?join(directory,`dsc1-${locale}-${theme}-rosetta-1280x720.png`):test.info().outputPath(`dsc1-${locale}-${theme}-rosetta-1280x720.png`),animations:'disabled'})
+      123 |    await runApplicationMenu(app!,'app.about');const about=page.getByRole('dialog')
+        at <worktree>/tests/e2e/mac-download.spec.ts:120:80
+
+    Error Context: ../../../../../../private/tmp/freyalab-dsc1-evidence/e2e-dsc-final-results/mac-download-DSC-1-·-franj-37d14--contraste-en-es-en-y-en-XA-shell/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../../private/tmp/freyalab-dsc1-evidence/e2e-dsc-final-results/mac-download-DSC-1-·-franj-37d14--contraste-en-es-en-y-en-XA-shell/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../../private/tmp/freyalab-dsc1-evidence/e2e-dsc-final-results/mac-download-DSC-1-·-franj-37d14--contraste-en-es-en-y-en-XA-shell/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [shell] › tests/e2e/mac-download.spec.ts:109:1 › DSC-1 · franja y Acerca de caben y conservan contraste en es, en y en-XA 
+  4 passed (12.2s)

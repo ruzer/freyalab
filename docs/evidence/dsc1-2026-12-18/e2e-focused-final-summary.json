@@ -1,0 +1,13 @@
+{
+  "stats": {
+    "startTime": "2026-12-18T17:47:09.504Z",
+    "duration": 54199.701,
+    "expected": 22,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "pngScreenshots": 12,
+  "all1280x720": true,
+  "readmePreserved": true
+}

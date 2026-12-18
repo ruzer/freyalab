@@ -1,0 +1,39 @@
+{
+  "before": 944,
+  "after": 949,
+  "removed": [],
+  "added": [
+    [
+      "shell",
+      "mac-download.spec.ts",
+      "mac-download.spec.ts",
+      "DSC-1 · Acerca de explica Intel con Rosetta en palabras"
+    ],
+    [
+      "shell",
+      "mac-download.spec.ts",
+      "mac-download.spec.ts",
+      "DSC-1 · Rosetta permite editar y respeta tres Ahora no entre arranques"
+    ],
+    [
+      "shell",
+      "mac-download.spec.ts",
+      "mac-download.spec.ts",
+      "DSC-1 · franja y Acerca de caben y conservan contraste en es, en y en-XA"
+    ],
+    [
+      "shell",
+      "mac-download.spec.ts",
+      "mac-download.spec.ts",
+      "DSC-1 · los tres caminos abren la página de esta versión sin descargar"
+    ],
+    [
+      "shell",
+      "mac-download.spec.ts",
+      "mac-download.spec.ts",
+      "DSC-1 · una ejecución nativa no avisa y otras plataformas ignoran la simulación"
+    ]
+  ],
+  "duplicatesBefore": 0,
+  "duplicatesAfter": 0
+}

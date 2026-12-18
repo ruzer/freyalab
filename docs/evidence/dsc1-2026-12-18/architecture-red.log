@@ -1,0 +1,172 @@
+
+> freyalab@0.1.0-alpha.4 test
+> vitest run tests/app-info.test.ts tests/app-info-source.test.ts
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./tests/helpers/blocking-timeout" without a file extension (vitest.config.ts:2:31). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.5 <worktree>
+
+ ❯ tests/app-info.test.ts (33 tests | 19 failed) 24ms
+   × DSC-1 C · el enlace compartido apunta a la release instalada y pasa el validador existente 2ms
+   × A3/A4 · publica únicamente versiones, compilación, sistema, arquitectura e idioma 2ms
+   × DSC-1 C · darwin/arm64 traducido=false usa el mismo texto legible en ambos idiomas y al copiar 0ms
+   × DSC-1 C · darwin/x64 traducido=false usa el mismo texto legible en ambos idiomas y al copiar 0ms
+   × DSC-1 C · darwin/x64 traducido=true usa el mismo texto legible en ambos idiomas y al copiar 0ms
+   × DSC-1 C · win32/x64 traducido=true usa el mismo texto legible en ambos idiomas y al copiar 0ms
+   × DSC-1 C · linux/arm64 traducido=false usa el mismo texto legible en ambos idiomas y al copiar 0ms
+   × DSC-1 C · fixtures anteriores sin translated siguen describiendo Intel nativo y el idioma viene de ApplicationInfo 0ms
+   × DSC-1 C · el proveedor publica el dato real de Electron sin convertir la arquitectura cruda 1ms
+   × DSC-1 C · la simulación exige ambas banderas y macOS (darwin/arm64, traducido=false, entorno={}) 0ms
+   × DSC-1 C · la simulación exige ambas banderas y macOS (darwin/x64, traducido=true, entorno={}) 0ms
+   × DSC-1 C · la simulación exige ambas banderas y macOS (darwin/arm64, traducido=false, entorno={"FREYALAB_TEST_ROSETTA":"1"}) 0ms
+   × DSC-1 C · la simulación exige ambas banderas y macOS (darwin/arm64, traducido=false, entorno={"FREYALAB_TEST":"0","FREYALAB_TEST_ROSETTA":"1"}) 0ms
+   × DSC-1 C · la simulación exige ambas banderas y macOS (darwin/arm64, traducido=false, entorno={"FREYALAB_TEST":"1"}) 0ms
+   × DSC-1 C · la simulación exige ambas banderas y macOS (darwin/arm64, traducido=false, entorno={"FREYALAB_TEST":"1","FREYALAB_TEST_ROSETTA":"1"}) 0ms
+   × DSC-1 C · la simulación exige ambas banderas y macOS (win32/arm64, traducido=false, entorno={"FREYALAB_TEST":"1","FREYALAB_TEST_ROSETTA":"1"}) 0ms
+   × DSC-1 C · la simulación exige ambas banderas y macOS (win32/x64, traducido=true, entorno={"FREYALAB_TEST":"1","FREYALAB_TEST_ROSETTA":"1"}) 0ms
+   × DSC-1 C · la simulación exige ambas banderas y macOS (linux/arm64, traducido=false, entorno={"FREYALAB_TEST":"1","FREYALAB_TEST_ROSETTA":"1"}) 0ms
+   × DSC-1 C · appInfo y el portapapeles reciben juntos la simulación autorizada 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/app-info.test.ts > DSC-1 C · el enlace compartido apunta a la release instalada y pasa el validador existente
+TypeError: releasePageUrl is not a function
+ ❯ tests/app-info.test.ts:18:12
+     16| })
+     17| it('DSC-1 C · el enlace compartido apunta a la release instalada y pas…
+     18|  const url=releasePageUrl(applicationInfo().version)
+       |            ^
+     19|  expect(url).toBe('https://github.com/ruzer/freyalab/releases/tag/v1.2…
+     20| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/19]⎯
+
+ FAIL  tests/app-info.test.ts > A3/A4 · publica únicamente versiones, compilación, sistema, arquitectura e idioma
+AssertionError: expected [ 'arch', 'build', 'channel', …(6) ] to deeply equal [ 'arch', 'build', 'channel', …(7) ]
+
+- Expected
++ Received
+
+@@ -5,8 +5,7 @@
+    "chromium",
+    "electron",
+    "language",
+    "node",
+    "platform",
+-   "translated",
+    "version",
+  ]
+
+ ❯ tests/app-info.test.ts:26:64
+     24| })
+     25| it('A3/A4 · publica únicamente versiones, compilación, sistema, arquit…
+     26|  const info=applicationInfo();expect(Object.keys(info).sort()).toEqual…
+       |                                                                ^
+     27|  expect(info).toMatchObject({node:process.versions.node,platform:proce…
+     28| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/19]⎯
+
+ FAIL  tests/app-info.test.ts > DSC-1 C · darwin/arm64 traducido=false usa el mismo texto legible en ambos idiomas y al copiar
+ FAIL  tests/app-info.test.ts > DSC-1 C · darwin/x64 traducido=false usa el mismo texto legible en ambos idiomas y al copiar
+ FAIL  tests/app-info.test.ts > DSC-1 C · darwin/x64 traducido=true usa el mismo texto legible en ambos idiomas y al copiar
+ FAIL  tests/app-info.test.ts > DSC-1 C · win32/x64 traducido=true usa el mismo texto legible en ambos idiomas y al copiar
+ FAIL  tests/app-info.test.ts > DSC-1 C · linux/arm64 traducido=false usa el mismo texto legible en ambos idiomas y al copiar
+TypeError: architectureName is not a function
+ ❯ tests/app-info.test.ts:37:9
+     35| ] as const)('DSC-1 C · %s/%s traducido=%s usa el mismo texto legible e…
+     36|  const info={...applicationInfo(),platform,arch,translated}
+     37|  expect(architectureName(info,'es')).toBe(spanish);expect(architecture…
+       |         ^
+     38|  expect(formatApplicationInfo({...info,language:'es'})).toContain(`Arq…
+     39|  expect(formatApplicationInfo({...info,language:'en'})).toContain(`Arc…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/19]⎯
+
+ FAIL  tests/app-info.test.ts > DSC-1 C · fixtures anteriores sin translated siguen describiendo Intel nativo y el idioma viene de ApplicationInfo
+TypeError: architectureName is not a function
+ ❯ tests/app-info.test.ts:44:9
+     42| it('DSC-1 C · fixtures anteriores sin translated siguen describiendo I…
+     43|  const {translated,...legacy}={...applicationInfo(),platform:'darwin',…
+     44|  expect(architectureName(legacy)).toBe('Intel (x64)')
+       |         ^
+     45|  expect(architectureName({...legacy,translated:true,language:'en'})).t…
+     46| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/19]⎯
+
+ FAIL  tests/app-info.test.ts > DSC-1 C · el proveedor publica el dato real de Electron sin convertir la arquitectura cruda
+AssertionError: expected { version: '1.2.3-alpha.4', …(8) } to match object { platform: 'darwin', …(2) }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "arch": "arm64",
+    "platform": "darwin",
+-   "translated": true,
+  }
+
+ ❯ tests/app-info.test.ts:49:28
+     47| it('DSC-1 C · el proveedor publica el dato real de Electron sin conver…
+     48|  state.translated=true
+     49|  expect(applicationInfo()).toMatchObject({platform:process.platform,ar…
+       |                            ^
+     50| })
+     51| it.each([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/19]⎯
+
+ FAIL  tests/app-info.test.ts > DSC-1 C · la simulación exige ambas banderas y macOS (darwin/arm64, traducido=false, entorno={})
+ FAIL  tests/app-info.test.ts > DSC-1 C · la simulación exige ambas banderas y macOS (darwin/x64, traducido=true, entorno={})
+ FAIL  tests/app-info.test.ts > DSC-1 C · la simulación exige ambas banderas y macOS (darwin/arm64, traducido=false, entorno={"FREYALAB_TEST_ROSETTA":"1"})
+ FAIL  tests/app-info.test.ts > DSC-1 C · la simulación exige ambas banderas y macOS (darwin/arm64, traducido=false, entorno={"FREYALAB_TEST":"0","FREYALAB_TEST_ROSETTA":"1"})
+ FAIL  tests/app-info.test.ts > DSC-1 C · la simulación exige ambas banderas y macOS (darwin/arm64, traducido=false, entorno={"FREYALAB_TEST":"1"})
+ FAIL  tests/app-info.test.ts > DSC-1 C · la simulación exige ambas banderas y macOS (darwin/arm64, traducido=false, entorno={"FREYALAB_TEST":"1","FREYALAB_TEST_ROSETTA":"1"})
+ FAIL  tests/app-info.test.ts > DSC-1 C · la simulación exige ambas banderas y macOS (win32/arm64, traducido=false, entorno={"FREYALAB_TEST":"1","FREYALAB_TEST_ROSETTA":"1"})
+ FAIL  tests/app-info.test.ts > DSC-1 C · la simulación exige ambas banderas y macOS (win32/x64, traducido=true, entorno={"FREYALAB_TEST":"1","FREYALAB_TEST_ROSETTA":"1"})
+ FAIL  tests/app-info.test.ts > DSC-1 C · la simulación exige ambas banderas y macOS (linux/arm64, traducido=false, entorno={"FREYALAB_TEST":"1","FREYALAB_TEST_ROSETTA":"1"})
+TypeError: applicationArchitecture is not a function
+ ❯ tests/app-info.test.ts:62:9
+     60|  ['linux','arm64',false,{FREYALAB_TEST:'1',FREYALAB_TEST_ROSETTA:'1'},…
+     61| ] as const)('DSC-1 C · la simulación exige ambas banderas y macOS (%s/…
+     62|  expect(applicationArchitecture(platform,arch,translated,env)).toEqual…
+       |         ^
+     63| })
+     64| it('DSC-1 C · appInfo y el portapapeles reciben juntos la simulación a…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/19]⎯
+
+ FAIL  tests/app-info.test.ts > DSC-1 C · appInfo y el portapapeles reciben juntos la simulación autorizada
+AssertionError: expected { version: '1.2.3-alpha.4', …(8) } to match object { platform: 'darwin', …(2) }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "arch": "x64",
++   "arch": "arm64",
+    "platform": "darwin",
+-   "translated": true,
+  }
+
+ ❯ tests/app-info.test.ts:67:15
+     65|  vi.stubEnv('FREYALAB_TEST','1');vi.stubEnv('FREYALAB_TEST_ROSETTA','1…
+     66|  const info=applicationInfo()
+     67|  expect(info).toMatchObject({platform:process.platform,arch:process.pl…
+       |               ^
+     68|  await copyApplicationInfo();expect(state.writeText).toHaveBeenCalledE…
+     69| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/19]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  19 failed | 15 passed (34)
+   Start at  10:57:17
+   Duration  300ms (import 44%, transform 29%, tests 23%, worker 3%)
+

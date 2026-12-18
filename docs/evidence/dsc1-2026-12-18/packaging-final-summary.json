@@ -1,0 +1,51 @@
+{
+  "commit": "c2221bde5eb74b23f611e86563cedf8b9699840f",
+  "scope": "local review and recorded packaging evidence; no build or E2E run by this review",
+  "artifacts": [
+    {
+      "artifact": "FreyaLab-0.1.0-alpha.4-mac-apple-silicon.dmg",
+      "volume": "FreyaLab 0.1.0-alpha.4 (Apple silicon)",
+      "sha256": "08a9e891c10bb37f889dd85a063dc85650d2f7b2863595cf347f52309fe69a93",
+      "bytes": 224063507,
+      "recordedSizeMatchesCurrentFile": true,
+      "blockmap": "FreyaLab-0.1.0-alpha.4-mac-apple-silicon.dmg.blockmap",
+      "blockmapExists": true,
+      "listedInCandidate": true
+    },
+    {
+      "artifact": "FreyaLab-0.1.0-alpha.4-mac-intel.dmg",
+      "volume": "FreyaLab 0.1.0-alpha.4 (Intel)",
+      "sha256": "989c7deab1d6480eb5262751b36c24deb22adec652726ccb2b97d940be197948",
+      "bytes": 230944896,
+      "recordedSizeMatchesCurrentFile": true,
+      "blockmap": "FreyaLab-0.1.0-alpha.4-mac-intel.dmg.blockmap",
+      "blockmapExists": true,
+      "listedInCandidate": true
+    }
+  ],
+  "copyIsolation": {
+    "commit": "c2221bde5eb74b23f611e86563cedf8b9699840f",
+    "destination": "join(temp, 'installed', name, app)",
+    "review": "correct: artifact-specific destination avoids merging architecture bundles; outer cleanup removes the entire temporary tree; each DMG is detached before codesign and launch"
+  },
+  "smoke": {
+    "native": {
+      "passed": 10,
+      "total": 10
+    },
+    "intelUnderRosetta": {
+      "passed": 9,
+      "total": 10,
+      "pending": "AN-1b chart remains Preparing engine at its existing 15s limit; isolated investigation in progress, no timeout changes"
+    },
+    "source": "Root reports and package-smoke-c2221bde.log; full dual-architecture smoke is not green"
+  },
+  "latestMacYml": {
+    "internal": true,
+    "publishedByCandidateWorkflow": false,
+    "includedInChecksumList": false,
+    "automaticUpdaterConsumer": false,
+    "note": "Both architecture builds use the same output folder. The second build overwrites latest-mac.yml; currently it references Apple silicon only. FreyaLab opens GitHub release pages and has no autoUpdater consumer."
+  },
+  "publication": "none; published alpha.4 unchanged"
+}

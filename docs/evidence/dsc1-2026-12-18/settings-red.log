@@ -1,0 +1,56 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./tests/helpers/blocking-timeout" without a file extension (vitest.config.ts:2:31). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.5 <worktree>
+
+ ❯ tests/settings.test.ts (55 tests | 2 failed) 687ms
+   × DSC-1 · leer un perfil anterior no lo reescribe y añade contador cero solo en memoria 7ms
+   × DSC-1 · contador persiste, un parche ajeno no lo reinicia y reset lo devuelve a cero 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/settings.test.ts > DSC-1 · leer un perfil anterior no lo reescribe y añade contador cero solo en memoria
+AssertionError: expected { values: { version: 1, …(9) }, …(2) } to match object { readonly: false, …(2) }
+(20 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "migrationPending": false,
+    "readonly": false,
+    "values": {
+-     "avisosIntelPospuestos": 0,
+      "tema": "dark",
+    },
+  }
+
+ ❯ tests/settings.test.ts:202:16
+    200|  const bytes=JSON.stringify(previous,null,2)+'\n';await writeFile(path…
+    201|  const state=await new SettingsStore(path).get()
+    202|  expect(state).toMatchObject({readonly:false,migrationPending:false,va…
+       |                ^
+    203|  expect(state.notice).toBeUndefined();expect(await readFile(path,'utf8…
+    204|  expect(await readdir(folder)).toEqual(['settings.json'])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/settings.test.ts > DSC-1 · contador persiste, un parche ajeno no lo reinicia y reset lo devuelve a cero
+Error: Los ajustes contienen un valor no válido. Revisa la opción que intentas cambiar.
+ ❯ src/main/settings.ts:47:27
+     45|  set(value:unknown):Promise<SettingsState>{return this.change(async()=…
+     46|   const patch=settingsPatchSchema.safeParse(value)
+     47|   if(!patch.success)throw new Error(t('settings.invalid'))
+       |                           ^
+     48|   const current=await this.read()
+     49|   if(current.readonly)throw new Error(t('settings.readonly'))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 53 passed (55)
+   Start at  11:36:37
+   Duration  928ms (tests 81%, transform 11%, import 7%)
+
