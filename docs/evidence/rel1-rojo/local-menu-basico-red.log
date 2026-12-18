@@ -1,0 +1,43 @@
+9) [shell] › tests/e2e/context-menus.spec.ts:45:1 › SIM-1h celda conserva título, grupos, altura y teclado comunes 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 2
+
+    @@ -3,10 +3,12 @@
+        "Cortar…",
+        "Copiar",
+        "Pegar…",
+        "|",
+        "Rellenar…",
+    +   "Rellenar hacia abajo",
+    +   "Rellenar serie…",
+        "Vaciar…",
+        "Limpiar",
+        "|",
+        "Estadísticas de la selección",
+      ]
+
+      46 |  const cell=page.getByRole('gridcell',{name:'Fila 1, Importe',exact:true})
+      47 |  await cell.click({button:'right'});const menu=rootMenu();await expect(menu).toBeVisible()
+    > 48 |  expect(await structure(menu)).toEqual(['Importe · fila 1','Cortar…','Copiar','Pegar…','|','Rellenar…','Vaciar…','Limpiar','|','Estadísticas de la selección'])
+         |                                ^
+      49 |  await page.keyboard.press('Escape');await expect(cell).toBeFocused()
+      50 |  await cell.press('Shift+F10');expect(await structure(rootMenu())).toEqual(['Importe · fila 1','Cortar…','Copiar','Pegar…','|','Rellenar…','Vaciar…','Limpiar','|','Estadísticas de la selección'])
+      51 |  await page.keyboard.press('Escape');await expect(cell).toBeFocused()
+        at $WORKTREE/tests/e2e/context-menus.spec.ts:48:32
+
+    attachment #1: electron-context (application/zip) ──────────────────────────────────────────────
+    ../../../../../../private/tmp/freyalab-rel1-evidence/full-fast-results/context-menus-SIM-1h-celda-29e26-os-altura-y-teclado-comunes-shell/attachments/electron-context-d2314c80978eac1df5280db8babb525f27d76c79.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../../private/tmp/freyalab-rel1-evidence/full-fast-results/context-menus-SIM-1h-celda-29e26-os-altura-y-teclado-comunes-shell/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../../private/tmp/freyalab-rel1-evidence/full-fast-results/context-menus-SIM-1h-celda-29e26-os-altura-y-teclado-comunes-shell/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../../private/tmp/freyalab-rel1-evidence/full-fast-results/context-menus-SIM-1h-celda-29e26-os-altura-y-teclado-comunes-shell/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────

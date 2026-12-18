@@ -1,0 +1,31 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./tests/helpers/blocking-timeout" without a file extension (vitest.config.ts:2:31). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.5 $WORKTREE
+
+ ❯ tests/table-range-rel1.test.ts (14 tests | 2 failed) 438ms
+   × rechaza series al alcanzar el presupuesto existente sin generar el rango entero 268ms
+   × rechaza fillDown al alcanzar el presupuesto existente sin generar el rango entero 49ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/table-range-rel1.test.ts > rechaza series al alcanzar el presupuesto existente sin generar el rango entero
+ FAIL  tests/table-range-rel1.test.ts > rechaza fillDown al alcanzar el presupuesto existente sin generar el rango entero
+AssertionError: expected 7680 to be less than 7500
+ ❯ tests/table-range-rel1.test.ts:90:20
+     88|  // No mide velocidad: el antiguo plan agota 8.000 filas y anuncia 7.6…
+     89|  // El plan sobrepasa 20 MiB en torno a la fila 5.000; se rechaza allí…
+     90|  expect(processed).toBeLessThan(7500)
+       |                    ^
+     91|  expect(await engine.snapshot('a')).toEqual(before)
+     92| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 12 passed (14)
+   Start at  09:03:50
+   Duration  658ms (tests 77%, import 14%, transform 9%)
+

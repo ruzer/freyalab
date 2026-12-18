@@ -1,0 +1,40 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./tests/helpers/blocking-timeout" without a file extension (vitest.config.ts:2:31). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.5 $WORKTREE
+
+ ❯ tests/fill-series.test.ts (37 tests | 1 failed) 11ms
+   × deduce incremento de 1 y 1,5 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/fill-series.test.ts > deduce incremento de 1 y 1,5
+AssertionError: expected { value: '1', increment: '0.5', …(1) } to deeply equal { value: '1', increment: '0,5', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "increment": "0,5",
++   "increment": "0.5",
+    "unit": "days",
+    "value": "1",
+  }
+
+ ❯ tests/fill-series.test.ts:46:107
+     44|  ['2026-01-01','x',{value:'2026-01-01',increment:'1',unit:'days'}],
+     45|  ['texto','otro',{value:'texto',increment:'1',unit:'days'}],
+     46| ] as const)('deduce incremento de %s y %s',(first,second,expected)=>ex…
+       |                                                                                                           ^
+     47|
+     48| it('rechaza un exponente que superaría el límite de registro antes de …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 36 passed (37)
+   Start at  09:01:32
+   Duration  172ms (transform 64%, import 22%, tests 11%, worker 2%)
+

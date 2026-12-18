@@ -1,0 +1,32 @@
+[
+  {
+    "file": "docs/evidence/rel1-escribir-dark-1280x720.png",
+    "sha256": "abb0a710923dec811c64f105f43d7210592fe758ca42320bc70ecaa12f59e526",
+    "bytes": 117711
+  },
+  {
+    "file": "docs/evidence/rel1-escribir-light-1280x720.png",
+    "sha256": "bbae7fad9d4eed884db5775dfc85ed51da75150332af7bb822875c710f30b585",
+    "bytes": 123102
+  },
+  {
+    "file": "docs/evidence/rel1-pista-dark-1280x720.png",
+    "sha256": "acd9d6b847d33269e798774366dc5d87124c47697608cdd3b8391e3c8d7f56d6",
+    "bytes": 54399
+  },
+  {
+    "file": "docs/evidence/rel1-pista-light-1280x720.png",
+    "sha256": "cd9de5ab7a628f353e986c5393f5dc983c43844f445ef08f62a75e494d8b1b38",
+    "bytes": 56235
+  },
+  {
+    "file": "docs/evidence/rel1-serie-dark-1280x720.png",
+    "sha256": "36e485548b7cc686356742725771bdccaabf4e526ae98cf5426aff71e5f548bb",
+    "bytes": 93799
+  },
+  {
+    "file": "docs/evidence/rel1-serie-light-1280x720.png",
+    "sha256": "6a8f077adcddec46c6995412f60b8baf6467f9c9b30fde7e6060edd81c32ff8f",
+    "bytes": 101323
+  }
+]

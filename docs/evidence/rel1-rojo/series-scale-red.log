@@ -1,0 +1,33 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./tests/helpers/blocking-timeout" without a file extension (vitest.config.ts:2:31). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.5 $WORKTREE
+
+ ❯ tests/fill-series.test.ts (36 tests | 1 failed) 10ms
+   × conserva incrementos exactos aunque su escala sea mucho menor que el inicio 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/fill-series.test.ts > conserva incrementos exactos aunque su escala sea mucho menor que el inicio
+AssertionError: expected '1.00000000000000000000000000000000000…' to be '1.00000000000000000000000000000000000…' // Object.is equality
+
+Expected: "1.00000000000000000000000000000000000000000000000001"
+Received: "1.00000000000000000000000000000000000000000000000000"
+
+ ❯ tests/fill-series.test.ts:57:18
+     55| it('conserva incrementos exactos aunque su escala sea mucho menor que …
+     56|  const next=createFillSeries('1','1e-50')
+     57|  expect(next(1)).toBe('1.'+'0'.repeat(49)+'1')
+       |                  ^
+     58|  expect(inferFillSeries('1','1.'+'0'.repeat(49)+'1').increment).toBe('…
+     59| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 passed (36)
+   Start at  09:00:45
+   Duration  171ms (transform 63%, import 23%, tests 12%, worker 3%)
+

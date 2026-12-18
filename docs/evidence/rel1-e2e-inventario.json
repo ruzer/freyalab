@@ -1,0 +1,91 @@
+{
+  "before": 944,
+  "after": 957,
+  "added": [
+    [
+      "csv",
+      "quick-fill.spec.ts",
+      "quick-fill.spec.ts",
+      "REL-1 A: Intro durante la composición de una celda no aplica ni cierra el editor"
+    ],
+    [
+      "csv",
+      "quick-fill.spec.ts",
+      "quick-fill.spec.ts",
+      "REL-1 A: escribir ok en K1:K200 rellena 200 celdas y un deshacer devuelve el original"
+    ],
+    [
+      "csv",
+      "quick-fill.spec.ts",
+      "quick-fill.spec.ts",
+      "REL-1 A: rellenar todas las coincidencias conserva el foco en la tabla vacía y permite deshacer"
+    ],
+    [
+      "csv",
+      "quick-fill.spec.ts",
+      "quick-fill.spec.ts",
+      "REL-1 A: tecla muerta abre vacío, recibe la composición y Esc nunca modifica el rango"
+    ],
+    [
+      "csv",
+      "quick-fill.spec.ts",
+      "quick-fill.spec.ts",
+      "REL-1 A: una celda sustituye su contenido al escribir y Esc conserva el original"
+    ],
+    [
+      "csv",
+      "quick-fill.spec.ts",
+      "quick-fill.spec.ts",
+      "REL-1 B: la pista de rango es visible sin anuncios repetidos y desaparece con una celda"
+    ],
+    [
+      "csv",
+      "quick-fill.spec.ts",
+      "quick-fill.spec.ts",
+      "REL-1 C: Ayuda filtra los tres atajos para rellenar sin duplicar comandos del menú"
+    ],
+    [
+      "csv",
+      "quick-fill.spec.ts",
+      "quick-fill.spec.ts",
+      "REL-1 D: 10 000 celdas se aplican directamente y 10 001 necesitan vista previa cancelable"
+    ],
+    [
+      "csv",
+      "quick-fill.spec.ts",
+      "quick-fill.spec.ts",
+      "REL-1 D: rellenar hacia abajo tres columnas y 50 filas visibles conserva ocultas y deshace en un paso"
+    ],
+    [
+      "csv",
+      "quick-fill.spec.ts",
+      "quick-fill.spec.ts",
+      "REL-1 E: la serie inválida explica el motivo y no permite aplicar"
+    ],
+    [
+      "csv",
+      "quick-fill.spec.ts",
+      "quick-fill.spec.ts",
+      "REL-1 E: serie desde 001 hasta 120 por menú de rango conserva ceros y un paso de deshacer"
+    ],
+    [
+      "csv",
+      "quick-fill.spec.ts",
+      "quick-fill.spec.ts",
+      "REL-1 idiomas: teclado en inglés y en-XA, controles visibles con colores forzados"
+    ],
+    [
+      "csv",
+      "quick-fill.spec.ts",
+      "quick-fill.spec.ts",
+      "REL-1 protección: las operaciones nuevas se rechazan en una muestra desde el proceso principal"
+    ]
+  ],
+  "removed": [],
+  "duplicates": 0,
+  "fast": 883,
+  "serial": 74,
+  "intersection": 0,
+  "unionEqualsWhole": true,
+  "previousTwelveIntact": true
+}

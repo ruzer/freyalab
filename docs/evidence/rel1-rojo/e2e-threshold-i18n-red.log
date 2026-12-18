@@ -1,0 +1,80 @@
+
+Running 2 tests using 1 worker
+
+(node:33260) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/2] [csv] › tests/e2e/quick-fill.spec.ts:149:1 › REL-1 D: 10 000 celdas se aplican directamente y 10 001 necesitan vista previa cancelable
+  1) [csv] › tests/e2e/quick-fill.spec.ts:149:1 › REL-1 D: 10 000 celdas se aplican directamente y 10 001 necesitan vista previa cancelable 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "base"
+    Received: "otra"
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      154 |   if(count===10_000){
+      155 |    await expect(dialog).toHaveCount(0)
+    > 156 |    await expect.poll(async()=>(await readTablePage(page,doc.id,{offset:count-1,limit:1,requestId:987654})).rows[0]?.cells[0]).toBe('base')
+          |                                                                                                                               ^
+      157 |    await page.keyboard.press('ControlOrMeta+Z')
+      158 |    await expect.poll(async()=>(await readTablePage(page,doc.id,{offset:count-1,limit:1,requestId:987654})).rows[0]?.cells[0]).toBe('otra')
+      159 |   }else{
+        at $WORKTREE/tests/e2e/quick-fill.spec.ts:156:127
+
+    Error Context: ../../../../../..$EVIDENCE/e2e-threshold-i18n-red-results/quick-fill-REL-1-D-10-000--00e2c-tan-vista-previa-cancelable-csv/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../..$EVIDENCE/e2e-threshold-i18n-red-results/quick-fill-REL-1-D-10-000--00e2c-tan-vista-previa-cancelable-csv/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../..$EVIDENCE/e2e-threshold-i18n-red-results/quick-fill-REL-1-D-10-000--00e2c-tan-vista-previa-cancelable-csv/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+(node:33304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[2/2] [csv] › tests/e2e/quick-fill.spec.ts:169:1 › REL-1 idiomas: teclado en inglés y en-XA, controles visibles con colores forzados
+  2) [csv] › tests/e2e/quick-fill.spec.ts:169:1 › REL-1 idiomas: teclado en inglés y en-XA, controles visibles con colores forzados 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.rel1-hint-essential')
+    Expected substring: "Type to fill"
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" locator('.rel1-hint-essential') with timeout 15000ms
+      - waiting for locator('.rel1-hint-essential')
+
+
+      173 |   await page.evaluate(language=>window.freya.setLanguage(language),language)
+      174 |   await range(1,2,'Nota')
+    > 175 |   const hint=page.locator('.rel1-hint-essential');await expect(hint).toContainText(t('csv.range.hint.start',{},language))
+          |                                                                      ^
+      176 |   await page.keyboard.type('x')
+      177 |   const dialog=page.getByRole('dialog',{name:t('range.rel1.typingTitle',{count:'2'},language),exact:true}),input=dialog.getByLabel('Valor del rango',{exact:true})
+      178 |   await expect(input).toBeFocused();await expect(input).toHaveValue('x')
+        at $WORKTREE/tests/e2e/quick-fill.spec.ts:175:70
+
+    Error Context: ../../../../../..$EVIDENCE/e2e-threshold-i18n-red-results/quick-fill-REL-1-idiomas-t-794fa-sibles-con-colores-forzados-csv/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../..$EVIDENCE/e2e-threshold-i18n-red-results/quick-fill-REL-1-idiomas-t-794fa-sibles-con-colores-forzados-csv/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../..$EVIDENCE/e2e-threshold-i18n-red-results/quick-fill-REL-1-idiomas-t-794fa-sibles-con-colores-forzados-csv/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  2 failed
+    [csv] › tests/e2e/quick-fill.spec.ts:149:1 › REL-1 D: 10 000 celdas se aplican directamente y 10 001 necesitan vista previa cancelable 
+    [csv] › tests/e2e/quick-fill.spec.ts:169:1 › REL-1 idiomas: teclado en inglés y en-XA, controles visibles con colores forzados 

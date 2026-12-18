@@ -1,0 +1,44 @@
+
+Running 1 test using 1 worker
+
+(node:32802) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/1] [csv] › tests/e2e/quick-fill.spec.ts:138:1 › REL-1 A: Intro durante la composición de una celda no aplica ni cierra el editor
+  1) [csv] › tests/e2e/quick-fill.spec.ts:138:1 › REL-1 A: Intro durante la composición de una celda no aplica ni cierra el editor 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByLabel('Editar celda', { exact: true })
+    Expected: focused
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeFocused" getByLabel('Editar celda', { exact: true }) with timeout 15000ms
+      - waiting for getByLabel('Editar celda', { exact: true })
+
+
+      141 |  const input=page.getByLabel('Editar celda',{exact:true});await expect(input).toBeFocused()
+      142 |  await input.dispatchEvent('compositionstart',{data:''});await input.dispatchEvent('keydown',{key:'Enter',isComposing:true,keyCode:229,bubbles:true})
+    > 143 |  await expect(input).toBeFocused();expect(await values(doc.id)).toEqual([['001','antes'],['002','conservar']])
+          |                      ^
+      144 |  await input.dispatchEvent('compositionend',{data:'x'});await input.press('Escape')
+      145 | })
+      146 |
+        at $WORKTREE/tests/e2e/quick-fill.spec.ts:143:22
+
+    Error Context: ../../../../../..$EVIDENCE/e2e-ime-red-results/quick-fill-REL-1-A-Intro-d-dfd1a--aplica-ni-cierra-el-editor-csv/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../..$EVIDENCE/e2e-ime-red-results/quick-fill-REL-1-A-Intro-d-dfd1a--aplica-ni-cierra-el-editor-csv/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../..$EVIDENCE/e2e-ime-red-results/quick-fill-REL-1-A-Intro-d-dfd1a--aplica-ni-cierra-el-editor-csv/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [csv] › tests/e2e/quick-fill.spec.ts:138:1 › REL-1 A: Intro durante la composición de una celda no aplica ni cierra el editor 

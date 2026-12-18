@@ -3,8 +3,8 @@ import {sum,mean,min,max,quantile,variance,sampleVariance,standardDeviation,samp
 import {date as isoDate} from './table-query'
 import type {ColumnAnalysis,ColumnAnalysisRequest,ColumnProfileHint,ColumnProfileRequest,TableRow} from '../shared/types'
 
-const numberPattern=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
-export function numeric(value:string):number|null{const v=value.trim(),n=Number(v);return v&&numberPattern.test(v)&&Number.isFinite(n)?n:null}
+import {numeric} from '../shared/numeric'
+export {numeric} from '../shared/numeric'
 function safeNumber(value:string){const n=numeric(value);return n!==null&&(!Number.isInteger(n)||Number.isSafeInteger(n))?n:null}
 const finite=(value:number)=>Number.isFinite(value)?value:null
 

@@ -1,0 +1,52 @@
+{
+  "main": "c4e1ce56050e8f1edf8eaa481e55b9253dcea893",
+  "before": "911de729b30e7350cc98ae804562e498b80ba2d8",
+  "conflicts": [
+    "src/renderer/components/CsvTable.svelte",
+    "src/shared/i18n/es.json",
+    "src/shared/i18n/en.json"
+  ],
+  "cataloguePreservation": {
+    "es": {
+      "keys": 1951,
+      "REL1ValuesPreserved": true,
+      "LEC1ValuesPreserved": true
+    },
+    "en": {
+      "keys": 1951,
+      "REL1ValuesPreserved": true,
+      "LEC1ValuesPreserved": true
+    }
+  },
+  "integrationRed": {
+    "stats": {
+      "startTime": "2026-12-18T20:27:58.247Z",
+      "duration": 16684.848,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "expected": "Sal del modo lectura para editar este documento.",
+    "received": "Espera a que termine la operación en curso.",
+    "product": "La combinación mecánica trataba locked como ocupado al explicar los comandos REL."
+  },
+  "focusedGreen": {
+    "stats": {
+      "startTime": "2026-12-18T20:31:16.366Z",
+      "duration": 1793.2830000000001,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "errors": []
+  },
+  "newTestAuthoringCorrections": [
+    "El menú contextual se llama Copiar, no Copiar rango.",
+    "rangePreview es lectura permitida; se comprueban hash y revisión, tableEdit debe rechazar.",
+    "Esc quita la selección según REL-1; se vuelve a seleccionar al desbloquear."
+  ],
+  "productionChangesBeyondMerge": "Distinguir copia de edición y motivo de lectura en rangeReason y comandos de rango.",
+  "mainContentGuard": "Se reutiliza assertContentEditable de LEC-1; sin cambios nuevos en IPC ni consultas."
+}

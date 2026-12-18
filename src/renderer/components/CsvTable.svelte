@@ -2,14 +2,17 @@
  import {controlHint} from '../lib/control-hint'
  import {csvAnalysisViews,csvAnalysisQueryReady,type CsvEmptyIntent} from '../lib/csv-analysis-view'
  import type {AnalysisSection,AnalysisStatistics} from '../lib/workspace-tabs'
+ import {csvShortcuts,matchCsvShortcut,formatCsvShortcut} from '../../shared/csv-shortcuts'
+ import {formatApplicationShortcut} from '../../shared/application'
+ import {inferFillSeries} from '../../shared/fill-series'
  import Icon from './Icon.svelte'
  import ContextMenu from './ContextMenu.svelte'
- import {t,plural,formatNumber} from '../lib/i18n.svelte'
+ import {t,plural,formatNumber,getUILanguage} from '../lib/i18n.svelte'
  import {createTable,tableFeatures} from '@tanstack/svelte-table'
  import {createVirtualizer,observeElementOffset} from '@tanstack/svelte-virtual'
  import {scrollScale,scrollHeight,toLogical,toPhysical,rowTop} from '../lib/virtual-scroll'
  import {get} from 'svelte/store'
- import {untrack,tick,onDestroy} from 'svelte'
+ import {untrack,tick,onDestroy,onMount} from 'svelte'
  import type {Snippet} from 'svelte'
  import CsvCommands,{type CsvCommand} from './CsvCommands.svelte'
  import CsvRangePreview from './CsvRangePreview.svelte'
@@ -98,18 +101,33 @@
  let sortQueue:Promise<void>=Promise.resolve(),sortMounted=true,sortViewVersion=0,sortProfileRequest:{id:string;requestId:string}|undefined
  let sortingColumn=$state<number|null>(null)
  let scrollElement=$state<HTMLDivElement>(),pageOffset=$state(0),requestId=0
- let editing=$state<{rowId:string;column:number;value:string}|null>(null),editingHeader=$state<{index:number;value:string}|null>(null)
+ let editing=$state<{rowId:string;column:number;value:string;atEnd?:boolean}|null>(null),editingHeader=$state<{index:number;value:string}|null>(null)
  type Cell={row:number;column:number}
  const initialRange=untrack(()=>initialView?.range?.revision===doc.revision?initialView.range:null)
  let selection=$state<{anchor:Cell;end:Cell;query:TableQuery;revision:number}|null>(initialRange?{anchor:{row:initialRange.top,column:initialRange.left},end:{row:initialRange.bottom,column:initialRange.right},query:initialRange.query,revision:initialRange.revision}:null),dragging=$state(false),pendingCell=$state<Cell|null>(null)
- let rangeDialog=$state<{edit:TableRangeEdit;cut?:boolean;documentScope?:boolean;column?:{name:string;rows:number;hidden?:number;title:string}}|null>(null),context=$state<{x:number;y:number;kind:'range'|'rows'|'columns';column?:number;headerColumn?:number;rowNumber?:number}|null>(null)
+ let rangeDialog=$state<{edit:TableRangeEdit;typing?:boolean;cut?:boolean;documentScope?:boolean;column?:{name:string;rows:number;hidden?:number;title:string}}|null>(null),context=$state<{x:number;y:number;kind:'range'|'rows'|'columns';column?:number;headerColumn?:number;rowNumber?:number}|null>(null)
  let contextReturn:HTMLElement|null=null
  let cleanMenu=$state(false),columnCleanButton=$state<HTMLButtonElement>()
  const menuColumn=$derived(context?.kind==='columns'?context.column??context.headerColumn:undefined)
  const menuColumnLabel=(index:number)=>doc.headers?.[index]||t('csv.columnMenu.unnamed',{position:index+1})
  let dragPoint={x:0,y:0}
  const cellRange=$derived<TableRange|null>(selection?{top:Math.min(selection.anchor.row,selection.end.row),bottom:Math.max(selection.anchor.row,selection.end.row),left:Math.min(selection.anchor.column,selection.end.column),right:Math.max(selection.anchor.column,selection.end.column),query:selection.query,revision:selection.revision}:null)
- const rangeActions=[['copy','Copiar rango'],['cut','Cortar rango…'],['paste','Pegar en rango…'],['fill','Rellenar rango…'],['clear','Vaciar rango…'],['trim','Quitar espacios del rango…'],['upper','Mayúsculas en el rango…'],['lower','Minúsculas en el rango…'],['replace','Reemplazar en el rango…'],['transformations','Transformar documento…']] as const
+ const rangeActions=$derived([['copy','Copiar rango'],['cut','Cortar rango…'],['paste','Pegar en rango…'],['fill','Rellenar rango…'],['fillDown',t('csv.shortcut.fillDown')],['series',t('csv.range.series.action')],['clear','Vaciar rango…'],['trim','Quitar espacios del rango…'],['upper','Mayúsculas en el rango…'],['lower','Minúsculas en el rango…'],['replace','Reemplazar en el rango…'],['transformations','Transformar documento…']] as const)
+ let shortcutPlatform=$state('')
+ onMount(()=>{let mounted=true;void window.freya.applicationShortcuts().then(value=>{if(mounted)shortcutPlatform=value.platform}).catch(()=>{});return()=>{mounted=false}})
+ const rangeCellCount=$derived(cellRange?(cellRange.bottom-cellRange.top+1)*(cellRange.right-cellRange.left+1):0)
+ const rangeEditable=$derived(!locked&&!busy&&!externalChange)
+ const showRangeHint=$derived(rangeCellCount>=2&&rangeEditable)
+ function rangeShortcut(action:string){const entry=csvShortcuts.find(entry=>entry.action===action);return entry?formatCsvShortcut(entry.action,shortcutPlatform,getUILanguage()):''}
+ function rangeReason(action:string){
+  if(doc.readonly)return t('ui.reason.'+readonlyReason)
+  if(doc.locked&&action!=='copy')return t('ui.reason.reading')
+  if(externalChange)return t('ui.reason.external')
+  if((action==='copy'?copyLocked:locked)||busy)return t('ui.reason.busy')
+  if(action==='series'&&(!cellRange||cellRange.left!==cellRange.right||cellRange.top===cellRange.bottom))return t('csv.range.series.selection')
+  if(action==='fillDown'&&(!cellRange||cellRange.top===cellRange.bottom))return t('csv.range.fillDown.selection')
+  return ''
+ }
  // Columna sobre la que actúan las acciones de limpieza: la del menú ▾ de su cabecera o, desde la paleta, la única columna marcada.
  const targetColumn=$derived(context?.kind==='columns'&&context.column!==undefined?context.column:selectedColumns.length===1?selectedColumns[0]:undefined)
  const emptyTarget=$derived(context?.column??context?.headerColumn??(selectedColumns.length===1?selectedColumns[0]:undefined))
@@ -201,7 +219,7 @@
   {id:'undo',label:'Deshacer edición CSV',detail:commandTitle('edit.undo','Un paso del historial compartido'),disabled:locked,run:()=>undoEdit()},
   {id:'redo',label:'Rehacer edición CSV',detail:commandTitle('edit.redo','Un paso del historial compartido'),disabled:locked,run:()=>undoEdit(true)},
   {id:'copyMarkdown',label:'Copiar como Markdown',detail:'Rango, filas marcadas o vista filtrada, según la selección',disabled:copyLocked||busy,run:copyMarkdown},
-  ...rangeActions.filter(([action])=>action!=='transformations').map(([action,label])=>({id:action,label,detail:'Necesita un rango de celdas seleccionado en la vista',disabled:(action==='copy'?copyLocked:locked)||!cellRange||busy,run:()=>rangeAction(action)})),
+  ...rangeActions.filter(([action])=>action!=='transformations').map(([action,label])=>({id:action,label,detail:'Necesita un rango de celdas seleccionado en la vista',disabled:(action==='copy'?copyLocked||busy||externalChange:!rangeEditable)||!cellRange||!!rangeReason(action),disabledReason:rangeReason(action)||undefined,run:()=>rangeAction(action)})),
   {id:'rangeStatistics',label:t('analysis.tab.range'),detail:t('analysis.tab.rangeHelp'),disabled:large||!cellRange||busy||!!queryError,run:()=>analyze('statistics',{scope:'range'})},
   {id:'describe',label:t('describe.command'),detail:large?t('analysis.tab.large'):t('describe.commandHelp',{command:'describe'}),disabled:large,run:()=>analyze('statistics')},
   {id:'openAnalysis',label:t('analysis.tab.command'),detail:t('analysis.tab.search'),disabled:false,run:()=>analyze()}
@@ -223,7 +241,7 @@
  function beginSelection(event:PointerEvent,row:number,column:number){if(event.button!==0||(event.target as HTMLElement).tagName==='INPUT'||busy)return;event.preventDefault();selectCell(row,column,event.shiftKey);dragging=true;dragPoint={x:event.clientX,y:event.clientY};(event.currentTarget as HTMLElement).focus()}
  $effect(()=>{if(!dragging)return;const timer=setInterval(()=>{const grid=scrollElement;if(!grid)return;const rect=grid.getBoundingClientRect(),{x,y}=dragPoint;const dy=y>rect.bottom-24?32:y<rect.top+44?-32:0;if(rowScale>1&&dy)get(rowsVirtual).scrollToOffset((get(rowsVirtual).scrollOffset??0)+dy);grid.scrollBy({top:rowScale>1?0:dy,left:x>rect.right-24?32:x<rect.left+54?-32:0});const cell=document.elementFromPoint(Math.max(rect.left+54,Math.min(x,rect.right-8)),Math.max(rect.top+(showFilters?80:44),Math.min(y,rect.bottom-8)))?.closest<HTMLElement>('.csv-cell');if(cell&&selection)selection={...selection,end:{row:Number(cell.dataset.row),column:Number(cell.dataset.column)}}},50);return()=>clearInterval(timer)})
  $effect(()=>{const target=pendingCell;void page;void renderedRows;void $rowsVirtual.getVirtualItems();void $columnsVirtual.getVirtualItems();if(target&&!busy)void tick().then(()=>{if(busy||pendingCell!==target)return;const node=scrollElement?.querySelector<HTMLElement>(`.csv-cell[data-row="${target.row}"][data-column="${target.column}"]`);if(node){node.focus({preventScroll:true});if(document.activeElement===node)pendingCell=null}})})
- function focusCell(row:number,column:number,extend=false,align:'auto'|'none'='auto'){if(!page.matched)return;row=Math.max(0,Math.min(row,page.matched-1));column=Math.max(0,Math.min(column,(doc.headers?.length??1)-1));selectCell(row,column,extend);pendingCell={row,column};if(align==='auto')get(rowsVirtual).scrollToIndex(row,{align});get(columnsVirtual).scrollToIndex(column,{align:'auto'});if(row<pageOffset||row>=pageOffset+page.rows.length)void load(Math.floor(row/100)*100)}
+ function focusCell(row:number,column:number,extend=false,align:'auto'|'none'='auto'){if(!page.matched){pendingCell=null;scrollElement?.focus({preventScroll:true});return}row=Math.max(0,Math.min(row,page.matched-1));column=Math.max(0,Math.min(column,(doc.headers?.length??1)-1));selectCell(row,column,extend);pendingCell={row,column};if(align==='auto')get(rowsVirtual).scrollToIndex(row,{align});get(columnsVirtual).scrollToIndex(column,{align:'auto'});if(row<pageOffset||row>=pageOffset+page.rows.length)void load(Math.floor(row/100)*100)}
  function openContext(x:number,y:number,kind:'range'|'rows'|'columns'='range',origin?:HTMLElement,column?:number,headerColumn?:number,rowNumber?:number){
   cleanMenu=false;pendingCell=null;contextReturn=origin??(document.activeElement instanceof HTMLElement?document.activeElement:null)
   const row=kind==='range'&&large&&cellRange?page.rows[cellRange.top-pageOffset]:undefined
@@ -253,16 +271,28 @@
   :cellRange?cellRange.top===cellRange.bottom&&cellRange.left===cellRange.right
    ?t('csv.context.cell',{column:menuColumnLabel(cellRange.left),row:formatNumber(context?.rowNumber??cellRange.top+1)})
    :t(`csv.context.range.${cellRange.top===cellRange.bottom?'one':'other'}.${cellRange.left===cellRange.right?'one':'other'}`,{rows:formatNumber(cellRange.bottom-cellRange.top+1),columns:formatNumber(cellRange.right-cellRange.left+1)}) : '')
- function contextLabel(id:string){return id==='duplicateRows'||id==='deleteRows'?plural('csv.context.'+id,selectedRows.length):t('csv.context.'+id)}
+ function contextLabel(id:string){if(id==='fillDown')return t('csv.shortcut.fillDown');if(id==='series')return t('csv.range.series.action');return id==='duplicateRows'||id==='deleteRows'?plural('csv.context.'+id,selectedRows.length):t('csv.context.'+id)}
  function closeColumnContext(restoreFocus:boolean){if(restoreFocus)closeContext();else context=null}
  function closeCleanMenu(restoreFocus:boolean,all=false){if(all){context=null;return}cleanMenu=false;if(restoreFocus)columnCleanButton?.focus()}
  function closeContext(){const kind=context?.kind;cleanMenu=false;context=null;if(kind==='range'&&selection)focusCell(selection.end.row,selection.end.column,true);else if(contextReturn?.isConnected)contextReturn.focus();else commandsButton?.focus()}
  async function rangeAction(action:string){
-  context=null;pendingCell=null;if(!cellRange||(action==='copy'?copyLocked:locked)||busy)return
-  const id=doc.id
+  context=null;pendingCell=null
+  const reason=rangeReason(action);if(reason){announcement=reason;onstatus(reason,doc.id);return}if(!cellRange)return
+  const id=doc.id,range=$state.snapshot(cellRange)
+  if(action==='fillDown'&&rangeCellCount<=10000){
+   const error=await edit({type:'range',range,operation:'fillDown'})
+   if(error===null){focusCell(range.bottom,range.right);announcement=t('csv.range.fillDown.applied',{count:formatNumber((range.bottom-range.top)*(range.right-range.left+1)),shortcut:formatApplicationShortcut('CommandOrControl+Z',shortcutPlatform)})}
+   return
+  }
   try{if(action==='copy'){await window.freya.tableCopy(id,{scope:'selection',range:$state.snapshot(cellRange)},'tsv');onstatus('Rango copiado',id);return}
    if(action==='paste'){preparePaste(await window.freya.tablePaste(doc.id,$state.snapshot(cellRange)));return}
-   rangeDialog={edit:{type:'range',range:$state.snapshot(cellRange),operation:(action==='cut'?'clear':action) as TableRangeEdit['operation'],value:'',find:''},cut:action==='cut'}
+   if(action==='series'){
+    const cached=page.rows.slice(range.top-pageOffset,range.top-pageOffset+2)
+    const rows=range.top>=pageOffset&&cached.length===2?cached:(await window.freya.tablePage(id,{...range.query,offset:range.top,limit:2,requestId:Date.now()})).rows
+    if(doc.id!==id||doc.revision!==range.revision||!rangeEditable||JSON.stringify(cellRange)!==JSON.stringify(range))return
+    rangeDialog={edit:{type:'range',range,operation:'series',...inferFillSeries(rows[0]?.cells[range.left]??'',rows[1]?.cells[range.left]??'')}};return
+   }
+   rangeDialog={edit:{type:'range',range,operation:(action==='cut'?'clear':action) as TableRangeEdit['operation'],value:'',find:''},cut:action==='cut'}
   }catch(error){onerror(action==='paste'?'No se pudo leer el portapapeles. Usa Ctrl/⌘ + V sobre la tabla.':String(error))}
  }
  function openTransform(start?:TransformOperation,column?:number,marked=false){if(locked)return;transformStart=start;emptyColumn=column;emptyMarked=marked;if((doc.headers?.length??0)>200&&!['fillEmpty','fillPrevious','deleteRowsWhere'].includes(start??'')){onerror('Estas transformaciones admiten hasta 200 columnas por documento.');return}context=null;pendingCell=null;showTransform=true}
@@ -295,23 +325,34 @@
  async function applyTransform(change:import('../../shared/types').TableTransformEdit|CalculateColumnEdit|TableEmptyEdit){const error=await edit(change);if(error===null){if(['moveRows','moveColumns','commitOrder'].includes(change.operation)){search='';filters={};sort=undefined;conditions=[];order=[];showQuery=false}selection=null;selectedRows=[];selectedColumns=[];selectionStats=null;await load(0);scrollElement?.scrollTo({top:0,left:0});if(change.operation==='calculate')announcement=t('calculate.progress.applied');else if(['fillEmpty','fillPrevious','deleteRowsWhere'].includes(change.operation))announcement=t('empty.progress.applied')}return error}
  function closeTransform(){showTransform=false;transformStart=undefined;calculationPosition=undefined;emptyColumn=undefined;emptyMarked=false;if(transformReturn){const trigger=transformReturn;transformReturn=null;void tick().then(()=>{if(trigger.isConnected)trigger.focus();else commandsButton?.focus()})}else if(selection)focusCell(selection.end.row,selection.end.column,true);else document.querySelector<HTMLElement>('[aria-label="Operaciones CSV"]')?.focus()}
  function preparePaste(text:string){if(!cellRange||locked)return;try{rangeDialog={edit:{type:'range',range:$state.snapshot(cellRange),operation:'paste',values:parse(text,{delimiter:'\t',relax_column_count:true,skip_empty_lines:false}) as string[][]}}}catch(error){onerror(String(error))}}
- async function applyRange(change:TableRangeEdit,cancelled:()=>boolean){try{if(rangeDialog?.cut)await window.freya.tableCopy(doc.id,{scope:'selection',range:change.range},'tsv');if(cancelled())return 'Preparación del rango cancelada.';return await edit(change)}catch(error){const message=String(error).replace(/^.*Error: /,'');onerror(message);return message}}
- function closeRangeDialog(){const documentScope=rangeDialog?.documentScope,fromColumn=!!rangeDialog?.column;rangeDialog=null;if(documentScope)void tick().then(()=>replaceInput?.focus());else if(selection)focusCell(selection.end.row,selection.end.column,true);else if(fromColumn)void tick().then(()=>{if(contextReturn?.isConnected)contextReturn.focus()})}
+ async function applyRange(change:TableRangeEdit,cancelled:()=>boolean){const returnFocus=!rangeDialog?.documentScope&&!rangeDialog?.column;try{if(rangeDialog?.cut)await window.freya.tableCopy(doc.id,{scope:'selection',range:change.range},'tsv');if(cancelled())return 'Preparación del rango cancelada.';const error=await edit(change);if(error===null&&returnFocus)focusCell(change.range.bottom,change.range.right);if(error===null&&change.operation==='series')announcement=t('csv.range.series.applied',{count:formatNumber(change.range.bottom-change.range.top+1)});if(error===null&&change.operation==='fillDown')announcement=t('csv.range.fillDown.applied',{count:formatNumber((change.range.bottom-change.range.top)*(change.range.right-change.range.left+1)),shortcut:formatApplicationShortcut('CommandOrControl+Z',shortcutPlatform)});return error}catch(error){const message=String(error).replace(/^.*Error: /,'');onerror(message);return message}}
+ function closeRangeDialog(){const documentScope=rangeDialog?.documentScope,fromColumn=!!rangeDialog?.column,origin=rangeDialog?.edit.range;rangeDialog=null;if(documentScope)void tick().then(()=>replaceInput?.focus());else if(selection)focusCell(selection.end.row,selection.end.column,true);else if(fromColumn)void tick().then(()=>{if(contextReturn?.isConnected)contextReturn.focus()});else if(origin)focusCell(origin.bottom,origin.right)}
  function gridKey(event:KeyboardEvent){
   const target=event.target as HTMLElement,command=event.metaKey||event.ctrlKey
+  if(event.defaultPrevented)return
   if(target.tagName==='INPUT'||target.tagName==='TEXTAREA')return
-  if(command&&event.shiftKey&&event.key.toLowerCase()==='t'){event.preventDefault();void runCommand('transformations');return}
+  const shortcut=matchCsvShortcut(event)
+  if(shortcut==='transformations'){event.preventDefault();void runCommand('transformations');return}
   if(command&&event.key.toLowerCase()==='z'){event.preventDefault();void runCommand(event.shiftKey?'redo':'undo');return}
-  if(command&&event.key.toLowerCase()==='c'&&(cellRange||selectedRows.length)){event.preventDefault();void(cellRange?rangeAction('copy'):copyCells());return}
-  if(command&&event.key.toLowerCase()==='x'&&cellRange){event.preventDefault();void rangeAction('cut');return}
-  if(command&&event.key.toLowerCase()==='a'&&page.matched){event.preventDefault();selectAllCells();return}
+  if(shortcut==='copy'&&(cellRange||selectedRows.length)){event.preventDefault();void(cellRange?rangeAction('copy'):copyCells());return}
+  if(shortcut==='cut'&&cellRange){event.preventDefault();void rangeAction('cut');return}
+  if(shortcut==='selectAll'&&page.matched){event.preventDefault();selectAllCells();return}
   const row=Number(target.closest<HTMLElement>('.csv-cell')?.dataset.row),column=Number(target.closest<HTMLElement>('.csv-cell')?.dataset.column)
   if(!Number.isInteger(row)||!Number.isInteger(column))return
   if(event.key==='ContextMenu'||event.key==='F10'&&event.shiftKey){event.preventDefault();event.stopPropagation();if(!inside(row,column))selectCell(row,column);const rect=target.getBoundingClientRect();openContext(rect.left,rect.bottom);return}
   if(['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Home','End','PageDown','PageUp'].includes(event.key)){event.preventDefault();let nextRow=row,nextColumn=column;if(event.key==='ArrowDown')nextRow++;if(event.key==='ArrowUp')nextRow--;if(event.key==='ArrowRight')nextColumn++;if(event.key==='ArrowLeft')nextColumn--;if(event.key==='PageDown')nextRow+=Math.max(1,Math.floor((scrollElement?.clientHeight??320)/32)-1);if(event.key==='PageUp')nextRow-=Math.max(1,Math.floor((scrollElement?.clientHeight??320)/32)-1);if(event.key==='Home'){nextColumn=0;if(command)nextRow=0}if(event.key==='End'){nextColumn=(doc.headers?.length??1)-1;if(command)nextRow=page.matched-1}focusCell(nextRow,nextColumn,event.shiftKey);return}
-  if((event.key==='Delete'||event.key==='Backspace')&&cellRange){event.preventDefault();void rangeAction('clear')}
-  if(event.key==='Enter'&&command&&cellRange){event.preventDefault();void rangeAction('fill')}
-  if(event.key==='Escape'){selection=null;context=null}
+  if((shortcut==='clear'||shortcut==='fill'||shortcut==='fillDown')&&cellRange){event.preventDefault();void rangeAction(shortcut);return}
+  if(shortcut==='type'){
+   if(!rangeEditable){event.preventDefault();announcement=rangeReason('fill');onstatus(announcement,doc.id);return}
+   const value=event.key==='Dead'?'':event.key
+   // Leave the native dead-key composition pending while focus moves to the input.
+   if(event.key!=='Dead')event.preventDefault()
+   if(rangeCellCount>=2&&cellRange){pendingCell=null;rangeDialog={edit:{type:'range',range:$state.snapshot(cellRange),operation:'fill',value},typing:true}}
+   else{const record=page.rows[row-pageOffset];if(record)editing={rowId:record.id,column,value,atEnd:true}}
+   return
+  }
+  if(shortcut==='escape'){selection=null;context=null}
+
  }
  const features=tableFeatures({})
  const table=createTable({features,get columns(){return(doc.headers??[]).map((name,index)=>({id:String(index),header:name,accessorFn:(row:{id:string;cells:string[]})=>row.cells[index]}))},get data(){return page.rows},getRowId:row=>row.id})
@@ -544,16 +585,16 @@
   else void runCommand(id==='go.row'?'goToRow':id==='search.replace'?'replaceDocument':'search')
  }
 </script>
-<svelte:window onblur={()=>dragging=false} onpointerup={()=>dragging=false} onpointercancel={()=>dragging=false} onkeydown={event=>{if(analysisHidden||closeMenu(event))return;if(event.key==='Escape'&&viewRunning&&!event.defaultPrevented&&event.target instanceof HTMLElement&&!event.target.closest('.cm-editor,.query-tools,.extract-tools,.goto-popover,dialog')){event.preventDefault();void cancelView();return}if(event.key==='Tab')pendingCell=null;revealKey(event)}} onpointermove={event=>{dragPoint={x:event.clientX,y:event.clientY}}} onpointerdown={event=>{pendingCell=null;closeMenus(event.target as Node);if(context&&!(event.target as HTMLElement).closest('.range-context,.header-menu'))context=null}}/>
+<svelte:window onblur={()=>dragging=false} onpointerup={event=>{if(dragging&&selection&&event.target instanceof Element&&event.target.closest('.csv-cell'))pendingCell={...selection.end};dragging=false}} onpointercancel={()=>dragging=false} onkeydown={event=>{if(analysisHidden||closeMenu(event))return;if(event.key==='Escape'&&viewRunning&&!event.defaultPrevented&&event.target instanceof HTMLElement&&!event.target.closest('.cm-editor,.query-tools,.extract-tools,.goto-popover,dialog')){event.preventDefault();void cancelView();return}if(event.key==='Tab')pendingCell=null;revealKey(event)}} onpointermove={event=>{dragPoint={x:event.clientX,y:event.clientY}}} onpointerdown={event=>{pendingCell=null;closeMenus(event.target as Node);if(context&&!(event.target as HTMLElement).closest('.range-context,.header-menu'))context=null}}/>
 {#snippet item(id:string)}{@const command=commands.find(command=>command.id===id)}<button {...(command?.disabledReason?{title:command.disabledReason,'aria-describedby':'csv-item-reason-'+doc.id+'-'+id}:controlHint(command?.disabled===false?null:doc.readonly?readonlyReason:doc.locked?'reading':busy||interpreting?'busy':'context',command?.detail))} disabled={command?.disabled??true}  onclick={event=>{event.currentTarget.closest('details')?.removeAttribute('open');void runCommand(id)}}>{command?.label}</button>{#if command?.disabledReason}<span class="sr-only" id={'csv-item-reason-'+doc.id+'-'+id}>{command.disabledReason}</span>{/if}{/snippet}
-{#snippet rangeButtons(menu=false)}{#each rangeCommands as command}<button {...controlHint(doc.readonly?readonlyReason:doc.locked&&command.disabled?'reading':busy||interpreting?'busy':command.disabled||!cellRange?'selection':null)} role={menu?'menuitem':undefined} disabled={command.disabled||!cellRange} onclick={event=>{event.currentTarget.closest('details')?.removeAttribute('open');void runCommand(command.id)}}>{command.label}</button>{/each}{/snippet}
+{#snippet rangeButtons(menu=false)}{#each rangeCommands as command}{@const reasonId='rel1-range-reason-'+doc.id+'-'+(menu?'menu':'footer')+'-'+command.id}<button {...(command.disabledReason?{title:command.disabledReason,'aria-describedby':reasonId}:controlHint(doc.readonly?readonlyReason:doc.locked&&command.disabled?'reading':busy||interpreting?'busy':command.disabled||!cellRange?'selection':null))} aria-label={command.label} role={menu?'menuitem':undefined} disabled={command.disabled||!cellRange} onclick={event=>{event.currentTarget.closest('details')?.removeAttribute('open');void runCommand(command.id)}}><span>{command.label}</span>{#if rangeShortcut(command.id)}<kbd>{rangeShortcut(command.id)}</kbd>{/if}</button>{#if command.disabledReason}<span class="sr-only" id={reasonId}>{command.disabledReason}</span>{/if}{/each}{/snippet}
 {#snippet calculateMenuItem(column:number)}
  <button role="menuitem" tabindex="-1" aria-disabled={!!calculationDisabled} aria-describedby={calculationDisabled?'context-calculation-disabled':undefined} onclick={()=>openCalculation(column+1,contextReturn)}>{t('calculate.right')}</button>
  {#if calculationDisabled}<span class="dropdown-note" role="presentation" id="context-calculation-disabled">{calculationDisabled}</span>{/if}
 {/snippet}
 {#if showCommands}<CsvCommands {commands} context={doc.projectSource?t('ui.reason.'+readonlyReason):doc.readonly?page.sample?'Muestra de solo lectura: edición y copia tabular bloqueadas.':doc.warning??t('ui.reason.readonly'):interpreting?'Interpretando el archivo; edición bloqueada.':queryError?'Consulta no válida: corrige o quita los filtros antes de editar.':busy?'Cargando página; las acciones del rango esperan.':cellRange?`Rango: filas ${cellRange.top+1}–${cellRange.bottom+1}, columnas ${cellRange.left+1}–${cellRange.right+1}.`:`${selectedRows.length} filas marcadas por número · ${selectedColumns.length} columnas marcadas.`} onexecute={id=>void chooseCommand(id)} onclose={()=>void closeCommands()}/>{/if}
 {#if showTransform}<CsvTransform {doc} initialOperation={transformStart} initialCalculationPosition={calculationPosition} initialEmptyColumn={emptyColumn} initialEmptyMarked={emptyMarked} initialRows={selectedRows} initialRange={cellRange} viewQuery={query()} viewMeta={cleanViewMeta} initialColumns={transformStart==='deduplicate'&&emptyColumn!==undefined?[emptyColumn]:selectedColumns.length?selectedColumns:cellRange?Array.from({length:cellRange.right-cellRange.left+1},(_,i)=>cellRange.left+i):[]} onapply={applyTransform} onclose={closeTransform} {onerror}/>{/if}
-{#if rangeDialog}<CsvRangePreview id={doc.id} initial={rangeDialog.edit} cut={rangeDialog.cut} documentScope={rangeDialog.documentScope} column={cleanColumnContext} onapply={applyRange} onclose={closeRangeDialog} {onerror}/>{/if}
+{#if rangeDialog}<CsvRangePreview id={doc.id} initial={rangeDialog.edit} typing={rangeDialog.typing} cut={rangeDialog.cut} documentScope={rangeDialog.documentScope} column={cleanColumnContext} onapply={applyRange} onclose={closeRangeDialog} {onerror}/>{/if}
 {#snippet columnMenuItem(id:string)}
  {@const command=commands.find(command=>command.id===id)!}
  <button {...(command.disabledReason?{title:command.disabledReason,'aria-describedby':'csv-context-reason-'+command.id}:controlHint(!command.disabled?null:doc.readonly?readonlyReason:doc.locked?'reading':busy||interpreting?'busy':'context',command.detail))} role="menuitem" tabindex="-1" aria-disabled={command.disabled} class:column-menu-danger={id==='deleteColumn'} onclick={()=>void runCommand(id)}>{t('csv.columnMenu.'+id)}</button>
@@ -594,7 +635,7 @@
    {#if context.kind==='range'}
     {#each ['cut','copy','paste'] as id}{@render contextMenuItem(id,commandShortcut('edit.'+id))}{/each}
     <div class="column-menu-separator" role="separator"></div>
-    {#each ['fill','clear'] as id}{@render contextMenuItem(id)}{/each}
+    {#each ['fill','fillDown','series','clear'] as id}{@render contextMenuItem(id,rangeShortcut(id))}{/each}
     {@render contextClean()}
     <div class="column-menu-separator" role="separator"></div>
     {@render contextMenuItem('rangeStatistics')}
@@ -695,7 +736,7 @@
       {@const value=row.cells[col.index]??''}
       {@const matches=!!appliedSearch&&value.toLocaleLowerCase().includes(appliedSearch)}
       <div class="csv-cell" class:range-selected={inside(virtualRow.index,col.index)} aria-selected={inside(virtualRow.index,col.index)} data-row={virtualRow.index} data-column={col.index} onpointerdown={event=>beginSelection(event,virtualRow.index,col.index)} onpointerenter={()=>{if(dragging&&selection)selection={...selection,end:{row:virtualRow.index,column:col.index}}}} oncontextmenu={event=>{if((event.target as HTMLElement).closest('input,textarea'))return;event.preventDefault();event.stopPropagation();if(!inside(virtualRow.index,col.index))selectCell(virtualRow.index,col.index);openContext(event.clientX,event.clientY)}} class:column-selected={selectedColumns.includes(col.index)} role="gridcell" aria-colindex={col.index+2} tabindex="0" aria-label={`Fila ${large?row.id:virtualRow.index+1}, ${doc.headers?.[col.index]}`} style:left={`${col.start}px`} style:width={`${col.size}px`} ondblclick={()=>{if(!locked)editing={rowId:row.id,column:col.index,value:row.cells[col.index]??''}}} onkeydown={event=>{if(!locked&&!event.metaKey&&!event.ctrlKey&&(event.key==='Enter'||event.key==='F2')){event.preventDefault();editing={rowId:row.id,column:col.index,value:row.cells[col.index]??''}}}} onpaste={event=>void paste(event,row.id,col.index)}>
-       {#if editing?.rowId===row.id&&editing?.column===col.index}<input class="cell-input" aria-label="Editar celda" bind:value={editing.value} use:focus onblur={event=>{if(event.relatedTarget instanceof Element&&event.relatedTarget.matches('[data-application-edit]'))return;if(editing)void edit({type:'cell',rowId:row.id,column:col.index,value:editing.value})}} onkeydown={event=>{if(event.key==='Enter'&&editing){event.preventDefault();event.currentTarget.blur()}else if(event.key==='Escape'){editing=null}}}/>{:else}<span title={value}>{#if matches}<mark>{value}</mark>{:else}{value}{/if}</span>{/if}
+       {#if editing?.rowId===row.id&&editing?.column===col.index}<input class="cell-input" aria-label="Editar celda" bind:value={editing.value} use:focus={!editing.atEnd} onblur={event=>{if(event.relatedTarget instanceof Element&&event.relatedTarget.matches('[data-application-edit]'))return;if(editing)void edit({type:'cell',rowId:row.id,column:col.index,value:editing.value})}} onkeydown={event=>{if(event.isComposing||event.keyCode===229)return;if(event.key==='Enter'&&editing){event.preventDefault();event.currentTarget.blur()}else if(event.key==='Escape'){editing=null}}}/>{:else}<span title={value}>{#if matches}<mark>{value}</mark>{:else}{value}{/if}</span>{/if}
       </div>
      {/each}
     </div>{/if}
@@ -706,7 +747,7 @@
  <!-- Se mueve a la barra de estado de la ventana: así hay una sola barra inferior y la tabla conserva el alto. -->
  {#if !analysisHidden}<div class="csv-status" use:portal={'#document-status'}>
   {#if busy&&!large}<span role="status">Procesando…</span>{/if}
-  {#if cellRange}<span role="status">Rango: filas {cellRange.top+1}–{cellRange.bottom+1}, columnas {cellRange.left+1}–{cellRange.right+1} · {plural('csv.status.cells',(cellRange.bottom-cellRange.top+1)*(cellRange.right-cellRange.left+1))}</span><details class="insert-menu"><summary aria-label="Acciones del rango">Rango <Icon name="chevron-down" size={12}/></summary><div class="dropdown">{@render rangeButtons()}</div></details>{:else if selectedRows.length}<span>{plural('csv.status.selectedRows',selectedRows.length)}</span>{/if}
+  {#if cellRange}<span role="status" class:rel1-range-summary={showRangeHint}>Rango: filas {cellRange.top+1}–{cellRange.bottom+1}, columnas {cellRange.left+1}–{cellRange.right+1}{#if !showRangeHint} · {plural('csv.status.cells',rangeCellCount)}{/if}</span>{#if showRangeHint}<span class="rel1-range-hint"><span class="rel1-hint-essential">{plural('csv.status.cells',rangeCellCount)} · {t('csv.range.hint.start')}</span><span class="rel1-hint-shortcuts"> · {rangeShortcut('fill')} {t('csv.range.hint.fill')} · {rangeShortcut('fillDown')} {t('csv.range.hint.fillDown')} · {rangeShortcut('clear')} {t('csv.range.hint.clear')}</span></span>{/if}<details class="insert-menu"><summary aria-label="Acciones del rango">Rango <Icon name="chevron-down" size={12}/></summary><div class="dropdown">{@render rangeButtons()}</div></details>{:else if selectedRows.length}<span>{plural('csv.status.selectedRows',selectedRows.length)}</span>{/if}
   {#if selectionStats}<span>Vacíos: {selectionStats.empty} · Únicos: {selectionStats.unique}</span>{#if selectionStats.numeric}<span class="truncate">Suma: {selectionStats.sum?.toLocaleString()} · Media: {selectionStats.average?.toLocaleString()} · Mín: {selectionStats.min?.toLocaleString()} · Máx: {selectionStats.max?.toLocaleString()}</span>{/if}{/if}
   <details class="insert-menu file-format"><summary aria-label={`${t('project.source.format')}: ${formatSummary}`}><span>{formatSummary}</span><Icon name="chevron-down" size={12}/></summary><div class="dropdown" role="group" aria-label={t('project.source.format')}>
    <span class="dropdown-label">{t('project.source.format')}</span>
@@ -722,12 +763,14 @@
 <script lang="ts" module>
  // Un cambio de pestaña desmonta la tabla, pero conserva la intención de su borrador en esta ventana.
  const subsetDrafts=new Map<string,import('./SubsetPanel.svelte').SubsetIntent>()
- function focus(node:HTMLInputElement){node.focus();node.select()}
+ function focus(node:HTMLInputElement,select=true){node.focus();if(select)node.select();else node.setSelectionRange(node.value.length,node.value.length)}
  // Lleva el nodo a otro lugar del documento (la barra de estado de la ventana) y lo retira al desmontarse.
  function portal(node:HTMLElement,selector:string){document.querySelector(selector)?.appendChild(node);return{destroy(){node.remove()}}}
 </script>
 
 <style>
+ .csv-status .rel1-range-hint{display:grid;grid-template-columns:max-content minmax(0,1fr);flex:1 1 auto;min-width:min-content;overflow:hidden;gap:0}.csv-status .rel1-range-summary{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.rel1-hint-essential{flex-shrink:0}.rel1-hint-shortcuts{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.range-context kbd,.csv-status kbd{margin-left:auto;font:inherit;color:var(--muted)}
+
  .csv-toolbar summary.disabled{opacity:.45;cursor:not-allowed}.large-search-help{margin:0;padding:4px 12px;font-size:var(--font-meta);color:var(--muted);border-bottom:1px solid var(--border)}.large-search-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 12px;border-bottom:1px solid var(--border);font-size:11px;background:var(--panel)}.large-search-status p{margin:0;line-height:1.5}.large-search-status button{font-size:11px;padding:3px 7px}.large-search-status progress{width:110px}.large-search-scope{flex-basis:100%;color:var(--muted)}
  .large-csv-help{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
  .csv-toolbar [data-tooltip]{position:relative;appearance:none;min-width:24px;min-height:24px}.csv-toolbar [data-tooltip]:hover::after,.csv-toolbar [data-tooltip]:focus::after{content:attr(data-tooltip);position:absolute;right:0;top:calc(100% + 7px);max-width:300px;padding:6px 9px;border-radius:var(--radius-control);background:var(--text);color:var(--panel);font-size:11px;white-space:normal;z-index:90;pointer-events:none;min-width:max-content}.csv-toolbar [data-tooltip]:focus-visible{outline:2px solid var(--accent)}

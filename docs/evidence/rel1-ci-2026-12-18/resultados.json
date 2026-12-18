@@ -1,0 +1,485 @@
+{
+  "applicationCodeHead": "776aa89c1268abb8a10d4cf24e8705dedd13a028",
+  "platform": {
+    "os": "macOS",
+    "arch": "arm64"
+  },
+  "ciRed": {
+    "run": 50340756026,
+    "attempt": 1,
+    "job": 155293133655,
+    "url": "https://github.com/ruzer/freyalab/actions/runs/50340756026",
+    "chart": {
+      "file": "tests/e2e/charts.spec.ts:399",
+      "timeoutMs": 15000,
+      "observedWaitMs": [
+        15033.117,
+        15021.679
+      ],
+      "received": [
+        "Cargando los datos",
+        "Preparando motor local"
+      ]
+    },
+    "csvText": {
+      "file": "tests/e2e/csv-text.spec.ts:82",
+      "readLine": 91,
+      "error": "Consulta cancelada por una solicitud más reciente.",
+      "passedOnRetry": true
+    }
+  },
+  "local": {
+    "chart_stock": {
+      "stats": {
+        "startTime": "2026-12-18T20:10:27.810Z",
+        "duration": 5477.37,
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "errors": []
+    },
+    "csv_text": {
+      "stats": {
+        "startTime": "2026-12-18T20:13:36.926Z",
+        "duration": 34753.64,
+        "expected": 22,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "errors": []
+    },
+    "supersession": {
+      "stats": {
+        "startTime": "2026-12-18T20:14:21.514Z",
+        "duration": 1457.8539999999998,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "errors": []
+    },
+    "chart_aligned_budget": {
+      "stats": {
+        "startTime": "2026-12-18T20:16:21.779Z",
+        "duration": 5262.678,
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "errors": []
+    },
+    "checkAfterFix": {
+      "exitCode": 0,
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "probe": {
+    "build": "776aa89",
+    "timings": {
+      "startupMs": 540.725958,
+      "readyObservedMs": 1573.1209170000002
+    },
+    "readyWithin15s": true,
+    "readyWithin30s": true,
+    "numericAssertions": "passed: 100000 filas, 10 grupos de 10000 y total 100000; original intacto",
+    "originalUnchanged": true,
+    "pageErrors": [],
+    "requests": [
+      {
+        "requestId": "cef34239-c160-44b4-a69f-40c15bd8356a",
+        "sql": "WITH raw AS (SELECT row_number() OVER () AS fila, \"Grupo\" AS x, NULL AS y FROM datos), base AS (SELECT *, CASE WHEN regexp_full_match(TRIM(x), '[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?') AND ABS(TRY_CAST(x AS DOUBLE)) <= 9007199254740991 THEN TRY_CAST(x AS DOUBLE) END AS nx, CASE WHEN regexp_full_match(TRIM(y), '[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?') AND ABS(TRY_CAST(y AS DOUBLE)) <= 9007199254740991 THEN TRY_CAST(y AS DOUBLE) END AS ny FROM raw), points AS (SELECT x, COUNT(*) AS value FROM base GROUP BY x), stats AS (SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE TRUE) AS usable FROM base) SELECT stats.total, stats.usable, (SELECT COUNT(*) FROM points) AS points, p.present, p.x, p.value FROM stats LEFT JOIN (SELECT *, 1 AS present FROM points) p ON TRUE ORDER BY p.value ASC NULLS LAST, p.x ASC NULLS FIRST LIMIT 101;",
+        "startedAt": 1797624796176,
+        "finishedAt": 1797624796924,
+        "returnedRows": 10,
+        "columns": [
+          {
+            "name": "total",
+            "type": "BIGINT"
+          },
+          {
+            "name": "usable",
+            "type": "BIGINT"
+          },
+          {
+            "name": "points",
+            "type": "BIGINT"
+          },
+          {
+            "name": "present",
+            "type": "INTEGER"
+          },
+          {
+            "name": "x",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "value",
+            "type": "BIGINT"
+          }
+        ],
+        "rows": [
+          [
+            "100000",
+            "100000",
+            "10",
+            "1",
+            "G0",
+            "10000"
+          ],
+          [
+            "100000",
+            "100000",
+            "10",
+            "1",
+            "G1",
+            "10000"
+          ],
+          [
+            "100000",
+            "100000",
+            "10",
+            "1",
+            "G2",
+            "10000"
+          ],
+          [
+            "100000",
+            "100000",
+            "10",
+            "1",
+            "G3",
+            "10000"
+          ],
+          [
+            "100000",
+            "100000",
+            "10",
+            "1",
+            "G4",
+            "10000"
+          ],
+          [
+            "100000",
+            "100000",
+            "10",
+            "1",
+            "G5",
+            "10000"
+          ],
+          [
+            "100000",
+            "100000",
+            "10",
+            "1",
+            "G6",
+            "10000"
+          ],
+          [
+            "100000",
+            "100000",
+            "10",
+            "1",
+            "G7",
+            "10000"
+          ],
+          [
+            "100000",
+            "100000",
+            "10",
+            "1",
+            "G8",
+            "10000"
+          ],
+          [
+            "100000",
+            "100000",
+            "10",
+            "1",
+            "G9",
+            "10000"
+          ]
+        ],
+        "durationMs": 748
+      },
+      {
+        "requestId": "b768ceae-f1a3-4083-8401-24156ce6cb59",
+        "sql": "WITH raw AS (SELECT row_number() OVER () AS fila, \"Grupo\" AS x, NULL AS y FROM datos), base AS (SELECT *, CASE WHEN regexp_full_match(TRIM(x), '[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?') AND ABS(TRY_CAST(x AS DOUBLE)) <= 9007199254740991 THEN TRY_CAST(x AS DOUBLE) END AS nx, CASE WHEN regexp_full_match(TRIM(y), '[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?') AND ABS(TRY_CAST(y AS DOUBLE)) <= 9007199254740991 THEN TRY_CAST(y AS DOUBLE) END AS ny FROM raw), summaries AS (SELECT x AS x, CASE WHEN GROUPING(x)=1 THEN 1 ELSE 2 END AS grand, COUNT(*) AS value FROM base WHERE TRUE GROUP BY GROUPING SETS ((x),())) SELECT * FROM summaries s WHERE grand=1 OR EXISTS (SELECT 1 FROM (SELECT * FROM (WITH raw AS (SELECT row_number() OVER () AS fila, \"Grupo\" AS x, NULL AS y FROM datos), base AS (SELECT *, CASE WHEN regexp_full_match(TRIM(x), '[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?') AND ABS(TRY_CAST(x AS DOUBLE)) <= 9007199254740991 THEN TRY_CAST(x AS DOUBLE) END AS nx, CASE WHEN regexp_full_match(TRIM(y), '[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?') AND ABS(TRY_CAST(y AS DOUBLE)) <= 9007199254740991 THEN TRY_CAST(y AS DOUBLE) END AS ny FROM raw), points AS (SELECT x, COUNT(*) AS value FROM base GROUP BY x), stats AS (SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE TRUE) AS usable FROM base) SELECT stats.total, stats.usable, (SELECT COUNT(*) FROM points) AS points, p.present, p.x, p.value FROM stats LEFT JOIN (SELECT *, 1 AS present FROM points) p ON TRUE ORDER BY p.value ASC NULLS LAST, p.x ASC NULLS FIRST LIMIT 101) LIMIT 100) v WHERE v.present IS NOT NULL AND ((s.grand=2 AND v.x IS NOT DISTINCT FROM s.x)));",
+        "startedAt": 1797624796929,
+        "finishedAt": 1797624797707,
+        "returnedRows": 11,
+        "columns": [
+          {
+            "name": "x",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "grand",
+            "type": "INTEGER"
+          },
+          {
+            "name": "value",
+            "type": "BIGINT"
+          }
+        ],
+        "rows": [
+          [
+            "G0",
+            "2",
+            "10000"
+          ],
+          [
+            "G1",
+            "2",
+            "10000"
+          ],
+          [
+            "G2",
+            "2",
+            "10000"
+          ],
+          [
+            "G3",
+            "2",
+            "10000"
+          ],
+          [
+            "G4",
+            "2",
+            "10000"
+          ],
+          [
+            "G5",
+            "2",
+            "10000"
+          ],
+          [
+            "G6",
+            "2",
+            "10000"
+          ],
+          [
+            "G7",
+            "2",
+            "10000"
+          ],
+          [
+            "G8",
+            "2",
+            "10000"
+          ],
+          [
+            "G9",
+            "2",
+            "10000"
+          ],
+          [
+            null,
+            "1",
+            "100000"
+          ]
+        ],
+        "durationMs": 778
+      }
+    ],
+    "progress": [
+      {
+        "at": 1797624796194,
+        "requestId": "cef34239-c160-44b4-a69f-40c15bd8356a",
+        "phase": "Preparando motor local",
+        "rows": 0
+      },
+      {
+        "at": 1797624796669,
+        "requestId": "cef34239-c160-44b4-a69f-40c15bd8356a",
+        "phase": "Cargando los datos",
+        "rows": 0
+      },
+      {
+        "at": 1797624796704,
+        "requestId": "cef34239-c160-44b4-a69f-40c15bd8356a",
+        "phase": "Cargando los datos",
+        "rows": 1000
+      },
+      {
+        "at": 1797624796726,
+        "requestId": "cef34239-c160-44b4-a69f-40c15bd8356a",
+        "phase": "Cargando los datos",
+        "rows": 10000
+      },
+      {
+        "at": 1797624796743,
+        "requestId": "cef34239-c160-44b4-a69f-40c15bd8356a",
+        "phase": "Cargando los datos",
+        "rows": 20000
+      },
+      {
+        "at": 1797624796759,
+        "requestId": "cef34239-c160-44b4-a69f-40c15bd8356a",
+        "phase": "Cargando los datos",
+        "rows": 30000
+      },
+      {
+        "at": 1797624796777,
+        "requestId": "cef34239-c160-44b4-a69f-40c15bd8356a",
+        "phase": "Cargando los datos",
+        "rows": 40000
+      },
+      {
+        "at": 1797624796795,
+        "requestId": "cef34239-c160-44b4-a69f-40c15bd8356a",
+        "phase": "Cargando los datos",
+        "rows": 50000
+      },
+      {
+        "at": 1797624796811,
+        "requestId": "cef34239-c160-44b4-a69f-40c15bd8356a",
+        "phase": "Cargando los datos",
+        "rows": 60000
+      },
+      {
+        "at": 1797624796827,
+        "requestId": "cef34239-c160-44b4-a69f-40c15bd8356a",
+        "phase": "Cargando los datos",
+        "rows": 70000
+      },
+      {
+        "at": 1797624796843,
+        "requestId": "cef34239-c160-44b4-a69f-40c15bd8356a",
+        "phase": "Cargando los datos",
+        "rows": 80000
+      },
+      {
+        "at": 1797624796862,
+        "requestId": "cef34239-c160-44b4-a69f-40c15bd8356a",
+        "phase": "Cargando los datos",
+        "rows": 90000
+      },
+      {
+        "at": 1797624796877,
+        "requestId": "cef34239-c160-44b4-a69f-40c15bd8356a",
+        "phase": "Cargando los datos",
+        "rows": 100000
+      },
+      {
+        "at": 1797624796878,
+        "requestId": "cef34239-c160-44b4-a69f-40c15bd8356a",
+        "phase": "Ejecutando la consulta",
+        "rows": 100000
+      },
+      {
+        "at": 1797624796922,
+        "requestId": "cef34239-c160-44b4-a69f-40c15bd8356a",
+        "phase": "Preparando los resultados",
+        "rows": 100000
+      },
+      {
+        "at": 1797624796943,
+        "requestId": "b768ceae-f1a3-4083-8401-24156ce6cb59",
+        "phase": "Preparando motor local",
+        "rows": 0
+      },
+      {
+        "at": 1797624797432,
+        "requestId": "b768ceae-f1a3-4083-8401-24156ce6cb59",
+        "phase": "Cargando los datos",
+        "rows": 0
+      },
+      {
+        "at": 1797624797463,
+        "requestId": "b768ceae-f1a3-4083-8401-24156ce6cb59",
+        "phase": "Cargando los datos",
+        "rows": 1000
+      },
+      {
+        "at": 1797624797481,
+        "requestId": "b768ceae-f1a3-4083-8401-24156ce6cb59",
+        "phase": "Cargando los datos",
+        "rows": 10000
+      },
+      {
+        "at": 1797624797501,
+        "requestId": "b768ceae-f1a3-4083-8401-24156ce6cb59",
+        "phase": "Cargando los datos",
+        "rows": 20000
+      },
+      {
+        "at": 1797624797518,
+        "requestId": "b768ceae-f1a3-4083-8401-24156ce6cb59",
+        "phase": "Cargando los datos",
+        "rows": 30000
+      },
+      {
+        "at": 1797624797535,
+        "requestId": "b768ceae-f1a3-4083-8401-24156ce6cb59",
+        "phase": "Cargando los datos",
+        "rows": 40000
+      },
+      {
+        "at": 1797624797551,
+        "requestId": "b768ceae-f1a3-4083-8401-24156ce6cb59",
+        "phase": "Cargando los datos",
+        "rows": 50000
+      },
+      {
+        "at": 1797624797573,
+        "requestId": "b768ceae-f1a3-4083-8401-24156ce6cb59",
+        "phase": "Cargando los datos",
+        "rows": 60000
+      },
+      {
+        "at": 1797624797589,
+        "requestId": "b768ceae-f1a3-4083-8401-24156ce6cb59",
+        "phase": "Cargando los datos",
+        "rows": 70000
+      },
+      {
+        "at": 1797624797605,
+        "requestId": "b768ceae-f1a3-4083-8401-24156ce6cb59",
+        "phase": "Cargando los datos",
+        "rows": 80000
+      },
+      {
+        "at": 1797624797620,
+        "requestId": "b768ceae-f1a3-4083-8401-24156ce6cb59",
+        "phase": "Cargando los datos",
+        "rows": 90000
+      },
+      {
+        "at": 1797624797639,
+        "requestId": "b768ceae-f1a3-4083-8401-24156ce6cb59",
+        "phase": "Cargando los datos",
+        "rows": 100000
+      },
+      {
+        "at": 1797624797639,
+        "requestId": "b768ceae-f1a3-4083-8401-24156ce6cb59",
+        "phase": "Ejecutando la consulta",
+        "rows": 100000
+      },
+      {
+        "at": 1797624797704,
+        "requestId": "b768ceae-f1a3-4083-8401-24156ce6cb59",
+        "phase": "Preparando los resultados",
+        "rows": 100000
+      }
+    ]
+  },
+  "budgetChange": {
+    "scope": "Solo precondición del caso charts.spec.ts:399",
+    "beforeMs": 15000,
+    "afterMs": 30000,
+    "globalCaseTimeoutMs": 90000,
+    "defaultHelperTimeoutMs": 15000,
+    "otherCasesChanged": false
+  },
+  "assertionParity": {
+    "tests/e2e/panel.ts": true,
+    "tests/e2e/charts.spec.ts": true
+  }
+}

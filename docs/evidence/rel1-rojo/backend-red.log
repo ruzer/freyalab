@@ -1,0 +1,78 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./tests/helpers/blocking-timeout" without a file extension (vitest.config.ts:2:31). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.5 $WORKTREE
+
+ ❯ tests/fill-series.test.ts (0 test)
+ ❯ tests/table-range-rel1.test.ts (11 tests | 9 failed) 123ms
+   × rellena hacia abajo cada columna visible, conserva filas ocultas y deshace en un paso 15ms
+   × usa la primera fila del orden visible y conserva el formato de filas irregulares al deshacer 3ms
+   × serie 001 + 1, vista previa no muta y un paso deshace 2ms
+   × serie 099 + 1, vista previa no muta y un paso deshace 2ms
+   × serie 1.50 + 0.50, vista previa no muta y un paso deshace 1ms
+   × serie 1,5 + 0,5, vista previa no muta y un paso deshace 2ms
+   × serie 2026-01-31 + 1, vista previa no muta y un paso deshace 1ms
+   × serie 2024-02-28 + 1, vista previa no muta y un paso deshace 1ms
+   × serie avanza solo por las filas filtradas y previsualiza primeras y últimas 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/fill-series.test.ts [ tests/fill-series.test.ts ]
+Error: Cannot find module '../src/shared/fill-series' imported from $WORKTREE/tests/fill-series.test.ts
+ ❯ tests/fill-series.test.ts:2:1
+      1| import {it,expect} from 'vitest'
+      2| import {createFillSeries,inferFillSeries} from '../src/shared/fill-ser…
+       | ^
+      3|
+      4| it.each([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/table-range-rel1.test.ts > rellena hacia abajo cada columna visible, conserva filas ocultas y deshace en un paso
+Error: Operación de rango no válida.
+ ❯ TableEngine.rangeChanges src/main/table-engine.ts:229:355
+
+ ❯ tests/table-range-rel1.test.ts:17:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  tests/table-range-rel1.test.ts > usa la primera fila del orden visible y conserva el formato de filas irregulares al deshacer
+Error: Operación de rango no válida.
+ ❯ TableEngine.rangeChanges src/main/table-engine.ts:229:355
+
+ ❯ TableEngine.edit src/main/table-engine.ts:539:17
+ ❯ tests/table-range-rel1.test.ts:28:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  tests/table-range-rel1.test.ts > serie 001 + 1, vista previa no muta y un paso deshace
+ FAIL  tests/table-range-rel1.test.ts > serie 099 + 1, vista previa no muta y un paso deshace
+ FAIL  tests/table-range-rel1.test.ts > serie 1.50 + 0.50, vista previa no muta y un paso deshace
+ FAIL  tests/table-range-rel1.test.ts > serie 1,5 + 0,5, vista previa no muta y un paso deshace
+ FAIL  tests/table-range-rel1.test.ts > serie 2026-01-31 + 1, vista previa no muta y un paso deshace
+ FAIL  tests/table-range-rel1.test.ts > serie 2024-02-28 + 1, vista previa no muta y un paso deshace
+Error: Operación de rango no válida.
+ ❯ TableEngine.rangeChanges src/main/table-engine.ts:229:355
+
+ ❯ tests/table-range-rel1.test.ts:43:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  tests/table-range-rel1.test.ts > serie avanza solo por las filas filtradas y previsualiza primeras y últimas
+Error: Operación de rango no válida.
+ ❯ TableEngine.rangeChanges src/main/table-engine.ts:229:355
+
+ ❯ tests/table-range-rel1.test.ts:53:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  9 failed | 2 passed (11)
+   Start at  08:57:16
+   Duration  460ms (transform 45%, tests 33%, import 21%, worker 1%)
+

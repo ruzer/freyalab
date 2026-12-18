@@ -56,6 +56,8 @@ const readingEdits:[string,(revision:number)=>TableEdit][]=[
  ['transformación',revision=>({type:'structure',operation:'deduplicate',columns:[2],revision,requestId:randomUUID()})],
  ['rellenar vacíos',revision=>({type:'structure',operation:'fillEmpty',columns:[1],value:'0',includeSpaces:true,revision,requestId:randomUUID()})],
  ['vaciar rango',revision=>({type:'range',operation:'clear',range:{revision,query:{offset:0,limit:10,requestId:1},top:0,bottom:1,left:1,right:1}})],
+ ['rellenar hacia abajo',revision=>({type:'range',operation:'fillDown',range:{revision,query:{offset:0,limit:10,requestId:1},top:0,bottom:1,left:1,right:1}})],
+ ['rellenar serie',revision=>({type:'range',operation:'series',value:'1',increment:'1',range:{revision,query:{offset:0,limit:10,requestId:1},top:0,bottom:1,left:1,right:1}})],
 ]
 it.each(readingEdits)('LEC-1: bloquea %s en tabla sin alterar las celdas ni el archivo',async(_name,edit)=>{
  const document=await docs.open(path),locked=await docs.setLocked(document.id,true)

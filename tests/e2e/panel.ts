@@ -141,9 +141,9 @@ export async function chartType(page:Page,kind:ChartKind){
 export async function chartAggregate(page:Page,field:string){
  await openChartFields(page);return chartPanel(page).getByLabel(await translated(page,'charts.fields.aggregate',{field}),{exact:true})
 }
-export async function waitChartResult(page:Page){
+export async function waitChartResult(page:Page,options?:{timeout?:number}){
  const message=await translated(page,'charts.fields.ready',{n:'__COUNT__'}),escaped=(value:string)=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
- await expect(chartPanel(page).locator('.chart-result>.result-announcement')).toHaveText(new RegExp('^'+message.split('__COUNT__').map(escaped).join('.*')+'$'))
+ await expect(chartPanel(page).locator('.chart-result>.result-announcement')).toHaveText(new RegExp('^'+message.split('__COUNT__').map(escaped).join('.*')+'$'),options)
 }
 // Compatibilidad: configuración persistida válida que la UI simplificada no construye hoy.
 // El puente estricto guarda el preset real; Aplicar sigue siendo una acción de la interfaz.

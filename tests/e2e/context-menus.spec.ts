@@ -45,9 +45,9 @@ async function preserveClipboard(){
 test('SIM-1h celda conserva título, grupos, altura y teclado comunes',async()=>{
  const cell=page.getByRole('gridcell',{name:'Fila 1, Importe',exact:true})
  await cell.click({button:'right'});const menu=rootMenu();await expect(menu).toBeVisible()
- expect(await structure(menu)).toEqual(['Importe · fila 1','Cortar…','Copiar','Pegar…','|','Rellenar…','Vaciar…','Limpiar','|','Estadísticas de la selección'])
+ expect(await structure(menu)).toEqual(['Importe · fila 1','Cortar…','Copiar','Pegar…','|','Rellenar…','Rellenar hacia abajo','Rellenar serie…','Vaciar…','Limpiar','|','Estadísticas de la selección'])
  await page.keyboard.press('Escape');await expect(cell).toBeFocused()
- await cell.press('Shift+F10');expect(await structure(rootMenu())).toEqual(['Importe · fila 1','Cortar…','Copiar','Pegar…','|','Rellenar…','Vaciar…','Limpiar','|','Estadísticas de la selección'])
+ await cell.press('Shift+F10');expect(await structure(rootMenu())).toEqual(['Importe · fila 1','Cortar…','Copiar','Pegar…','|','Rellenar…','Rellenar hacia abajo','Rellenar serie…','Vaciar…','Limpiar','|','Estadísticas de la selección'])
  await page.keyboard.press('Escape');await expect(cell).toBeFocused()
 })
 

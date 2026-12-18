@@ -13,6 +13,7 @@ import {buildIndex,readRecords,recordByteOffsets,splitFields,indexUnchanged,Larg
 import {runOperation,OperationCancelled} from './operations'
 import {metadata,prefix,endsWithEol,validDelimiter,type Metadata} from './csv-file-format'
 import {calculatedRecordBytes} from './calculated-csv-bytes'
+import {createFillSeries} from '../shared/fill-series'
 import {EmptyError} from '../shared/empty-values'
 import {LargeViews} from './large-view'
 import type {EngineOperation,OperationResult} from '../shared/operations'
@@ -220,15 +221,21 @@ export class TableEngine {
   try{
    await progress(0)
    const {indices,columns}=await this.rangeRows(id,range,ensure)
+   if(edit.operation==='fillDown'&&indices.length<2)throw new Error(t('csv.range.fillDown.selection'))
+   if(edit.operation==='series'&&(columns.length!==1||indices.length<2))throw new Error(t('csv.range.series.selection'))
+   const series=edit.operation==='series'?createFillSeries(edit.value??'',edit.increment??'1',edit.unit):undefined
+   // Capturar la primera fila antes de generar cambios; no depende del orden físico.
+   const first=columns.map(column=>s.rows[indices[0]].cells[column]??'')
    const result:TableRangePreview={cells:indices.length*columns.length,changed:0,revision,samples:[]}
    let processed=0
    for(let i=0;i<indices.length;i++){
     const row=s.rows[indices[i]]
     for(const column of columns){
      const before=row.cells[column]??'';let after:string
-     switch(edit.operation){case'fill':after=edit.value!;break;case'clear':after='';break;case'trim':after=before.trim();break;case'upper':after=before.toUpperCase();break;case'lower':after=before.toLowerCase();break;case'replace':after=before.split(edit.find!).join(edit.value!);break;case'paste':after=values![i][column-range.left];break;default:throw new Error('Operación de rango no válida.')}
+     switch(edit.operation){case'fillDown':after=first[column-range.left];break;case'series':after=series!(i);break;case'fill':after=edit.value!;break;case'clear':after='';break;case'trim':after=before.trim();break;case'upper':after=before.toUpperCase();break;case'lower':after=before.toLowerCase();break;case'replace':after=before.split(edit.find!).join(edit.value!);break;case'paste':after=values![i][column-range.left];break;default:throw new Error('Operación de rango no válida.')}
      if(typeof after!=='string'||Buffer.byteLength(after,'utf8')>TABLE_LIMITS.record)throw new Error('El valor supera el límite de 1 MiB.')
-     if(after!==before){result.changed++;if(result.samples.length<8)result.samples.push({row:range.top+i,column,before:before.slice(0,256),after:after.slice(0,256)});apply(row,column,after)}
+     if(edit.operation==='series'&&(i<4||i>=indices.length-4))result.samples.push({row:range.top+i,column,before:before.slice(0,256),after:after.slice(0,256)})
+     if(after!==before){result.changed++;if(edit.operation!=='series'&&result.samples.length<8)result.samples.push({row:range.top+i,column,before:before.slice(0,256),after:after.slice(0,256)});apply(row,column,after)}
      if(++processed%512===0)await progress(i+1)
     }
    }
@@ -530,7 +537,17 @@ export class TableEngine {
  async edit(id:string,edit:TableEdit){
   if(edit.type==='structure'&&isEmptyEdit(edit)){const plan=await this.emptyPlan(id,edit);if(!plan.change)return this.info(id);const applied=this.commitChange(id,plan.s,edit.revision,plan.change);this.lossless.set(plan.s,plan.original);return applied}
   const s=this.editable(id);const revision=s.revision;let forward:Mutation[]=[],backward:Mutation[]=[]
-  const add=(a:Mutation,b:Mutation)=>{forward.push(a);backward.push(b)}
+  const boundedRange=edit.type==='range'&&['fillDown','series'].includes(edit.operation)
+  let rangePlanBytes=boundedRange?Buffer.byteLength(JSON.stringify({forward:[],backward:[],before:s.token,after:this.serial+1,bytes:0}),'utf8'):0
+  const add=(a:Mutation,b:Mutation)=>{
+   // Las series generan un valor distinto por fila: no construir un plan de GB para
+   // descubrir al final que supera el presupuesto de deshacer que ya era 20 MiB.
+   if(boundedRange){
+    rangePlanBytes+=Buffer.byteLength(JSON.stringify(a),'utf8')+Buffer.byteLength(JSON.stringify(b),'utf8')+(forward.length?2:0)
+    if(rangePlanBytes>20*1024*1024)throw new UndoLimitError(t('empty.error.undoLimit'))
+   }
+   forward.push(a);backward.push(b)
+  }
   const rowIndex=(rowId:string)=>{const i=s.rows.findIndex(row=>row.id===rowId);if(i<0)throw new Error('Fila no encontrada.');return i}
   const column=(index:number,insert=false)=>{if(!Number.isInteger(index)||index<0||index>s.headers.length-(insert?0:1))throw new Error('Columna no válida.')}
   const value=(text:string)=>{if(typeof text!=='string'||Buffer.byteLength(text,'utf8')>TABLE_LIMITS.record)throw new Error('El valor supera el límite de 1 MiB.');return text}

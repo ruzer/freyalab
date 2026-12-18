@@ -1,0 +1,27 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./tests/helpers/blocking-timeout" without a file extension (vitest.config.ts:2:31). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.5 $WORKTREE
+
+ ❯ tests/csv-shortcuts.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/csv-shortcuts.test.ts [ tests/csv-shortcuts.test.ts ]
+Error: Cannot find module '../src/shared/csv-shortcuts' imported from $WORKTREE/tests/csv-shortcuts.test.ts
+ ❯ tests/csv-shortcuts.test.ts:2:1
+      1| import {it,expect} from 'vitest'
+      2| import {csvShortcuts,matchCsvShortcut,formatCsvShortcut} from '../src/…
+       | ^
+      3| import {readFile} from 'node:fs/promises'
+      4|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  08:57:22
+   Duration  114ms (worker 97%, environment 3%)
+
