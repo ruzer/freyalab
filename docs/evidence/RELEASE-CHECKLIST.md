@@ -1,3 +1,90 @@
+# FreyaLab v0.1.0-alpha.5 — checklist de preparación
+
+**Estado:** paso 1 de [ALFA5 #243](https://github.com/ruzer/freyalab/issues/243), pendiente de revisión y fusión del PR de versión. No hay todavía un SHA calificado ni un candidato alpha.5.
+
+Base de preparación: `98cf4023a521a28e2f23814c15aa0bfa8368a813`, con LEC-1 (#236), REL-1 (#239), DSC-1 (#240) y el espaciado de la pista de rango (#241). La [CI de push de esta base](https://github.com/ruzer/freyalab/actions/runs/50410675848) no sustituye la calificación de la futura fusión del PR de versión. El propietario autorizó preparar este PR mientras esa CI termina; si falla, se detiene la preparación y se informa del trabajo fallido.
+
+## Versión y notas
+
+- [x] Versión `0.1.0-alpha.5` en `package.json` y los dos campos de versión del paquete raíz del lockfile; sin cambios de dependencias.
+- [ ] Notas [v0.1.0-alpha.5](../releases/v0.1.0-alpha.5.md), desde la plantilla, revisadas por Claude.
+- [ ] PR de versión revisado y fusionado por el propietario.
+
+El **SHA calificado será el SHA completo de main después de fusionar el PR de versión**. La base anterior, el head del PR y las aprobaciones de otras revisiones no lo sustituyen. Esta preparación no afirma que los paquetes ya estén construidos, firmados, notarizados o publicados. El registro de alpha.4 que sigue se conserva sin cambios y no acredita alpha.5.
+
+## Corridas del SHA calificado
+
+| Comprobación | SHA completo | Corrida y resultado |
+| --- | --- | --- |
+| Fusión del PR de versión en main | Pendiente | Pendiente |
+| Última CI push de main | Pendiente | Pendiente |
+| Última CI Intel manual o programada | Pendiente | Pendiente |
+| Release candidate: verify-main y cuatro trabajos de paquetes | Pendiente | Pendiente |
+
+- [ ] Push aprobado en Linux, Windows y macOS Apple silicon sobre el SHA final de main.
+- [ ] Intel aprobado sobre ese mismo SHA; si falta, el propietario lanza CI manual sobre main.
+- [ ] Entregar al propietario el SHA completo para que lance Release candidate. No lanzarlo ni relanzarlo desde esta preparación.
+- [ ] Registrar por plataforma trabajos, duraciones, omisiones y reintentos del candidato. Un archivo subido por un job fallido no acredita aprobación.
+
+## Cinco paquetes del candidato
+
+Los nombres son los esperados; tamaños y hashes permanecen pendientes hasta descargar y comprobar el candidato verde. Los hashes de los DMG del candidato se conservan separados de los hashes finales después de firmar.
+
+| Paquete esperado | Bytes finales | SHA-256 final | Resultado |
+| --- | --- | --- | --- |
+| `FreyaLab-0.1.0-alpha.5-mac-apple-silicon.dmg` | Pendiente | Pendiente | Pendiente |
+| `FreyaLab-0.1.0-alpha.5-mac-intel.dmg` | Pendiente | Pendiente | Pendiente |
+| `FreyaLab-0.1.0-alpha.5-win-x64.exe` | Pendiente | Pendiente | Pendiente |
+| `FreyaLab-0.1.0-alpha.5-linux-amd64.deb` | Pendiente | Pendiente | Pendiente |
+| `FreyaLab-0.1.0-alpha.5-linux-x86_64.AppImage` | Pendiente | Pendiente | Pendiente |
+
+## Auditoría de los dos DMG
+
+| DMG | Volumen esperado | Firma estricta | Notarización app y DMG | Contenido del candidato |
+| --- | --- | --- | --- | --- |
+| Apple silicon | `FreyaLab 0.1.0-alpha.5 (Apple silicon)` | Pendiente | Pendiente | Pendiente |
+| Intel | `FreyaLab 0.1.0-alpha.5 (Intel)` | Pendiente | Pendiente | Pendiente |
+
+- [ ] Confirmar nombres y volúmenes al montar ambos DMG; no inferirlos de la configuración.
+- [ ] Firma Developer ID Application del equipo `3UJ75XWK5W` y notarización, como en alpha.4. Si FIR-1 (#242) ya está integrado y el candidato los entrega notarizados, verificar sin repetir la firma local.
+- [ ] Comparar con el candidato: `app.asar` idéntico y mismo contenido de los binarios salvo la firma; registrar los hashes antes y después.
+- [ ] `codesign --verify --deep --strict` aprobado en ambas apps.
+- [ ] `spctl` identifica app y DMG como `Notarized Developer ID` en ambas arquitecturas.
+- [ ] `stapler validate` aprobado en las dos apps y los dos DMG.
+
+## Prueba de humo de los DMG finales
+
+| Entorno | Pruebas esperadas | Resultado real |
+| --- | --- | --- |
+| Apple silicon nativo, perfil aislado | 10 pruebas `@package-smoke` | Pendiente |
+| Intel bajo Rosetta, perfil aislado | Misma selección, sin modificar esperas | Pendiente |
+| Runner macOS Intel del candidato | Prueba de humo del paquete x64 | Pendiente |
+
+Si el gráfico AN-1b bajo Rosetta sigue en «Preparando motor local» a los 15 s, conservar ese fallo y su resultado real; no ampliar esperas ni sustituir la prueba por otra revisión. Rosetta no acredita una prueba de usuario en un Mac Intel real.
+
+## Evidencia y borrador remoto
+
+- [ ] Regenerar `SHA256SUMS.txt`, `VERIFICATION.json` y `RELEASE-EVIDENCE.md` con los cinco paquetes finales y sus resultados reales; sin secretos, URLs firmadas ni nombre de cuenta.
+- [ ] Crear únicamente la prerelease en borrador `v0.1.0-alpha.5`, dirigida al SHA calificado, con las notas aprobadas como cuerpo.
+- [ ] Exactamente ocho adjuntos: cinco paquetes y los tres archivos de evidencia. No adjuntar `latest-mac.yml`.
+- [ ] Cotejar por API nombres, tamaños y digests del servidor con los locales.
+- [ ] Verificar `draft=true`, `prerelease=true`, destino correcto y ausencia de publicación. No crear la etiqueta manualmente.
+- [ ] Detenerse para la revisión de Claude y las comprobaciones del propietario. No publicar ni modificar releases o assets publicados; alpha.4 permanece intacta.
+
+## Comprobaciones manuales del propietario
+
+Estas comprobaciones de alpha.5 no heredan resultados de alpha.4 ni de un build local distinto del candidato final.
+
+- [ ] Gatekeeper y cuarentena: descarga real de los dos DMG finales y apertura con doble clic por el propietario.
+- [ ] Mac Intel real: prueba de usuario, separada del runner y de Rosetta.
+- [ ] SmartScreen: descarga real del instalador Windows.
+- [ ] AppImage: montaje mediante FUSE.
+- [ ] Escritorio Linux: accesos y asociaciones.
+- [ ] Verificación final del borrador y publicación por el propietario.
+- [ ] Después de publicar: notas desde Ayuda y Acerca de en la app instalada; PR de documentación para cerrar la checklist y actualizar la frase de firma del README si lo indica el propietario.
+
+---
+
 # FreyaLab v0.1.0-alpha.4 — checklist de la publicación
 
 Commit calificado: `32889ae4e769847281aa269f9927c4e19585f70c`. Candidato: [49721709313](https://github.com/ruzer/freyalab/actions/runs/49721709313).
