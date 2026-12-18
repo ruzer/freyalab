@@ -119,6 +119,7 @@ export class Documents {
   const record=this.get(id),status=this.sourceStatus(id,record.info.path)
   if(status||record.info.path&&this.registeringSources.has(record.info.path))throw new Error(t(status==='closed'?'project.source.closed':'project.source.protected'))
  }
+ assertContentEditable(id:string){this.assertProjectEditable(id);if(this.get(id).info.locked)throw new Error(t('reading.error.locked'))}
  async verifyProjectSource(id:string){
   const path=this.get(id).info.path,source=path?this.projectSources.get(path):undefined
   if(path&&source&&(await realpath(path)!==path||(await fingerprintCsvSource(path)).sha256!==source.sha256))throw new Error(t('project.source.changed'))
@@ -134,25 +135,26 @@ export class Documents {
  private owner(){return BrowserWindow.getFocusedWindow()??BrowserWindow.getAllWindows()[0]}
  async authorize(path:string){const canonical=await realpath(path);if((await lstat(path)).isSymbolicLink())throw new Error('Los enlaces simbólicos no se abren para editar en esta alfa.');return canonical}
  private opening=new Map<string,Promise<DocumentInfo>>()
- async open(path:string,view?:CsvView):Promise<DocumentInfo>{
-  return this.serial(`open:${resolve(path)}`,()=>this.openAuthorized(path,view))
+ async open(path:string,view?:CsvView,lockedFromSystem=false):Promise<DocumentInfo>{
+  return this.serial(`open:${resolve(path)}`,()=>this.openAuthorized(path,view,lockedFromSystem))
  }
- private async openAuthorized(path:string,view?:CsvView):Promise<DocumentInfo>{
+ private async openAuthorized(path:string,view?:CsvView,lockedFromSystem=false):Promise<DocumentInfo>{
   const canonical=await this.authorize(path)
   if(view&&extensions[extname(canonical).toLowerCase()]!=='csv')throw new Error(t('csvText.chooseFileForView'))
   const existing=[...this.records.values()].find(r=>r.info.path===canonical);if(existing)return view?this.setCsvView(existing.info.id,view):this.info(existing.info.id)
   const running=this.opening.get(canonical);if(running){const document=await running;return view?this.setCsvView(document.id,view):document}
-  const task=this.openNew(canonical,view).finally(()=>this.opening.delete(canonical));this.opening.set(canonical,task);return task
+  const task=this.openNew(canonical,view,undefined,lockedFromSystem).finally(()=>this.opening.delete(canonical));this.opening.set(canonical,task);return task
  }
  // `records` es lo que ve la interfaz (`documents`, `existing`): un documento entra solo cuando su tabla o su texto ya están listos.
- private async openNew(canonical:string,requested?:CsvView,previous?:RecordDoc):Promise<DocumentInfo>{
+ private async openNew(canonical:string,requested?:CsvView,previous?:RecordDoc,lockedFromSystem=false):Promise<DocumentInfo>{
   const kind=extensions[extname(canonical).toLowerCase()];if(!kind)throw new Error('Tipo de archivo no compatible. Usa Markdown, texto, Mermaid, CSV o TSV.')
   const size=(await stat(canonical)).size;if(!(await stat(canonical)).isFile())throw new Error('Selecciona un archivo.')
   const projectSource=this.projectSources.get(canonical)
   if(projectSource&&requested==='text')throw new Error(t('project.source.protected'))
   const view=kind==='csv'?(projectSource?'table':requested??await this.csvViews.get(canonical)):undefined
   if(view==='text'&&size>CSV_TEXT_LIMIT)throw new Error(t('csvText.limit'))
-  const id=previous?.info.id??randomUUID();const record:RecordDoc={info:{id,name:basename(canonical),path:canonical,kind,csvView:view,byteLength:kind==='csv'?size:undefined,extract:previous?.info.extract,dirty:false,readonly:false,revision:previous?previous.info.revision+1:0,encoding:'utf8',delimiter:kind==='csv'&&extname(canonical)==='.tsv'?'\t':','},text:'',undo:[],redo:[],root:dirname(canonical),saving:false}
+  const locked=previous?.info.locked??(lockedFromSystem&&!await this.hasPendingRecovery(canonical))
+  const id=previous?.info.id??randomUUID();const record:RecordDoc={info:{id,name:basename(canonical),path:canonical,kind,csvView:view,byteLength:kind==='csv'?size:undefined,extract:previous?.info.extract,dirty:false,readonly:false,locked,revision:previous?previous.info.revision+1:0,encoding:'utf8',delimiter:kind==='csv'&&extname(canonical)==='.tsv'?'\t':','},text:'',undo:[],redo:[],root:dirname(canonical),saving:false}
   try {
    if(isTableDocument(record.info)){const before=size<=50*1024*1024?await digest(canonical):undefined;await this.table.call('open',id,canonical,projectSource?.format??{delimiter:extname(canonical)==='.tsv'?'\t':undefined});Object.assign(record.info,await this.table.call('info',id));if(!record.info.readonly){const after=await digest(canonical);if(before!==after)throw new Error('El archivo cambió durante la apertura. Vuelve a abrirlo.');record.hash=after}}
    else if(view==='text'){
@@ -192,11 +194,11 @@ export class Documents {
   const table=await this.table.call<Partial<DocumentInfo>>('info',snapshotId)
   if(this.applicationClose)throw new Error(t('menu.close.busy'))
   if(this.records.has(snapshotId)||table.readonly!==true||table.dirty!==false||table.large||table.rowCount!==context.coverage.resultCount||!context.coverage.complete||context.coverage.cancelled)throw new Error(t('project.error.changed'))
-  const info:DocumentInfo={id:snapshotId,name:context.name,path:null,kind:'csv',csvView:'table',readonly:true,dirty:false,revision:table.revision??0,encoding:table.encoding??'utf8',delimiter:table.delimiter??',',headers:table.headers,hasHeader:true,rowCount:table.rowCount,analysisSubset:structuredClone(context)}
+  const info:DocumentInfo={id:snapshotId,name:context.name,path:null,kind:'csv',csvView:'table',readonly:true,locked:false,dirty:false,revision:table.revision??0,encoding:table.encoding??'utf8',delimiter:table.delimiter??',',headers:table.headers,hasHeader:true,rowCount:table.rowCount,analysisSubset:structuredClone(context)}
   this.records.set(snapshotId,{info,text:'',undo:[],redo:[],root:'',saving:false})
   return this.info(snapshotId)
  }
- private async createNow(kind:Kind,csvView:CsvView='table'){const id=randomUUID();const extension=kind==='csv'?'csv':kind==='mermaid'?'mmd':kind==='text'?'txt':'md';const r:RecordDoc={info:{id,name:`Sin título.${extension}`,path:null,kind,csvView:kind==='csv'?csvView:undefined,byteLength:kind==='csv'?0:undefined,dirty:false,readonly:false,revision:0,encoding:'utf8',delimiter:','},text:'',undo:[],redo:[],root:app.getPath('documents'),saving:false};if(isTableDocument(r.info)){await this.table.call('create',id);Object.assign(r.info,await this.table.call('info',id))}else if(kind!=='csv'){r.textFormat=defaultTextFormat;r.info.bom=false}this.records.set(id,r);return this.info(id)}
+ private async createNow(kind:Kind,csvView:CsvView='table'){const id=randomUUID();const extension=kind==='csv'?'csv':kind==='mermaid'?'mmd':kind==='text'?'txt':'md';const r:RecordDoc={info:{id,name:`Sin título.${extension}`,path:null,kind,csvView:kind==='csv'?csvView:undefined,byteLength:kind==='csv'?0:undefined,dirty:false,readonly:false,locked:false,revision:0,encoding:'utf8',delimiter:','},text:'',undo:[],redo:[],root:app.getPath('documents'),saving:false};if(isTableDocument(r.info)){await this.table.call('create',id);Object.assign(r.info,await this.table.call('info',id))}else if(kind!=='csv'){r.textFormat=defaultTextFormat;r.info.bom=false}this.records.set(id,r);return this.info(id)}
  get(id:string){const r=this.records.get(id);if(!r)throw new Error('El documento ya no está abierto.');return r}
  requireTable(id:string){const record=this.get(id);if(!isTableDocument(record.info))throw new Error(t('csvText.tableOnly'));return record}
  info(id:string){
@@ -215,16 +217,17 @@ export class Documents {
   if(!result.ok)return result
   return{ok:true,entries:result.entries,bytes:result.bytes,sha256:result.sha256}
  }
+ async setLocked(id:string,locked:boolean){return this.serial(id,async()=>{const r=this.get(id);if(r.info.locked===locked)return this.info(id);r.info.locked=locked;const document=this.info(id);this.emit({type:'changed',document});return document})}
  async syncTable(id:string){const r=this.get(id);Object.assign(r.info,await this.table.call('info',id));return this.info(id)}
  async update(id:string,text:string){this.rejectDuringReload(id);return this.serial(id,()=>this.updateNow(id,text))}
- private async updateNow(id:string,text:string){this.assertProjectEditable(id);const r=this.get(id);if(r.info.encodingPending)throw new Error(t('textEncoding.error.confirm'));if(r.info.readonly||isTableDocument(r.info))throw new Error('El documento no permite edición de texto.');checkTextSize(text,r.textFormat);if(text!==r.text){r.undo.push(r.text);while(r.undo.length>1&&(r.undo.length>100||r.undo.reduce((n,t)=>n+Buffer.byteLength(t),0)>20*1024*1024))r.undo.shift();r.redo=[];r.text=text;r.info.dirty=true;r.info.revision++;this.schedule(id)}return this.info(id)}
+ private async updateNow(id:string,text:string){this.assertContentEditable(id);const r=this.get(id);if(r.info.encodingPending)throw new Error(t('textEncoding.error.confirm'));if(r.info.readonly||isTableDocument(r.info))throw new Error('El documento no permite edición de texto.');checkTextSize(text,r.textFormat);if(text!==r.text){r.undo.push(r.text);while(r.undo.length>1&&(r.undo.length>100||r.undo.reduce((n,t)=>n+Buffer.byteLength(t),0)>20*1024*1024))r.undo.shift();r.redo=[];r.text=text;r.info.dirty=true;r.info.revision++;this.schedule(id)}return this.info(id)}
  schedule(id:string){const r=this.get(id);clearTimeout(r.timer);r.timer=setTimeout(()=>{this.checkpoint(id).catch(e=>this.emit({type:'error',message:`No se pudo guardar recuperación: ${(e as Error).message}`}))},2000)}
  checkpoint(id:string):Promise<void>{const pending=this.recoveryTasks.get(id);if(pending)return pending;const task=this.checkpointNow(id).finally(()=>this.recoveryTasks.delete(id));this.recoveryTasks.set(id,task);return task}
  private async checkpointNow(id:string){const r=this.get(id);if(!r.info.dirty||r.info.readonly)return;await mkdir(this.recoveryDir,{recursive:true,mode:0o700});const revision=r.info.revision;const data=isTableDocument(r.info)?await this.table.call<string>('checkpoint',id,{...r.info}):JSON.stringify({version:1,info:r.info,savedAt:new Date().toISOString(),snapshot:{text:r.text,...(r.textFormat?{format:r.textFormat}:{})}});await atomicWrite(join(this.recoveryDir,`${id}.json`),data);if(revision!==r.info.revision)this.schedule(id)}
  async tableEdit(id:string,edit:TableEdit){this.rejectDuringReload(id);if((edit.type==='structure'||edit.type==='range')&&this.operations.has(id))throw new Error('Espera a que termine el guardado o la edición anterior antes de preparar el cambio.');return this.serial(id,()=>this.tableEditNow(id,edit))}
- private async tableEditNow(id:string,edit:TableEdit){this.assertProjectEditable(id);this.requireTable(id);await this.table.call('edit',id,edit);await this.syncTable(id);this.schedule(id);return this.info(id)}
+ private async tableEditNow(id:string,edit:TableEdit){this.assertContentEditable(id);this.requireTable(id);await this.table.call('edit',id,edit);await this.syncTable(id);this.schedule(id);return this.info(id)}
  async calculationSource(id:string,revision:number){
-  this.assertProjectEditable(id)
+  this.assertContentEditable(id)
   const record=this.requireTable(id)
   const path=record.info.path,hash=record.hash
   if(record.info.readonly||record.info.revision!==revision)throw new Error(t('calculate.error.changed'))
@@ -260,12 +263,12 @@ export class Documents {
   })
  }
  async tableOptions(id:string,options:TableOptions){return this.reinterpret(id,()=>this.tableOptionsNow(id,options))}
- private async tableOptionsNow(id:string,options:TableOptions){this.assertProjectEditable(id);const r=this.requireTable(id);if(r.info.dirty)throw new Error('Guarda los cambios antes de cambiar cómo se interpreta el archivo.');if(!r.info.path)throw new Error('Guarda el archivo antes de cambiar su interpretación.');const initial=await stat(r.info.path);const before=initial.size<=50*1024*1024?await digest(r.info.path):undefined;if(r.hash!==undefined&&r.hash!==before)throw new Error('El archivo cambió en disco. Recárgalo antes de cambiar su interpretación.');await this.table.call('open',id,r.info.path,options);await this.syncTable(id);const after=await stat(r.info.path);if(before!==undefined?before!==await digest(r.info.path):initial.size!==after.size||initial.mtimeMs!==after.mtimeMs)throw new Error('El archivo cambió durante la lectura. Recárgalo antes de guardar.');r.hash=before;return this.info(id)}
+ private async tableOptionsNow(id:string,options:TableOptions){this.assertContentEditable(id);const r=this.requireTable(id);if(r.info.dirty)throw new Error('Guarda los cambios antes de cambiar cómo se interpreta el archivo.');if(!r.info.path)throw new Error('Guarda el archivo antes de cambiar su interpretación.');const initial=await stat(r.info.path);const before=initial.size<=50*1024*1024?await digest(r.info.path):undefined;if(r.hash!==undefined&&r.hash!==before)throw new Error('El archivo cambió en disco. Recárgalo antes de cambiar su interpretación.');await this.table.call('open',id,r.info.path,options);await this.syncTable(id);const after=await stat(r.info.path);if(before!==undefined?before!==await digest(r.info.path):initial.size!==after.size||initial.mtimeMs!==after.mtimeMs)throw new Error('El archivo cambió durante la lectura. Recárgalo antes de guardar.');r.hash=before;return this.info(id)}
  async undo(id:string,redo=false){this.rejectDuringReload(id);return this.serial(id,()=>this.undoNow(id,redo))}
- private async undoNow(id:string,redo=false){this.assertProjectEditable(id);const r=this.get(id);if(r.info.readonly)return this.info(id);if(isTableDocument(r.info)){await this.table.call('undo',id,redo);await this.syncTable(id)}else{const from=redo?r.redo:r.undo,to=redo?r.undo:r.redo;const text=from.pop();if(text===undefined)return this.info(id);to.push(r.text);r.text=text;r.info.dirty=true;r.info.revision++}this.schedule(id);return this.info(id)}
+ private async undoNow(id:string,redo=false){this.assertContentEditable(id);const r=this.get(id);if(r.info.readonly)return this.info(id);if(isTableDocument(r.info)){await this.table.call('undo',id,redo);await this.syncTable(id)}else{const from=redo?r.redo:r.undo,to=redo?r.undo:r.redo;const text=from.pop();if(text===undefined)return this.info(id);to.push(r.text);r.text=text;r.info.dirty=true;r.info.revision++}this.schedule(id);return this.info(id)}
  private async saveDestination(r:RecordDoc){if(process.env.FREYALAB_TEST==='1'&&(process.env.FREYALAB_TEST_SAVE_PATH||process.env.FREYALAB_TEST_SAVE_DIR))return process.env.FREYALAB_TEST_SAVE_PATH??join(process.env.FREYALAB_TEST_SAVE_DIR!,r.info.name.replace('Sin título','documento'));const result=await dialog.showSaveDialog(this.owner(),{title:t('dialog.save.title'),buttonLabel:t('dialog.save'),defaultPath:r.info.path??r.info.name});return result.canceled?null:result.filePath??null}
  async save(id:string,as=false){return this.serial(id,()=>this.saveNow(id,as))}
- async saveTextEncoding(id:string,encoding:TextEncoding){return this.serial(id,()=>this.saveNow(id,false,encoding))}
+ async saveTextEncoding(id:string,encoding:TextEncoding){return this.serial(id,()=>{this.assertContentEditable(id);return this.saveNow(id,false,encoding)})}
  private async copyProjectSource(r:RecordDoc){
   const path=r.info.path!,source=this.projectSources.get(path)!
   const dest=await this.saveDestination(r);if(!dest)return null
@@ -332,6 +335,7 @@ export class Documents {
 
  async locateImage(id:string,missingURL:string){return this.serial(id,()=>this.locateImageNow(id,missingURL))}
  private async locateImageNow(id:string,missingURL:string){
+  this.assertContentEditable(id)
   const r=this.get(id)
   if(r.info.kind!=='markdown')throw new Error('Buscar imágenes está disponible en documentos Markdown.')
   if(r.info.readonly)throw new Error('La muestra es de solo lectura.')
@@ -381,7 +385,7 @@ export class Documents {
  }
 
  async reload(id:string){return this.reinterpret(id,()=>this.reloadNow(id))}
- async reopenTextEncoding(id:string,encoding:TextEncoding){return this.reinterpret(id,()=>this.reloadNow(id,encoding))}
+ async reopenTextEncoding(id:string,encoding:TextEncoding){return this.reinterpret(id,()=>{this.assertContentEditable(id);return this.reloadNow(id,encoding)})}
  private async reloadNow(id:string,encoding?:TextEncoding){
   const r=this.get(id)
   if(encoding&&r.info.kind==='csv')throw new Error(t('textEncoding.error.kind'))
@@ -506,6 +510,20 @@ export class Documents {
  async allowed(path:string){for(const root of this.roots)if(await contained(root,path).catch(()=>false))return true;return this.grants.has(resolve(path))||process.env.FREYALAB_TEST==='1'}
  async recents():Promise<string[]>{try{return JSON.parse(await readFile(join(app.getPath('userData'),'recents.json'),'utf8'))}catch{return[]}}
  private async addRecent(path:string){const list=[path,...(await this.recents()).filter(p=>p!==path)].slice(0,15);await mkdir(app.getPath('userData'),{recursive:true});await atomicWrite(join(app.getPath('userData'),'recents.json'),JSON.stringify(list))}
+ // El modo de apertura no debe ocultar un borrador recuperable del mismo archivo.
+ private async hasPendingRecovery(canonical:string){
+  const files=await readdir(this.recoveryDir).catch((error:NodeJS.ErrnoException)=>{if(error.code==='ENOENT')return [];throw error})
+  for(const file of files.filter(name=>/^[a-f0-9-]+\.json$/.test(name))){
+   let source:string
+   try{source=await readFile(join(this.recoveryDir,file),'utf8')}catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')continue;throw error}
+   let data:{version?:unknown;info?:{path?:unknown}}|null
+   try{data=JSON.parse(source)}catch{continue}
+   if(data?.version!==1||typeof data.info?.path!=='string')continue
+   if(data.info.path===canonical)return true
+   try{if(await realpath(data.info.path)===canonical)return true}catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error}
+  }
+  return false
+ }
  async listRecoveries():Promise<RecoveryEntry[]>{await mkdir(this.recoveryDir,{recursive:true,mode:0o700});const entries=await readdir(this.recoveryDir);const result:RecoveryEntry[]=[];for(const f of entries.filter(f=>/^[a-f0-9-]+\.json$/.test(f))){try{const d=JSON.parse(await readFile(join(this.recoveryDir,f),'utf8'));if(d.version===1)result.push({id:f.slice(0,-5),name:d.info.name,savedAt:d.savedAt})}catch{}}return result}
  async recover(id:string){return this.serial(`recover:${id}`,()=>this.recoverNow(id))}
  private async recoverNow(id:string){

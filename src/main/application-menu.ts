@@ -4,10 +4,10 @@ import {t} from '../shared/i18n'
 import type {ProjectRecent} from '../shared/project'
 
 type Group='app'|'file'|'edit'|'search'|'view'|'mode'|'theme'|'go'|'window'|'help'|'export'|'dynamic'
-type Requirement='always'|'document'|'editable'|'saveAs'|'projectCsv'|'editing'|'textEditing'|'selection'|'markdown'|'csv'|'csvPalette'|'undo'|'redo'|'tabs'|'updates'|'recents'
+type Requirement='always'|'document'|'editable'|'save'|'content'|'markdownView'|'saveAs'|'projectCsv'|'editing'|'textEditing'|'selection'|'markdown'|'csv'|'csvPalette'|'undo'|'redo'|'tabs'|'updates'|'recents'
 type Focus='none'|'editor'|'field'|'grid'|'cell'|'sql'
 export interface ApplicationMenuContext {
- documents:readonly {id:string;name:string;kind:'markdown'|'mermaid'|'csv'|'text';readonly:boolean;dirty:boolean;projectSource?:'protected'|'closed';csvView?:'table'|'text'}[]
+ documents:readonly {id:string;name:string;kind:'markdown'|'mermaid'|'csv'|'text';readonly:boolean;locked?:boolean;dirty:boolean;projectSource?:'protected'|'closed';csvView?:'table'|'text'}[]
  recents:readonly string[];projectRecents?:readonly ProjectRecent[];projectActive?:boolean;activeId:string|null;mode:'edit'|'split'|'preview';theme:'system'|'light'|'dark';sidebar:boolean;focus:Focus;locked:boolean;development:boolean
  canUndo?:boolean;canRedo?:boolean;canEdit?:boolean;hasSelection?:boolean;inCodeMirror?:boolean;modal?:boolean;showDevTools?:boolean;updatesReady?:boolean;docxAvailable?:boolean;analysis?:'open'|'active'
 }
@@ -30,7 +30,7 @@ export const applicationCommands:readonly Command[]=[
  command('file.open','file','CommandOrControl+O','always',{separator:true}),command('file.openFolder','file','CommandOrControl+Shift+O'),
  command('file.recents','file',undefined,'always',{submenu:'recent'}),
  command('file.newProject','file'),command('file.addProjectSource','file',undefined,'projectCsv'),command('file.projectRecents','file',undefined,'always',{submenu:'projectRecent'}),
- command('file.close','file','CommandOrControl+W','document',{separator:true}),command('file.save','file','CommandOrControl+S','editable'),command('file.saveAs','file','CommandOrControl+Shift+S','saveAs'),
+ command('file.close','file','CommandOrControl+W','document',{separator:true}),command('file.save','file','CommandOrControl+S','save'),command('file.saveAs','file','CommandOrControl+Shift+S','saveAs'),
  command('file.exports','file',undefined,'editable',{submenu:'export'}),
  command('file.openRecent','dynamic'),command('file.openRecentProject','dynamic'),command('file.clearRecents','dynamic',undefined,'recents'),command('window.document','dynamic'),
  command('edit.undo','edit','CommandOrControl+Z','undo'),command('edit.redo','edit','CommandOrControl+Shift+Z','redo'),
@@ -38,9 +38,10 @@ export const applicationCommands:readonly Command[]=[
  command('edit.pastePlain','edit','CommandOrControl+Alt+Shift+V','textEditing'),command('edit.selectAll','edit','CommandOrControl+A','selection'),
  command('edit.commandPalette','edit','CommandOrControl+K','csvPalette'),
  command('edit.search','edit',undefined,'document',{separator:true,submenu:'search'}),
- command('search.document','search','CommandOrControl+F','document'),command('search.replace','search','CommandOrControl+Shift+F','editable'),command('search.folder','search'),
- command('view.mode','view',undefined,'markdown',{submenu:'mode'}),
- command('view.mode.edit','mode',undefined,'markdown'),command('view.mode.split','mode',undefined,'markdown'),command('view.mode.preview','mode',undefined,'markdown'),
+ command('search.document','search','CommandOrControl+F','document'),command('search.replace','search','CommandOrControl+Shift+F','content'),command('search.folder','search'),
+ command('view.reading','view',undefined,'document'),
+ command('view.mode','view',undefined,'markdownView',{submenu:'mode'}),
+ command('view.mode.edit','mode',undefined,'markdownView'),command('view.mode.split','mode',undefined,'markdownView'),command('view.mode.preview','mode',undefined,'markdownView'),
  command('view.sidebar','view','CommandOrControl+B'),command('view.outline','view',undefined,'markdown'),
  command('view.theme','view',undefined,'always',{submenu:'theme'}),
  command('view.theme.system','theme'),command('view.theme.light','theme'),command('view.theme.dark','theme'),
@@ -65,16 +66,19 @@ function enabled(requirement:Requirement,context:ApplicationMenuContext):boolean
  switch(requirement){
   case'document':return !!document
   case'editable':return context.analysis!=='active'&&!!document&&!document.readonly
+  case'save':return enabled('editable',context)&&(!document?.locked||!!document.dirty)
+  case'content':return enabled('editable',context)&&!document?.locked
+  case'markdownView':return document?.kind==='markdown'&&!document.locked
   case'saveAs':return context.analysis!=='active'&&!!document&&(!document.readonly||document.projectSource==='protected')
   case'projectCsv':return context.analysis!=='active'&&!!context.projectActive&&document?.kind==='csv'&&!document.projectSource
-  case'editing':return !(document?.kind==='markdown'&&context.focus==='editor'&&(context.mode==='preview'||context.inCodeMirror===false))&&editing&&context.canEdit!==false&&(context.focus==='field'||context.focus==='sql'||!document?.readonly)
+  case'editing':return !(document?.kind==='markdown'&&context.focus==='editor'&&(context.mode==='preview'||context.inCodeMirror===false))&&editing&&context.canEdit!==false&&(context.focus==='field'||context.focus==='sql'||!document?.readonly&&!document?.locked)
   case'textEditing':return context.focus!=='grid'&&enabled('editing',context)
   case'selection':return editing
   case'markdown':return document?.kind==='markdown'
   case'csvPalette':return context.analysis!=='active'&&document?.kind==='csv'
   case'csv':return context.analysis!=='active'&&document?.kind==='csv'&&document.csvView!=='text'
-  case'undo':return editing&&context.canEdit!==false&&(context.focus==='field'||context.focus==='sql'||!document?.readonly)&&(context.canUndo??(['field','cell','sql','grid'].includes(context.focus)))
-  case'redo':return editing&&context.canEdit!==false&&(context.focus==='field'||context.focus==='sql'||!document?.readonly)&&(context.canRedo??(['field','cell','sql','grid'].includes(context.focus)))
+  case'undo':return editing&&context.canEdit!==false&&(context.focus==='field'||context.focus==='sql'||!document?.readonly&&!document?.locked)&&(context.canUndo??(['field','cell','sql','grid'].includes(context.focus)))
+  case'redo':return editing&&context.canEdit!==false&&(context.focus==='field'||context.focus==='sql'||!document?.readonly&&!document?.locked)&&(context.canRedo??(['field','cell','sql','grid'].includes(context.focus)))
   case'tabs':return context.documents.length>1||!!context.analysis
   case'updates':return !!context.updatesReady
   case'recents':return context.recents.length>0
@@ -121,6 +125,7 @@ export function applicationMenu(context:ApplicationMenuContext,dispatch:(id:stri
   if(definition.group==='mode'){result.type='radio';result.checked=definition.id===`view.mode.${context.mode}`}
   if(definition.group==='theme'){result.type='radio';result.checked=definition.id===`view.theme.${context.theme}`}
   if(definition.id==='view.sidebar'){result.type='checkbox';result.checked=context.sidebar}
+  if(definition.id==='view.reading'){result.type='checkbox';result.checked=!!active(context)?.locked}
   return result
  }
  function group(name:Group){

@@ -167,12 +167,12 @@ async function pickFolder(newProject=false){
  const result=await dialog.showOpenDialog(window!,{title:t(newProject?'project.pickFolder':'dialog.folder.title'),buttonLabel:t('dialog.open.button'),properties:newProject?['openDirectory','createDirectory']:['openDirectory']})
  return result.canceled?null:result.filePaths[0]??null
 }
-async function openPaths(paths:string[]){const result=[];for(const p of paths){if(!await docs.allowed(p))throw new Error('Abre el archivo desde el selector o arrástralo a la ventana.');if(basename(p)===projectFile){await openProjectFolder(dirname(p));continue}const document=await docs.open(p);result.push(document);window?.webContents.send('freya:event',{type:'opened',document})}return result}
+async function openPaths(paths:string[],fromSystem=false){const result=[];for(const p of paths){if(!await docs.allowed(p))throw new Error('Abre el archivo desde el selector o arrástralo a la ventana.');if(basename(p)===projectFile){await openProjectFolder(dirname(p));continue}const document=await docs.open(p,undefined,fromSystem&&(await settings.get()).values.abrirDesdeSistema==='leer');result.push(document);window?.webContents.send('freya:event',{type:'opened',document})}return result}
 function assertSender(event:Electron.IpcMainInvokeEvent|Electron.IpcMainEvent){if(!window||event.sender!==window.webContents||event.senderFrame!==window.webContents.mainFrame)throw new Error('Origen no autorizado.')}
 function applicationContext():ApplicationMenuContext {
  const documents=docs?[...docs.records.keys()].map(key=>{
-  const{id,name,kind,readonly,dirty,csvView,projectSource}=docs.info(key)
-  return{id,name,kind,readonly,dirty,projectSource,...(kind==='csv'?{csvView:csvView??'table'}:{})}
+  const{id,name,kind,readonly,locked,dirty,csvView,projectSource}=docs.info(key)
+  return{id,name,kind,readonly,locked,dirty,projectSource,...(kind==='csv'?{csvView:csvView??'table'}:{})}
  }):[]
  return{...menuState,documents,recents:menuRecents,projectRecents:menuProjectRecents,projectActive:!!projects.active&&!projects.active.readonly,theme:menuSettings.values.tema,sidebar:menuSettings.values.barraLateral.visible,development:!app.isPackaged,showDevTools:menuSettings.values.avanzado.herramientasDeDesarrollo,updatesReady:true,docxAvailable:menuPandocAvailable}
 }
@@ -197,7 +197,7 @@ async function dispatchApplicationCommand(id:string,argument?:string|number,rece
  }
  if(id==='window.zoom'){if(target.isMaximized())target.unmaximize();else target.maximize();return}
  const context=applicationContext(),document=context.documents.find(document=>document.id===context.activeId)
- const nonce=nativeEdits.issue(target.webContents.id,id,context.canEdit!==false&&(context.focus==='field'||context.focus==='sql'||!document?.readonly))
+ const nonce=nativeEdits.issue(target.webContents.id,id,context.canEdit!==false&&(context.focus==='field'||context.focus==='sql'||!document?.readonly&&!document?.locked))
  target.webContents.send('freya:command',{...command,...(nonce?{nonce}:{})})
 }
 function changedSettings(state:SettingsState,explicitLanguage=false):SettingsState {
@@ -328,6 +328,7 @@ async function handle(operation:string,args:unknown[]){
  case'cancelTagList':return docs.cancelTagList()
  case'documents':return[...docs.records.keys()].map(key=>docs.info(key))
  case'bibliography':return docs.bibliography(id.parse(a),text.parse(b))
+ case'setLocked':{const[documentId,locked]=z.tuple([id,z.boolean()]).parse(args);return docs.setLocked(documentId,locked)}
  case'update':return docs.update(id.parse(a),text.parse(b))
  case'save':return docs.save(id.parse(a),z.boolean().optional().parse(b))
  case'close':{const key=id.parse(a),closed=await docs.close(key);if(closed)analytics.forget(key);return closed}
@@ -378,7 +379,7 @@ function openSystemPaths(paths:string[],focus=false){
  if(quitting)return
  if(!docs||closingWindow){waiting.push(...paths);return}
  for(const path of paths)docs.grants.add(resolve(path))
- void createApplicationWindow().then(target=>{if(focus){target.show();target.focus()}return openPaths(paths)}).then(()=>refreshMenuRecents()).catch(error=>{try{window?.webContents.send('freya:event',{type:'error',message:error.message})}catch{}})
+ void createApplicationWindow().then(target=>{if(focus){target.show();target.focus()}return openPaths(paths,true)}).then(()=>refreshMenuRecents()).catch(error=>{try{window?.webContents.send('freya:event',{type:'error',message:error.message})}catch{}})
 }
 function resumeSystemPaths(){if(!quitting&&!closingWindow&&waiting.length)openSystemPaths(waiting.splice(0),true)}
 app.on('open-file',(event,path)=>{event.preventDefault();openSystemPaths([path])})
@@ -418,7 +419,7 @@ app.whenReady().then(async()=>{
  await refreshMenuRecents();await createApplicationWindow()
  void updates.startup().then(async result=>{changedSettings(await settings.get());if(result)window?.webContents.send('freya:event',{type:'updates',update:result})}).catch(()=>{})
  const initial=process.env.FREYALAB_TEST==='1'&&process.env.FREYALAB_TEST_OPEN?JSON.parse(process.env.FREYALAB_TEST_OPEN):process.argv.slice(1).filter(p=>/\.(md|markdown|csv|tsv|mmd|mermaid|txt)$/i.test(p))
- for(const p of [...waiting.splice(0),...initial]){docs.grants.add(resolve(p));await openPaths([p]).catch(e=>window?.webContents.send('freya:event',{type:'error',message:e.message}))}
+ for(const p of [...waiting.splice(0),...initial]){docs.grants.add(resolve(p));await openPaths([p],true).catch(e=>window?.webContents.send('freya:event',{type:'error',message:e.message}))}
  await refreshMenuRecents()
 }).catch(e=>{console.error(e);app.exit(1)})
 async function createApplicationWindow():Promise<BrowserWindow>{
