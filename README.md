@@ -56,9 +56,24 @@ La [evaluación del ecosistema open source](docs/OPEN-SOURCE-ECOSYSTEM.md) docum
 
 ## Descargas y compatibilidad
 
+![Mac con chip Apple M1, M2, M3, M4 o M5: descarga el archivo que termina en mac-apple-silicon.dmg. Mac con procesador Intel: descarga el que termina en mac-intel.dmg. Para saberlo, abre el menú Apple y elige Acerca de este Mac.](docs/design/descarga-que-mac-tengo.svg)
+
+| Tu Mac dice en «Acerca de este Mac» | Descarga |
+|---|---|
+| Chip: Apple M1, M2, M3, M4 o M5 | `…-mac-apple-silicon.dmg` |
+| Procesador: Intel | `…-mac-intel.dmg` |
+| Windows 11 | `…-win-x64.exe` |
+| Ubuntu 24.04 | `…-linux-amd64.deb` o `…-linux-x86_64.AppImage` |
+
+Los nombres de la tabla se usarán en las próximas versiones. La [alpha.4 ya publicada](https://github.com/ruzer/freyalab/releases/tag/v0.1.0-alpha.4) conserva sus archivos: `FreyaLab-0.1.0-alpha.4-mac-arm64.dmg` para Apple silicon y `FreyaLab-0.1.0-alpha.4-mac-x64.dmg` para Intel.
+
 Las descargas se publican como **prereleases** en [GitHub Releases](https://github.com/ruzer/freyalab/releases) únicamente después de los controles documentados. Si no hay prerelease, todavía no existe una alfa publicada.
 
-Objetivos iniciales: macOS 14+ (Apple silicon e Intel), Windows 11 x64 y Ubuntu 24.04 x64. Los binarios de alfa no llevan firma comercial ni notarización. El sistema puede mostrar advertencias; no se recomienda desactivar protecciones del equipo. Las actualizaciones son manuales. Consulta [distribución](docs/DISTRIBUTION.md).
+Objetivos iniciales: macOS 14+ (Apple silicon e Intel), Windows 11 x64 y Ubuntu 24.04 x64.
+
+**Firma de la alpha.4 publicada (desde el 2026-12-17):** Los DMG de macOS están firmados con Developer ID y notarizados por Apple. El instalador de Windows y los paquetes de Linux no tienen firma comercial y SmartScreen puede advertirlo.
+
+Conserva las protecciones del equipo. Las actualizaciones son manuales. Consulta [distribución](docs/DISTRIBUTION.md).
 
 ## Seguridad, datos y contribución
 
