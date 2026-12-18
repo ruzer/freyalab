@@ -1,0 +1,14 @@
+[
+  {
+    "artifact": "FreyaLab-0.1.0-alpha.4-mac-apple-silicon.dmg",
+    "volume": "FreyaLab 0.1.0-alpha.4 (Apple silicon)",
+    "sha256": "08a9e891c10bb37f889dd85a063dc85650d2f7b2863595cf347f52309fe69a93",
+    "bytes": 224063507
+  },
+  {
+    "artifact": "FreyaLab-0.1.0-alpha.4-mac-intel.dmg",
+    "volume": "FreyaLab 0.1.0-alpha.4 (Intel)",
+    "sha256": "989c7deab1d6480eb5262751b36c24deb22adec652726ccb2b97d940be197948",
+    "bytes": 230944896
+  }
+]

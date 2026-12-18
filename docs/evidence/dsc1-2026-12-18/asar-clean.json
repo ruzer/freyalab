@@ -1,0 +1,38 @@
+[
+  {
+    "directory": "mac",
+    "entries": 17555,
+    "modules": [
+      {
+        "name": "chokidar",
+        "present": true
+      },
+      {
+        "name": "csv-parse",
+        "present": true
+      },
+      {
+        "name": "zod",
+        "present": true
+      }
+    ]
+  },
+  {
+    "directory": "mac-arm64",
+    "entries": 17555,
+    "modules": [
+      {
+        "name": "chokidar",
+        "present": true
+      },
+      {
+        "name": "csv-parse",
+        "present": true
+      },
+      {
+        "name": "zod",
+        "present": true
+      }
+    ]
+  }
+]

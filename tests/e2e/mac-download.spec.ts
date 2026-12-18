@@ -28,6 +28,9 @@ async function minimumContrast(locator:Locator){
   }))
  })
 }
+async function settled(locator:Locator){
+ await expect.poll(()=>locator.evaluate(node=>node.getAnimations({subtree:true}).filter(animation=>animation.pending||animation.playState==='running').length)).toBe(0)
+}
 async function withinViewport(locator:Locator){
  expect(await locator.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBe(true)
  const box=await locator.boundingBox();expect(box).not.toBeNull()
@@ -51,7 +54,7 @@ test('DSC-1 · Rosetta permite editar y respeta tres Ahora no entre arranques',a
  await expect.poll(()=>page.evaluate(()=>window.freya.documents())).toMatchObject([{text:'DOCUMENTO_EDITABLE_CON_AVISO_ROSETTA'}])
  expect((await page.evaluate(()=>window.freya.settings())).values.avisosIntelPospuestos).toBe(0)
  for(let count=1;count<=3;count++){
-  await notice().getByRole('button',{name:'Ahora no',exact:true}).click();await expect(notice()).toHaveCount(0)
+  const later=notice().getByRole('button',{name:'Ahora no',exact:true});if(count===1)await later.press('Enter');else await later.click();await expect(notice()).toHaveCount(0)
   await expect.poll(async()=>(await page.evaluate(()=>window.freya.settings())).values.avisosIntelPospuestos).toBe(count)
   if(count===1){
    await page.reload();await page.waitForFunction(()=>!!window.freya)
@@ -88,10 +91,10 @@ test('DSC-1 · los tres caminos abren la página de esta versión sin descargar'
  const info=await page.evaluate(()=>window.freya.appInfo()),releaseUrl=`https://github.com/ruzer/freyalab/releases/tag/v${info.version}`
  expect(info).toMatchObject({platform:'darwin',arch:'x64',translated:true})
  await app!.evaluate(({shell})=>{const state=globalThis as typeof globalThis&{__dsc1Links?:string[]};state.__dsc1Links=[];shell.openExternal=async url=>{state.__dsc1Links!.push(url)}})
- await notice().getByRole('button',{name:downloadName,exact:true}).click()
+ await notice().getByRole('button',{name:downloadName,exact:true}).press('Enter')
  await runApplicationMenu(app!,'app.about')
  const about=page.getByRole('dialog',{name:'Acerca de FreyaLab',exact:true}),architectureLink=about.getByRole('link',{name:'descarga la versión para Apple silicon',exact:true})
- await expect(architectureLink).toHaveAttribute('href',releaseUrl);await architectureLink.click()
+ await expect(architectureLink).toHaveAttribute('href',releaseUrl);await architectureLink.press('Enter')
  await about.getByRole('button',{name:'Notas de la versión',exact:true}).click()
  await expect.poll(()=>app!.evaluate(()=>(globalThis as typeof globalThis&{__dsc1Links?:string[]}).__dsc1Links)).toEqual([releaseUrl,releaseUrl,releaseUrl])
 })
@@ -115,12 +118,14 @@ test('DSC-1 · franja y Acerca de caben y conservan contraste en es, en y en-XA'
   for(const theme of ['light','dark'] as const){
    await page.evaluate(theme=>window.freya.setSettings({tema:theme}),theme)
    await expect.poll(()=>page.locator('html').evaluate(node=>node.classList.contains('dark'))).toBe(theme==='dark')
-   await expect(notice()).toBeVisible();await withinViewport(notice())
+   await expect(notice()).toBeVisible();await withinViewport(notice());await settled(notice())
+   await expect.poll(()=>minimumContrast(notice())).toBeGreaterThanOrEqual(4.5)
    const noticeContrast=await minimumContrast(notice());expect(noticeContrast).toBeGreaterThanOrEqual(4.5)
    reports.push({locale,theme,surface:'notice',minimum:noticeContrast})
    await page.screenshot({path:directory?join(directory,`dsc1-${locale}-${theme}-rosetta-1280x720.png`):test.info().outputPath(`dsc1-${locale}-${theme}-rosetta-1280x720.png`),animations:'disabled'})
    await runApplicationMenu(app!,'app.about');const about=page.getByRole('dialog')
-   await expect(about).toBeVisible();await withinViewport(about)
+   await expect(about).toBeVisible();await expect(about.locator('[data-info="arch"]')).toBeVisible();await withinViewport(about);await settled(about)
+   await expect.poll(()=>minimumContrast(about)).toBeGreaterThanOrEqual(4.5)
    const aboutContrast=await minimumContrast(about);expect(aboutContrast).toBeGreaterThanOrEqual(4.5)
    reports.push({locale,theme,surface:'about',minimum:aboutContrast})
    if(locale==='en')await expect(about.locator('[data-info="arch"]')).toHaveText('Intel (x64) with Rosetta: download the Apple silicon version')

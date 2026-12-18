@@ -1,0 +1,168 @@
+{
+  "recordedAt": "2026-12-18T18:13:18.610Z",
+  "executable": "/Users/ruzer/.codex/worktrees/dsc1-descarga-correcta/freyalab/release/mac/FreyaLab.app/Contents/MacOS/FreyaLab",
+  "folder": "/private/tmp/freyalab-dsc1-evidence/rosetta-without-notice/run-6F9pF1",
+  "fixtureRows": 8,
+  "fixtureSha256": "ac8c93eb2ea66ce1b079da1e2998a3614fba4caba90456e66dfd57043dddad16",
+  "noticeDismissals": 3,
+  "timings": {
+    "launchMs": 37023.371416,
+    "startupUiReadyMs": 42160.819916,
+    "openCsvMs": 6151.35125,
+    "createClickCallMs": 308.48387500000536,
+    "observedCompletionOrLimitMs": 27532.314833000004,
+    "rendererClickToSvgMs": 24547.100000023842,
+    "rendererClickToCompleteMs": 24561.19999998808
+  },
+  "stages": [
+    {
+      "stage": "launch-returned",
+      "elapsedMs": 37023.398958000005
+    },
+    {
+      "stage": "native-x64-translated-with-notice-disabled",
+      "elapsedMs": 43840.369583,
+      "runtime": {
+        "arch": "x64",
+        "platform": "darwin",
+        "runningUnderARM64Translation": true
+      },
+      "application": {
+        "version": "0.1.0-alpha.4",
+        "build": "c2221bd",
+        "channel": "alpha",
+        "electron": "44.9.2",
+        "chromium": "152.0.7977.167",
+        "node": "24.22.0",
+        "platform": "darwin",
+        "arch": "x64",
+        "translated": true,
+        "language": "es"
+      },
+      "noticeCount": 0
+    },
+    {
+      "stage": "csv-ready",
+      "elapsedMs": 49992.423833
+    },
+    {
+      "stage": "before-create",
+      "elapsedMs": 55376.797083000005,
+      "noticeCount": 0
+    },
+    {
+      "stage": "create-dispatched",
+      "elapsedMs": 55695.1975,
+      "createClickCallMs": 308.48387500000536
+    },
+    {
+      "stage": "captured-15s",
+      "elapsedMs": 71170.076125,
+      "requestedMs": 14999.863458,
+      "svgPaths": 0
+    },
+    {
+      "stage": "observation-finished",
+      "elapsedMs": 84678.996291,
+      "outcome": "complete",
+      "timings": {
+        "launchMs": 37023.371416,
+        "startupUiReadyMs": 42160.819916,
+        "openCsvMs": 6151.35125,
+        "createClickCallMs": 308.48387500000536,
+        "observedCompletionOrLimitMs": 27532.314833000004,
+        "rendererClickToSvgMs": 24547.100000023842,
+        "rendererClickToCompleteMs": 24561.19999998808
+      },
+      "originalUnchanged": true
+    }
+  ],
+  "pageErrors": [],
+  "application": {
+    "version": "0.1.0-alpha.4",
+    "build": "c2221bd",
+    "channel": "alpha",
+    "electron": "44.9.2",
+    "chromium": "152.0.7977.167",
+    "node": "24.22.0",
+    "platform": "darwin",
+    "arch": "x64",
+    "translated": true,
+    "language": "es"
+  },
+  "runtime": {
+    "arch": "x64",
+    "platform": "darwin",
+    "runningUnderARM64Translation": true
+  },
+  "state15": {
+    "requestedMs": 14999.863458,
+    "finishedMs": 15783.37616600001,
+    "state": {
+      "label": "state-at-15s",
+      "rendererPerfNow": 34952.700000047684,
+      "noticeCount": 0,
+      "svgPaths": 0,
+      "resultAnnouncement": "Preparando motor local",
+      "panelText": "Campos y zonas Campos⇄ IntercambiarLimpiar todo   Categoría       ✓Región ⋯      Canal ⋯      Descuento  Parece un monto o un porcentaje ⋯Número     Ventas ⋯ Organiza tu análisis Haz clic en un campo para añadirlo Filas Región  × Columnas VacíaValores Filas del archivo CuentaCuenta distintosSumaPromedioMínimoMáximoMediana × Por ahora un valor a la vezFiltros  Vacía  Ajustes del gráficoOpciones del gráfico Datos incluidos Documento completoVista filtrada actual    Usar valores como Nombres o códigosNúmeros para resumir Orden Menor valor primeroMayor valor primero   Configuraciones guardadas Guarda los ejes, cálculos, series y filtros en este equipo. No guarda filas ni resultados. Puedes reutilizarlos con las mismas columnas, en el mismo orden. Nombre  Guardar configuración Recuperar Elige una configuración… Aplicar configuración Eliminar configuración elegida Actualizar biblioteca    Biblioteca actualizada.   Cuenta de Filas del archivo por Región  ⓘFuente: ventas.csv. Los gráficos no modifican el CSV. Elige qué comparar y qué datos incluir. Agrupar por reúne las filas que tienen el mismo texto. El conteo indica cuántas hay en cada grupo. Incluye todas las filas y los cambios pendientes, aunque la tabla tenga filtros activos.      Preparando motor local       Número de filas por Región · Documento completo. Eje X: Región. Eje Y: Número de filas.  Ver consultaLímites de análisis: 256 MiB por fuente, dos millones de filas, 200 columnas y ocho millones de celdas. Números aproximados con punto decimal; se omiten vacíos, valores inválidos y magnitudes mayores que 9 007 199 254 740 991. Las categorías siguen siendo texto exacto; etiquetas largas se abrevian visualmente. No conviertas identificadores a medidas. El CSV conserva su contenido. Los resultados se invalidan al cambiar datos u opciones.WITH raw AS (SELECT row_number() OVER () AS fila, \"Región\" AS x, NULL AS y FROM datos), base AS (SELECT *, CASE WHEN regexp_full_match(TRIM(x), '[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?') AND ABS(TRY_CAST(x AS DOUBLE)) <= 9007199254740991 THEN TRY_CAST(x AS DOUBLE) END AS nx, CASE WHEN regexp_full_match(TRIM(y), '[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?') AND ABS(TRY_CAST(y AS DOUBLE)) <= 9007199254740991 THEN TRY_CAST(y AS DOUBLE) END AS ny FROM raw), points AS (SELECT x, COUNT(*) AS value FROM base GROUP BY x), stats AS (SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE TRUE) AS usable FROM base) SELECT stats.total, stats.usable, (SELECT COUNT(*) FROM points) AS points, p.present, p.x, p.value FROM stats LEFT JOIN (SELECT *, 1 AS present FROM points) p ON TRUE ORDER BY p.value ASC NULLS LAST, p.x ASC NULLS FIRST LIMIT 101;  Preparando motor local Preparando motor local Resultado actualizado: 0 grupos   Cancelar gráfico      Barras(recomendado)LíneasNecesita un campo numérico o de fecha en Filas y un campo numérico en ValoresDispersiónNecesita dos campos numéricosHistogramaNecesita un campo numérico en ValoresMapa de calorNecesita un campo en Filas y otro en ColumnasCajaNecesita un campo numérico en Valores y un campo para Filas  Sugerido: cuenta cuántas filas hay por «Región».",
+      "probe": {
+        "clickAt": 20064.30000001192,
+        "firstSvgAt": null,
+        "completeAt": null
+      }
+    }
+  },
+  "outcome": "complete",
+  "final": {
+    "requestedMs": 27532.318250000004,
+    "finishedMs": 27643.401707999998,
+    "state": {
+      "label": "state-final",
+      "rendererPerfNow": 47489.40000003576,
+      "noticeCount": 0,
+      "svgPaths": 8,
+      "resultAnnouncement": "Resultado actualizado: 4 grupos",
+      "panelText": "Campos y zonas Campos⇄ IntercambiarLimpiar todo   Categoría       ✓Región ⋯      Canal ⋯      Descuento  Parece un monto o un porcentaje ⋯Número     Ventas ⋯ Organiza tu análisis Haz clic en un campo para añadirlo Filas Región  × Columnas VacíaValores Filas del archivo CuentaCuenta distintosSumaPromedioMínimoMáximoMediana × Por ahora un valor a la vezFiltros  Vacía  Ajustes del gráficoOpciones del gráfico Datos incluidos Documento completoVista filtrada actual    Usar valores como Nombres o códigosNúmeros para resumir Orden Menor valor primeroMayor valor primero    Reducir gráficoAmpliar gráficoAjustar gráfico Configuraciones guardadas Guarda los ejes, cálculos, series y filtros en este equipo. No guarda filas ni resultados. Puedes reutilizarlos con las mismas columnas, en el mismo orden. Nombre  Guardar configuración Recuperar Elige una configuración… Aplicar configuración Eliminar configuración elegida Actualizar biblioteca    Biblioteca actualizada.   Cuenta de Filas del archivo por Región  ⓘFuente: ventas.csv. Los gráficos no modifican el CSV. Elige qué comparar y qué datos incluir. Agrupar por reúne las filas que tienen el mismo texto. El conteo indica cuántas hay en cada grupo. Incluye todas las filas y los cambios pendientes, aunque la tabla tenga filtros activos.      Gráfico listo. El archivo no se ha modificado. Documento completo · 8 filas · 8 utilizables · 8 filas · 8 utilizables · 0 omitidas del cálculo · 4 de 4 elementos ventas.csv · Revisión 0, cambios pendientes incluidos ventas.csv · Documento completo · Revisión 0, cambios pendientes incluidos · 8 filas · 8 utilizables · 0 omitidas del cálculo · 4 de 4 elementos.    Número de filas por Región · Documento completo. Eje X: Región. Eje Y: Número de filas.  Datos del gráfico: tabla accesibleBarras · valores usados para dibujar; páginas de 50Eje X / categoríaValor / medianaCentro2Norte2Oeste2Sur2Datos anterioresPágina 1 de 1Datos siguientes Ver consultaLímites de análisis: 256 MiB por fuente, dos millones de filas, 200 columnas y ocho millones de celdas. Números aproximados con punto decimal; se omiten vacíos, valores inválidos y magnitudes mayores que 9 007 199 254 740 991. Las categorías siguen siendo texto exacto; etiquetas largas se abrevian visualmente. No conviertas identificadores a medidas. El CSV conserva su contenido. Los resultados se invalidan al cambiar datos u opciones.WITH raw AS (SELECT row_number() OVER () AS fila, \"Región\" AS x, NULL AS y FROM datos), base AS (SELECT *, CASE WHEN regexp_full_match(TRIM(x), '[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?') AND ABS(TRY_CAST(x AS DOUBLE)) <= 9007199254740991 THEN TRY_CAST(x AS DOUBLE) END AS nx, CASE WHEN regexp_full_match(TRIM(y), '[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?') AND ABS(TRY_CAST(y AS DOUBLE)) <= 9007199254740991 THEN TRY_CAST(y AS DOUBLE) END AS ny FROM raw), points AS (SELECT x, COUNT(*) AS value FROM base GROUP BY x), stats AS (SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE TRUE) AS usable FROM base) SELECT stats.total, stats.usable, (SELECT COUNT(*) FROM points) AS points, p.present, p.x, p.value FROM stats LEFT JOIN (SELECT *, 1 AS present FROM points) p ON TRUE ORDER BY p.value ASC NULLS LAST, p.x ASC NULLS FIRST LIMIT 101;  8 filas · 4 grupos Resultado actualizado: 4 grupos Resultado actualizado: 0 grupos         Barras(recomendado)LíneasNecesita un campo numérico o de fecha en Filas y un campo numérico en ValoresDispersiónNecesita dos campos numéricosHistogramaNecesita un campo numérico en ValoresMapa de calorNecesita un campo en Filas y otro en ColumnasCajaNecesita un campo numérico en Valores y un campo para Filas  Sugerido: cuenta cuántas filas hay por «Región».    Número de filasRegión012CentroNorteOesteSur2222  Resumen de datos4 de 4 grupos en esta página RegiónNúmero de filas% del totalCentro225 %Norte225 %Oeste225 %Sur225 %Total8100 %",
+      "probe": {
+        "clickAt": 20064.30000001192,
+        "firstSvgAt": 44611.40000003576,
+        "completeAt": 44625.5
+      }
+    }
+  },
+  "originalUnchanged": true,
+  "settings": {
+    "values": {
+      "version": 1,
+      "idioma": "sistema",
+      "tema": "system",
+      "decimalesAnalisis": "auto",
+      "avisosIntelPospuestos": 3,
+      "barraLateral": {
+        "visible": true,
+        "ancho": 240,
+        "pestana": "files"
+      },
+      "markdown": {
+        "modoInicial": "split"
+      },
+      "editor": {
+        "tabIndents": false,
+        "indent": 2,
+        "csvColumnColors": true
+      },
+      "division": 50,
+      "actualizaciones": {
+        "buscarAlIniciar": false,
+        "ultimaComprobacion": null,
+        "versionesOmitidas": []
+      },
+      "avanzado": {
+        "herramientasDeDesarrollo": false
+      }
+    },
+    "readonly": false,
+    "migrationPending": false
+  },
+  "elapsedMs": 86079.763375
+}

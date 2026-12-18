@@ -1,0 +1,74 @@
+[
+  {
+    "locale": "es",
+    "theme": "light",
+    "surface": "notice",
+    "minimum": 13.65530438837685
+  },
+  {
+    "locale": "es",
+    "theme": "light",
+    "surface": "about",
+    "minimum": 4.6318580311890605
+  },
+  {
+    "locale": "es",
+    "theme": "dark",
+    "surface": "notice",
+    "minimum": 12.65036310287001
+  },
+  {
+    "locale": "es",
+    "theme": "dark",
+    "surface": "about",
+    "minimum": 4.8417067395792115
+  },
+  {
+    "locale": "en",
+    "theme": "light",
+    "surface": "notice",
+    "minimum": 13.65530438837685
+  },
+  {
+    "locale": "en",
+    "theme": "light",
+    "surface": "about",
+    "minimum": 4.6318580311890605
+  },
+  {
+    "locale": "en",
+    "theme": "dark",
+    "surface": "notice",
+    "minimum": 12.65036310287001
+  },
+  {
+    "locale": "en",
+    "theme": "dark",
+    "surface": "about",
+    "minimum": 4.8417067395792115
+  },
+  {
+    "locale": "en-XA",
+    "theme": "light",
+    "surface": "notice",
+    "minimum": 13.65530438837685
+  },
+  {
+    "locale": "en-XA",
+    "theme": "light",
+    "surface": "about",
+    "minimum": 4.6318580311890605
+  },
+  {
+    "locale": "en-XA",
+    "theme": "dark",
+    "surface": "notice",
+    "minimum": 12.65036310287001
+  },
+  {
+    "locale": "en-XA",
+    "theme": "dark",
+    "surface": "about",
+    "minimum": 4.8417067395792115
+  }
+]
