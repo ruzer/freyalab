@@ -1,0 +1,106 @@
+PR #239, head 776aa89c1268abb8a10d4cf24e8705dedd13a028
+CI run 50340756026, attempt 1, job 155293133655
+Fuente: gh run view 50340756026 --repo ruzer/freyalab --job 155293133655 --log
+Fragmentos conservados del log del trabajo; números a la izquierda son líneas del log descargado.
+
+--- líneas 1097–1137 ---
+1097: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:00.4720430Z   ✓  512 [csv] › tests/e2e/structure.spec.ts:345:1 › transformaciones: el menú abre durante la paginación, con ratón y teclado, sin cambiar el rango ni los datos (7.5s)
+1098: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:00.7630680Z 
+1099: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:00.7849860Z 
+1100: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:00.8722670Z   1) [csv] › tests/e2e/charts.spec.ts:399:1 › resultados exportados: cancelación por teclado durante lectura real permite reintentar sin archivos parciales 
+1101: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:00.8831150Z 
+1102: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:00.8947470Z     Error: expect(locator).toHaveText(expected) failed
+1103: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:00.8949380Z 
+1104: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:00.9060660Z     Locator: locator('.analysis-workspace:not([hidden])').locator('.charts-panel').locator('.chart-result>.result-announcement')
+1105: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:00.9179000Z     Expected pattern: /^Resultado actualizado: .* grupos$/
+1106: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:00.9329760Z     Received string:  "Cargando los datos"
+1107: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:00.9449400Z     Timeout: 15000ms
+1108: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:00.9553170Z 
+1109: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:00.9664760Z     Call log:
+1110: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:00.9862830Z       - Expect "toHaveText" locator('.analysis-workspace:not([hidden])').locator('.charts-panel').locator('.chart-result>.result-announcement') with timeout 15000ms
+1111: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:00.9969190Z       - waiting for locator('.analysis-workspace:not([hidden])').locator('.charts-panel').locator('.chart-result>.result-announcement')
+1112: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.0230990Z         11 × locator resolved to <p role="status" aria-live="polite" aria-atomic="true" class="sr-only result-announcement svelte-1wo6u31">Preparando motor local</p>
+1113: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.0411130Z            - unexpected value "Preparando motor local"
+1114: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.0620230Z         5 × locator resolved to <p role="status" aria-live="polite" aria-atomic="true" class="sr-only result-announcement svelte-1wo6u31">Cargando los datos</p>
+1115: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.0755050Z           - unexpected value "Cargando los datos"
+1116: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.0946030Z         - locator resolved to <p role="status" aria-live="polite" aria-atomic="true" class="sr-only result-announcement svelte-1wo6u31">Ejecutando la consulta</p>
+1117: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.1276540Z         - unexpected value "Ejecutando la consulta"
+1118: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.1391890Z         13 × locator resolved to <p role="status" aria-live="polite" aria-atomic="true" class="sr-only result-announcement svelte-1wo6u31">Preparando motor local</p>
+1119: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.1503870Z            - unexpected value "Preparando motor local"
+1120: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.1611910Z         2 × locator resolved to <p role="status" aria-live="polite" aria-atomic="true" class="sr-only result-announcement svelte-1wo6u31">Cargando los datos</p>
+1121: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.1715470Z           - unexpected value "Cargando los datos"
+1122: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.2032170Z 
+1123: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.2136740Z 
+1124: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.2242140Z        at panel.ts:146
+1125: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.2343550Z 
+1126: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.2463140Z       144 | export async function waitChartResult(page:Page){
+1127: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.2566340Z       145 |  const message=await translated(page,'charts.fields.ready',{n:'__COUNT__'}),escaped=(value:string)=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+1128: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.2713490Z     > 146 |  await expect(chartPanel(page).locator('.chart-result>.result-announcement')).toHaveText(new RegExp('^'+message.split('__COUNT__').map(escaped).join('.*')+'$'))
+1129: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.2819550Z           |                                                                               ^
+1130: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.2921500Z       147 | }
+1131: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3025900Z       148 | // Compatibilidad: configuración persistida válida que la UI simplificada no construye hoy.
+1132: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3139060Z       149 | // El puente estricto guarda el preset real; Aplicar sigue siendo una acción de la interfaz.
+1133: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3164840Z         at waitChartResult (/Users/runner/work/freyalab/freyalab/tests/e2e/panel.ts:146:79)
+1134: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3172060Z         at finishChart (/Users/runner/work/freyalab/freyalab/tests/e2e/charts.spec.ts:51:80)
+1135: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3176590Z         at /Users/runner/work/freyalab/freyalab/tests/e2e/charts.spec.ts:401:64
+1136: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3187230Z 
+1137: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3192930Z     Error Context: test-results-fast/charts-resultados-exportad-ec1a9-ntar-sin-archivos-parciales-csv/error-context.md
+--- líneas 1147–1182 ---
+1147: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3309110Z     Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+1148: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3311370Z 
+1149: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3317760Z     Error: expect(locator).toHaveText(expected) failed
+1150: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3318230Z 
+1151: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3319060Z     Locator: locator('.analysis-workspace:not([hidden])').locator('.charts-panel').locator('.chart-result>.result-announcement')
+1152: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3320160Z     Expected pattern: /^Resultado actualizado: .* grupos$/
+1153: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3320810Z     Received string:  "Preparando motor local"
+1154: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3378880Z     Timeout: 15000ms
+1155: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3379390Z 
+1156: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3379670Z     Call log:
+1157: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3389410Z       - Expect "toHaveText" locator('.analysis-workspace:not([hidden])').locator('.charts-panel').locator('.chart-result>.result-announcement') with timeout 15000ms
+1158: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3393270Z       - waiting for locator('.analysis-workspace:not([hidden])').locator('.charts-panel').locator('.chart-result>.result-announcement')
+1159: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3395500Z         13 × locator resolved to <p role="status" aria-live="polite" aria-atomic="true" class="sr-only result-announcement svelte-1wo6u31">Preparando motor local</p>
+1160: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3398310Z            - unexpected value "Preparando motor local"
+1161: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3399380Z         9 × locator resolved to <p role="status" aria-live="polite" aria-atomic="true" class="sr-only result-announcement svelte-1wo6u31">Cargando los datos</p>
+1162: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3400280Z           - unexpected value "Cargando los datos"
+1163: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3401370Z         - locator resolved to <p role="status" aria-live="polite" aria-atomic="true" class="sr-only result-announcement svelte-1wo6u31">Ejecutando la consulta</p>
+1164: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3402250Z         - unexpected value "Ejecutando la consulta"
+1165: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3403240Z         8 × locator resolved to <p role="status" aria-live="polite" aria-atomic="true" class="sr-only result-announcement svelte-1wo6u31">Preparando motor local</p>
+1166: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3404260Z           - unexpected value "Preparando motor local"
+1167: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3408090Z 
+1168: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3408230Z 
+1169: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3408700Z        at panel.ts:146
+1170: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3460340Z 
+1171: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3462140Z       144 | export async function waitChartResult(page:Page){
+1172: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3465420Z       145 |  const message=await translated(page,'charts.fields.ready',{n:'__COUNT__'}),escaped=(value:string)=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+1173: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3467770Z     > 146 |  await expect(chartPanel(page).locator('.chart-result>.result-announcement')).toHaveText(new RegExp('^'+message.split('__COUNT__').map(escaped).join('.*')+'$'))
+1174: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3470630Z           |                                                                               ^
+1175: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3472050Z       147 | }
+1176: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3475900Z       148 | // Compatibilidad: configuración persistida válida que la UI simplificada no construye hoy.
+1177: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3477730Z       149 | // El puente estricto guarda el preset real; Aplicar sigue siendo una acción de la interfaz.
+1178: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3479370Z         at waitChartResult (/Users/runner/work/freyalab/freyalab/tests/e2e/panel.ts:146:79)
+1179: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3482910Z         at finishChart (/Users/runner/work/freyalab/freyalab/tests/e2e/charts.spec.ts:51:80)
+1180: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3485020Z         at /Users/runner/work/freyalab/freyalab/tests/e2e/charts.spec.ts:401:64
+1181: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3486480Z 
+1182: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3488640Z     Error Context: test-results-fast/charts-resultados-exportad-ec1a9-ntar-sin-archivos-parciales-csv-retry1/error-context.md
+--- líneas 1187–1207 ---
+1187: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3505540Z 
+1188: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3507240Z         npx playwright show-trace test-results-fast/charts-resultados-exportad-ec1a9-ntar-sin-archivos-parciales-csv-retry1/trace.zip
+1189: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3509050Z 
+1190: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3510700Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+1191: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3511650Z 
+1192: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3513330Z   2) [csv] › tests/e2e/csv-text.spec.ts:82:32 › D: texto después de comilla se abre como Texto, se corrige y vuelve a Tabla 
+1193: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3515990Z 
+1194: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3517880Z     Error: page.evaluate: Error: Consulta cancelada por una solicitud más reciente.
+1195: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3519250Z 
+1196: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3529340Z       89 |  await warning.getByRole('button',{name:'Abrir como texto',exact:true}).click();await expect(editor()).toBeVisible();await expect(warning).toHaveCount(0);await expect(page.locator('.cm-activeLine')).toHaveText(example.raw.split('\n')[example.line-1]);expect(await readFile(join(files,'datos.csv'),'utf8')).toBe(example.raw);await editor().press('ControlOrMeta+a');const corrected='ID,Nombre\n1,abc\n2,fin\n';await page.keyboard.insertText(corrected);const current=(await page.evaluate(()=>window.freya.documents())).find(doc=>doc.kind==='csv')!;await expect.poll(async()=>(await page.evaluate(()=>window.freya.documents())).find(doc=>doc.id===current.id)?.text).toBe(corrected);expect(await readFile(join(files,'datos.csv'),'utf8')).toBe(example.raw);await page.getByRole('button',{name:'Guardar',exact:true}).click();await expect.poll(async()=>(await page.evaluate(()=>window.freya.documents())).find(doc=>doc.id===current.id)?.dirty).toBe(false);expect(await readFile(join(files,'datos.csv'),'utf8')).toBe(corrected);
+1197: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3538720Z       90 |  await expect(page.getByRole('button',{name:'Guardar',exact:true})).toHaveAttribute('aria-busy','false')
+1198: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3546270Z     > 91 |  await views().getByRole('button',{name:'Tabla',exact:true}).click();await expect(table()).toBeVisible();const values=await page.evaluate(id=>window.freya.tablePage(id,{offset:0,limit:10,requestId:1}),current.id);expect(values.rows.map(row=>row.cells)).toEqual([['1','abc'],['2','fin']]);expect(await readFile(previous,'utf8')).toBe('# Documento previo\nIntacto.\n')
+1199: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3568930Z          |                                                                                                                                  ^
+1200: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3570800Z       92 | })
+1201: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3571810Z       93 |
+1202: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3613900Z       94 | test('D: apertura inicial múltiple conserva los archivos válidos tras un CSV fallido',async()=>{
+1203: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3636400Z         at /Users/runner/work/freyalab/freyalab/tests/e2e/csv-text.spec.ts:91:130
+1204: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3642730Z 
+1205: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3643640Z     Error Context: test-results-fast/csv-text-D-texto-después-d-24f60-se-corrige-y-vuelve-a-Tabla-csv/error-context.md
+1206: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3662110Z 
+1207: Verify macos-15 (csv)	UNKNOWN STEP	2026-12-18T17:44:01.3663130Z     attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────

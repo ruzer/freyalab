@@ -46,9 +46,9 @@ async function openFilters(column=0){
  const trigger=chartPanel(page).locator('.field-entry').filter({has:page.getByTitle(name,{exact:true})}).getByRole('button')
  await chartAssignColumn(page,column,'filters');return trigger
 }
-async function finishChart(){
+async function finishChart(options?:Parameters<typeof waitChartResult>[1]){
  // Manual/revisión/cancelación conserva su botón; el automático ya fue disparado por la acción real anterior.
- const manual=chartGenerate(page);if(await manual.count())await manual.click();await waitChartResult(page)
+ const manual=chartGenerate(page);if(await manual.count())await manual.click();await waitChartResult(page,options)
 }
 
 // Cada conducta conserva el presupuesto funcional común. La traza 44134322627
@@ -398,7 +398,8 @@ test('resultados exportados: muestra lee la fuente completa sin permitir guardar
 
 test('resultados exportados: cancelación por teclado durante lectura real permite reintentar sin archivos parciales',async()=>{
  const content='Grupo,Total\n'+Array.from({length:100000},(_,i)=>`G${i%10},${i%100}`).join('\n')+'\n',{doc,path}=await open(content,'export-cancel.csv')
- await showPanel(page,'Gráficos');const panel=chartPanel(page);await finishChart();await expect(panel.locator('.chart-result>.result-announcement')).toContainText('Resultado actualizado',{timeout:30000});await openAnalysisExport(page)
+ // El presupuesto ya declarado para este resultado rige desde Generar, sin un corte previo del helper.
+ await showPanel(page,'Gráficos');const panel=chartPanel(page);await finishChart({timeout:30000});await expect(panel.locator('.chart-result>.result-announcement')).toContainText('Resultado actualizado',{timeout:30000});await openAnalysisExport(page)
  await page.evaluate(loading=>{Reflect.set(window,'exportReading',false);window.freya.onEvent(event=>{if(event.type==='analysis'&&event.progress?.phase===loading&&event.progress.rows>0)Reflect.set(window,'exportReading',true)})},t('analysis.progress.loading'));await exportAnalysis(page,'analysis.export.json');await page.waitForFunction(()=>Reflect.get(window,'exportReading'));await analysisResultExport(page).getByRole('button',{name:'Cancelar exportación de resultados',exact:true}).focus();await page.keyboard.press('Enter');await expect(panel.locator('.chart-result>.result-announcement')).toContainText('Exportación cancelada',{timeout:15000});expect(await readdir(join(folder,'exports'))).toEqual([])
  await exportAnalysis(page,'analysis.export.json');await expect(panel.locator('.chart-result>.result-announcement')).toContainText('export-cancel.analisis.json',{timeout:30000});const result=JSON.parse(await readFile(join(folder,'exports','export-cancel.analisis.json'),'utf8'));expect(result.metadata).toMatchObject({analyzedRows:100000,exportedElements:10,partial:false});expect(result.rows.every((row:string[])=>row[1]==='10000')).toBe(true);expect(await readFile(path,'utf8')).toBe(content);expect((await page.evaluate(()=>window.freya.documents())).find(item=>item.id===doc.id)).toMatchObject({dirty:false,revision:0})
 })
