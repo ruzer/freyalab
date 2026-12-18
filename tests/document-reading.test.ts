@@ -1,6 +1,6 @@
 import {afterEach,beforeEach,expect,it,vi} from 'vitest'
 import {mkdir,mkdtemp,open,readFile,readdir,realpath,rm,writeFile} from 'node:fs/promises'
-import {join} from 'node:path'
+import {basename,join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {randomUUID} from 'node:crypto'
 import type {AppEvent,TableEdit} from '../src/shared/types'
@@ -132,7 +132,9 @@ it('LEC-1: cambiar entre Tabla y Texto conserva la lectura sin volver la tabla u
 })
 it('LEC-1: una recuperación pendiente del mismo archivo canónico abre editable',async()=>{
  const recovery=join(state.folder,'recovery');await mkdir(recovery)
- await writeFile(join(recovery,'a.json'),JSON.stringify({version:1,info:{kind:'csv',name:'datos.csv',path:join(state.folder,'..',state.folder.split('/').at(-1)!,'datos.csv')},snapshot:{text:'Borrador'}}))
+ const recoveryPath=join(state.folder,'..',basename(state.folder),'datos.csv')
+ expect(await realpath(recoveryPath)).toBe(await realpath(path))
+ await writeFile(join(recovery,'a.json'),JSON.stringify({version:1,info:{kind:'csv',name:'datos.csv',path:recoveryPath},snapshot:{text:'Borrador'}}))
  expect(await docs.open(path,undefined,true)).toMatchObject({locked:false,readonly:false})
  expect(await readdir(recovery)).toEqual(['a.json'])
 })

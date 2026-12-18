@@ -788,3 +788,36 @@ Running 1 test using 1 worker
   2 failed
     [md] › tests/e2e/markdown-selection.spec.ts:102:38 › E1 · selección visible › light: doble clic, arrastre, teclado, ventana sin foco y colores forzados @solo 
     [md] › tests/e2e/markdown-selection.spec.ts:102:38 › E1 · selección visible › dark: doble clic, arrastre, teclado, ventana sin foco y colores forzados @solo 
+
+--- Windows / Run npm test / run50186392062 / head52745a21 ---
+FAIL tests/document-reading.test.ts:136
+LEC-1: una recuperación pendiente del mismo archivo canónico abre editable
+Expected locked:false; Received locked:true.
+1 failed; 3408 passed; 14 skipped.
+
+--- Construcción Win32 reproducida en Mac (semántica de ruta; no FS Windows) ---
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\C:\\Users\\runneradmin\\AppData\\Local\\Temp\\freya-reading-abc\\datos.csv'
+- 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\freya-reading-abc\\datos.csv'
+
+    at file:///Users/ruzer/.codex/worktrees/lec1-modo-lectura/freyalab/[eval1]:5:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:223:26
+    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:220:20)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\C:\\Users\\runneradmin\\AppData\\Local\\Temp\\freya-reading-abc\\datos.csv',
+  expected: 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\freya-reading-abc\\datos.csv',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.1

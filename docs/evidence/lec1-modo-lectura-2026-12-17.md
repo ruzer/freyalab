@@ -77,6 +77,18 @@ Por tanto, la repetición final acredita 945 passed, 7 skipped y 2 failed; **no 
 | Markdown | ![Markdown claro](lec1-markdown-light-1280x720.png) | ![Markdown oscuro](lec1-markdown-dark-1280x720.png) |
 | CSV | ![CSV claro](lec1-csv-light-1280x720.png) | ![CSV oscuro](lec1-csv-dark-1280x720.png) |
 
+## Corrección posterior: ruta de recuperación en Windows
+
+La [CI 50186392062](https://github.com/ruzer/freyalab/actions/runs/50186392062), job `Verify windows-2025 (shell-md)`, falló en `Run npm test`: 1 failed, 3.408 passed y 14 skipped. El fallo bloqueante fue `LEC-1: una recuperación pendiente del mismo archivo canónico abre editable`, en `tests/document-reading.test.ts`: esperaba `locked:false` y recibió `locked:true`.
+
+La causa es el fixture: `state.folder.split('/')` devuelve la ruta entera cuando usa separadores Windows. Al pasar ese resultado a `join`, la ruta repite el prefijo de unidad y no existe. El motor ignora correctamente su ENOENT; no es un defecto de la recuperación ni un plazo insuficiente.
+
+Se usa `basename(state.folder)` del módulo nativo `node:path`, y se comprueba con `realpath` que el fixture apunta realmente a la fuente antes de abrirla. Se conservan las aserciones de `locked:false`, `readonly:false` y la recuperación intacta. El código de producción, dependencias, workflows, plazos y reintentos permanecen idénticos al head `52745a21`.
+
+Rojo previo: fallo real de Windows y reproducción determinista de la construcción inválida usando `node:path.win32` en Mac. Verde local: construcción correcta con las semánticas Win32 y POSIX; 44/44 de lectura; `npm run check` 0 errores/advertencias; `npm test` 3.421 passed y 2 skips exclusivos de Windows; `npm run build` correcto. Esto no equivale a ejecutar Windows: queda pendiente confirmar el nuevo head en su CI.
+
+No se repitieron las E2E locales porque solo cambia el fixture de una unitaria y su evidencia; las fuentes de la app son idénticas. La CI del nuevo head sí vuelve a ejecutar sus checks obligatorios. El incidente E1 de foco, documentado arriba, es distinto de este fallo Windows.
+
 ## CI y lo no verificado
 
 Al cerrar esta evidencia solo se acreditan comprobaciones locales. El resultado remoto del SHA congelado se registra en el PR, sin añadir un commit por cada cambio de estado; aquí no se presenta una CI pendiente como verde. Intel no se lanza en los PR y no se solicitó una excepción para activarlo.
