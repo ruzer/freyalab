@@ -15,7 +15,8 @@ Con autorización del propietario, los dos DMG macOS de la release publicada se 
 - [x] Release tras la sustitución: sigue publicada como prerelease y la etiqueta apunta a `32889ae4`. Los ocho digests del servidor coinciden con staging y los cinco paquetes, con `SHA256SUMS.txt`. El cuerpo coincide con las notas actualizadas.
 - [x] Descarga pública sin sesión del DMG arm64: HTTP 200, SHA-256 correcto, `spctl` *Notarized Developer ID* y ticket válido.
 - [x] Gatekeeper con descarga real de ambos DMG notarizados, 2026-12-17, Mac Apple silicon con macOS 27.0.1. Los dos se descargaron en Chrome desde la release publicada. Sus SHA-256 coinciden (`86952673…aa18` y `39275ca4…fa74`) y ambos llevan `com.apple.quarantine` `0081` de Chrome. Según el propietario, las dos apps abrieron sin problema con doble clic; no se registró el texto exacto del aviso. La copia x64 instalada en Aplicaciones conserva la cuarentena, `spctl` la acepta como *Notarized Developer ID* y `stapler validate` aprueba.
-- [x] Apertura del DMG x64 en Apple silicon, 2026-12-17: al abrir la copia x64 (`x86_64`), el Mac instaló Rosetta 2 (21:10Z) y la app arrancó. Corre traducida por Rosetta, así que no acredita un Mac Intel real. Tampoco sustituye la prueba de humo x64, que no se ejecutó.
+- [x] Apertura del DMG x64 en Apple silicon, 2026-12-17: al abrir la copia x64 (`x86_64`), el Mac instaló Rosetta 2 (21:10Z) y la app arrancó. Corre traducida por Rosetta, así que no acredita un Mac Intel real.
+- [x] Prueba de humo del paquete x64 notarizado bajo Rosetta 2, 2026-12-17: pasan las 10 pruebas `@package-smoke` del commit `32889ae4`, con la app copiada del DMG descargado y un perfil aislado. En la primera corrida fallaron dos por causas ajenas a la app. «HTML autónomo» necesita `out/renderer/assets` y pasó tras `electron-vite build`. El gráfico de AN-1b no salió de «Preparando motor local» en 15 s. Con esperas de hasta 240 s, ese gráfico pasó en 1,1 min; la misma prueba tarda 6,3 s con el paquete arm64 en el mismo Mac. DuckDB arranca unas diez veces más lento bajo Rosetta. En la CI del candidato, el paquete x64 con firma ad-hoc ya había pasado la prueba de humo en un runner `macos-15-intel`.
 
 ## Corridas del SHA calificado
 
@@ -61,7 +62,7 @@ Prueba remota separada: [remote-release-verification.json](alpha4-candidato-3288
 
 - [x] Gatekeeper/cuarentena ARM, 2026-12-16, Mac Apple silicon con macOS 27.0.1: descarga real del borrador en Chrome; SHA-256 `c32d6f4ff1f84fb0be7ab3e8c860b5bfa7a7787e6a8e7ea48ca5e4b7566f69d9` coincide; `com.apple.quarantine` presente (`0081`, Chrome) y heredado por la app copiada al Escritorio. Al abrirla, macOS avisó que no podía verificarla y el propietario la abrió con «Abrir igualmente» en Privacidad y seguridad. No apareció «está dañada». «Acerca de»: 0.1.0-alpha.4, compilación `32889ae`, arm64. Un `open` lanzado antes desde una terminal automatizada arrancó la app sin aviso; no cuenta como prueba de usuario.
 - [x] Gatekeeper/cuarentena Intel, 2026-12-17: el DMG x64 notarizado pasó Gatekeeper en Apple silicon con Rosetta 2 (ver «Sustitución de los DMG macOS»).
-- [ ] Ejecución en un Mac Intel real: pendiente.
+- [ ] Ejecución en un Mac Intel real: pendiente. Hay prueba de humo en el runner Intel de la CI (ad-hoc) y bajo Rosetta 2 (notarizado), pero ninguna prueba de usuario en hardware Intel.
 - [ ] SmartScreen: instalador Windows descargado realmente.
 - [ ] AppImage: montaje FUSE.
 - [ ] Escritorio Linux: accesos y asociaciones.
