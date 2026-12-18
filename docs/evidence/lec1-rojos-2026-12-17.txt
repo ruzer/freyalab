@@ -1,0 +1,823 @@
+LEC-1 · Salidas rojas reales antes del cambio correspondiente.
+Extractos: primer fallo y resumen de cada comando; los logs originales quedan
+en /private/tmp/freyalab-lec1-evidence durante esta sesión.
+
+
+--- settings-default-red.log ---
+
+ FAIL  tests/settings.test.ts > APP-03 · modelo y persistencia de ajustes > LEC-1 · abrir desde el sistema empieza en editar y los ajustes v1 anteriores conservan sus bytes
+AssertionError: expected undefined to be 'editar' // Object.is equality
+
+- Expected:
+"editar"
+
++ Received:
+undefined
+
+ ❯ tests/settings.test.ts:22:56
+     20|  })
+     21|  it('LEC-1 · abrir desde el sistema empieza en editar y los ajustes v1…
+     22|   expect((await store.get()).values.abrirDesdeSistema).toBe('editar')
+       |                                                        ^
+     23|   expect(await readdir(folder)).toEqual([])
+     24|   const previous=Object.fromEntries(Object.entries({...defaultSettings…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+     × LEC-1 · abrir desde el sistema empieza en editar y los ajustes v1 anteriores conservan sus bytes 4ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 46 passed (47)
+
+
+--- settings-persistence-red.log ---
+
+ FAIL  tests/settings.test.ts > APP-03 · modelo y persistencia de ajustes > LEC-1 · conserva leer tras cambiar otro ajuste y reabrir; rechaza valores inválidos sin escribir
+AssertionError: expected 'editar' to be 'leer' // Object.is equality
+
+Expected: "leer"
+Received: "editar"
+
+ ❯ tests/settings.test.ts:33:44
+     31|   await store.migrate({});await store.set({abrirDesdeSistema:'leer'})
+     32|   const updated=await store.set({tema:'dark'})
+     33|   expect(updated.values.abrirDesdeSistema).toBe('leer')
+       |                                            ^
+     34|   expect((await new SettingsStore(path).get()).values).toMatchObject({…
+     35|   const before=await readFile(path)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+     × LEC-1 · conserva leer tras cambiar otro ajuste y reabrir; rechaza valores inválidos sin escribir 43ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 47 passed (48)
+
+
+--- backend-text-red.log ---
+
+ FAIL  tests/document-reading.test.ts > LEC-1: bloquea texto, deshacer y rehacer sin perder el borrador ni su historial
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ tests/document-reading.test.ts:28:53
+     26| it('LEC-1: bloquea texto, deshacer y rehacer sin perder el borrador ni…
+     27|  const file=join(state.folder,'lectura.md');await writeFile(file,'# Or…
+     28|  const doc=await docs.open(file);expect(doc.locked).toBe(false)
+       |                                                     ^
+     29|  await docs.update(doc.id,'# Borrador\n')
+     30|  const locked=await docs.setLocked(doc.id,true)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+   × LEC-1: bloquea texto, deshacer y rehacer sin perder el borrador ni su historial 32ms
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+
+
+--- backend-table-red.log ---
+
+ FAIL  tests/document-reading.test.ts > LEC-1: bloquea celda en tabla sin alterar las celdas ni el archivo
+AssertionError: promise resolved "{ …(18) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "byteLength": 55,
++   "csvView": "table",
++   "delimiter": ",",
++   "dirty": true,
++   "encoding": "utf8",
++   "extract": undefined,
++   "hasHeader": true,
++   "headers": [
++     "ID",
++     "Edad",
++     "Carrera",
++   ],
++   "id": "039aa60c-9b06-42bf-93fd-802b9ee4968a",
++   "kind": "csv",
++   "large": undefined,
+   × LEC-1: bloquea celda en tabla sin alterar las celdas ni el archivo 29ms
+   × LEC-1: bloquea encabezado en tabla sin alterar las celdas ni el archivo 21ms
+   × LEC-1: bloquea insertar fila en tabla sin alterar las celdas ni el archivo 21ms
+   × LEC-1: bloquea eliminar filas en tabla sin alterar las celdas ni el archivo 21ms
+   × LEC-1: bloquea duplicar filas en tabla sin alterar las celdas ni el archivo 21ms
+   × LEC-1: bloquea insertar columna en tabla sin alterar las celdas ni el archivo 20ms
+   × LEC-1: bloquea eliminar columna en tabla sin alterar las celdas ni el archivo 19ms
+   × LEC-1: bloquea duplicar columna en tabla sin alterar las celdas ni el archivo 20ms
+   × LEC-1: bloquea pegar en tabla sin alterar las celdas ni el archivo 20ms
+   × LEC-1: bloquea reemplazar en tabla sin alterar las celdas ni el archivo 20ms
+   × LEC-1: bloquea limpiar en tabla sin alterar las celdas ni el archivo 20ms
+   × LEC-1: bloquea transformación en tabla sin alterar las celdas ni el archivo 13ms
+   × LEC-1: bloquea rellenar vacíos en tabla sin alterar las celdas ni el archivo 13ms
+   × LEC-1: bloquea vaciar rango en tabla sin alterar las celdas ni el archivo 21ms
+   × LEC-1: desbloquear vuelve a permitir una edición de tabla y su deshacer 21ms
+ Test Files  1 failed (1)
+      Tests  15 failed | 1 passed (16)
+
+
+--- backend-format-red.log ---
+
+ FAIL  tests/document-reading.test.ts > LEC-1: el formato no elude la lectura al reinterpretar una tabla
+AssertionError: promise resolved "{ …(18) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "byteLength": 55,
++   "csvView": "table",
++   "delimiter": ";",
++   "dirty": false,
++   "encoding": "utf8",
++   "extract": undefined,
++   "hasHeader": true,
++   "headers": [
++     "ID,Edad,Carrera",
++   ],
++   "id": "63eff36e-8ab2-4031-b774-b2e4c3484840",
++   "kind": "csv",
++   "large": undefined,
++   "locked": true,
++   "name": "datos.csv",
+   × LEC-1: el formato no elude la lectura al reinterpretar una tabla 21ms
+   × LEC-1: bloquea reabrir con otra codificación sin modificar bytes 17ms
+   × LEC-1: bloquea guardar con otra codificación sin modificar bytes 35ms
+   × LEC-1: bloquea una columna calculada antes de ejecutar o cambiar la tabla 28ms
+   × LEC-1: buscar una imagen no escribe activos antes de comprobar la lectura 146ms
+ Test Files  1 failed (1)
+      Tests  5 failed | 16 passed (21)
+
+
+--- backend-opening-red.log ---
+
+ FAIL  tests/document-reading.test.ts > LEC-1: apertura de sistema bloquea lectura.md antes de publicarlo
+ FAIL  tests/document-reading.test.ts > LEC-1: apertura de sistema bloquea lectura.txt antes de publicarlo
+ FAIL  tests/document-reading.test.ts > LEC-1: apertura de sistema bloquea lectura.mmd antes de publicarlo
+AssertionError: expected { …(17) } to match object { locked: true, readonly: false, …(1) }
+(14 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "dirty": false,
+-   "locked": true,
++   "locked": false,
+    "readonly": false,
+  }
+
+ ❯ tests/document-reading.test.ts:105:19
+    103|  const file=join(state.folder,name);await writeFile(file,text)
+    104|  const document=await docs.open(file,undefined,true)
+    105|  expect(document).toMatchObject({locked:true,readonly:false,dirty:fals…
+       |                   ^
+    106|  expect(docs.info(document.id)).toEqual(document);expect(await readFil…
+    107| })
+
+   × LEC-1: apertura de sistema bloquea lectura.md antes de publicarlo 16ms
+   × LEC-1: apertura de sistema bloquea lectura.txt antes de publicarlo 12ms
+   × LEC-1: apertura de sistema bloquea lectura.mmd antes de publicarlo 11ms
+   × LEC-1: apertura de sistema bloquea lectura.csv antes de publicarlo 12ms
+   × LEC-1: cambiar entre Tabla y Texto conserva la lectura sin volver la tabla una muestra 33ms
+   × LEC-1: una recuperación con igual nombre en otra carpeta no cambia la apertura de lectura 13ms
+ Test Files  1 failed (1)
+      Tests  6 failed | 25 passed (31)
+
+
+--- backend-recovery-red.log ---
+
+ FAIL  tests/document-reading.test.ts > LEC-1: no esconde una recuperación si su lectura falla por permisos
+AssertionError: promise resolved "{ …(18) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "byteLength": 55,
++   "csvView": "table",
++   "delimiter": ",",
++   "dirty": false,
++   "encoding": "utf8",
++   "extract": undefined,
++   "hasHeader": true,
++   "headers": [
++     "ID",
++     "Edad",
++     "Carrera",
++   ],
++   "id": "6ad3223c-3989-4ff7-89e6-920293a5dfc1",
++   "kind": "csv",
++   "large": undefined,
+   × LEC-1: no esconde una recuperación si su lectura falla por permisos 16ms
+   × LEC-1: no decide lectura si no puede resolver la ruta de una recuperación 11ms
+ Test Files  1 failed (1)
+      Tests  2 failed | 42 passed (44)
+
+
+--- menu-red.log ---
+
+ FAIL  tests/application-reading-menu.test.ts > LEC-1: Ver muestra una casilla sin atajo que sigue el bloqueo del documento activo
+AssertionError: expected undefined to match object { label: 'Modo lectura', …(3) }
+
+- Expected:
+{
+  "checked": true,
+  "enabled": true,
+  "label": "Modo lectura",
+  "type": "checkbox",
+}
+
++ Received:
+undefined
+
+ ❯ tests/application-reading-menu.test.ts:15:62
+     13|  const document={id:'reading',name:'lectura.md',kind:'markdown' as con…
+     14|  const context={...base,activeId:document.id,documents:[document]}
+     15|  expect(items(context).find(item=>item.id==='view.reading')).toMatchOb…
+       |                                                              ^
+     16|  expect(items(context).find(item=>item.id==='view.reading')?.accelerat…
+     17|  expect(items({...context,documents:[{...document,locked:false}]}).fin…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+   × LEC-1: Ver muestra una casilla sin atajo que sigue el bloqueo del documento activo 5ms
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+
+
+--- menu-permissions-red.log ---
+
+ FAIL  tests/application-reading-menu.test.ts > LEC-1: lectura bloquea contenido pero permite copiar, buscar, guardar una copia y exportar
+AssertionError: edit.undo: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/application-reading-menu.test.ts:25:220
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  16:22:01
+   Duration  133ms (transform 49%, import 34%, tests 13%, worker 5%)
+
+   × LEC-1: lectura bloquea contenido pero permite copiar, buscar, guardar una copia y exportar 3ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+
+
+--- reading-preload-red.log ---
+
+ FAIL  tests/document-reading-preload.test.ts > LEC-1 · puente cerrado de lectura y procedencia de apertura > cambia el bloqueo por una operación fija con id y booleano, conservando la respuesta
+TypeError: api.setLocked is not a function
+ ❯ tests/document-reading-preload.test.ts:13:20
+     11|  it('cambia el bloqueo por una operación fija con id y booleano, conse…
+     12|   const id='12345678-1234-4234-8234-123456789abc',document={id,locked:…
+     13|   expect(await api.setLocked(id,true)).toBe(document)
+       |                    ^
+     14|   expect(native.invoke).toHaveBeenCalledExactlyOnceWith('freya','setLo…
+     15|   native.invoke.mockClear();native.invoke.mockResolvedValueOnce({...do…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/document-reading-preload.test.ts > LEC-1 · puente cerrado de lectura y procedencia de apertura > conserva el error de main sin exponer el prefijo técnico de Electron
+TypeError: api.setLocked is not a function
+ ❯ tests/document-reading-preload.test.ts:21:20
+     19|  it('conserva el error de main sin exponer el prefijo técnico de Elect…
+     20|   native.invoke.mockRejectedValueOnce(new Error("Error invoking remote…
+     21|   await expect(api.setLocked('12345678-1234-4234-8234-123456789abc',fa…
+       |                    ^
+     22|  })
+     23|  it('una apertura del renderer no puede declararse procedente del sist…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+     × cambia el bloqueo por una operación fija con id y booleano, conservando la respuesta 16ms
+     × conserva el error de main sin exponer el prefijo técnico de Electron 1ms
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+
+
+--- preview-search-unit-red.log ---
+
+ FAIL  tests/preview-search.test.ts [ tests/preview-search.test.ts ]
+Error: Cannot find module '../src/renderer/lib/preview-search' imported from /Users/ruzer/.codex/worktrees/lec1-modo-lectura/freyalab/tests/preview-search.test.ts
+ ❯ tests/preview-search.test.ts:2:1
+      1| import {describe,expect,it} from 'vitest'
+      2| import {previewLiteralMatches} from '../src/renderer/lib/preview-searc…
+       | ^
+      3|
+      4| describe('LEC-1 · búsqueda literal acotada a bloques de la vista previ…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  16:29:55
+   Duration  183ms (worker 96%, environment 4%)
+
+ Test Files  1 failed (1)
+      Tests  no tests
+
+
+--- e2e-red.log ---
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.reading-banner')
+    Expected substring: "Modo lectura. Los cambios están bloqueados."
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" locator('.reading-banner') with timeout 15000ms
+      - waiting for locator('.reading-banner')
+
+
+      43 |  await launch(path)
+      44 |  const doc=await opened('lectura.md')
+    > 45 |  await expect(banner()).toContainText('Modo lectura. Los cambios están bloqueados.')
+         |                         ^
+      46 |  await expect(page.locator('.preview article')).toContainText('Texto original sin modificar.')
+      47 |  await expect(content()).toHaveCount(0)
+      48 |  await expect(modes().getByRole('button',{name:'Editar',exact:true})).toBeDisabled()
+        at /Users/ruzer/.codex/worktrees/lec1-modo-lectura/freyalab/tests/e2e/reading-mode.spec.ts:45:25
+
+    Error Context: test-results/reading-mode-LEC-1-un-Mark-53c04-rmite-cambiarlo-y-guardarlo-shell/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+  ✘  1 [shell] › tests/e2e/reading-mode.spec.ts:41:1 › LEC-1: un Markdown del sistema se lee renderizado y Editar permite cambiarlo y guardarlo (19.3s)
+  ✘  2 [shell] › tests/e2e/reading-mode.spec.ts:65:1 › LEC-1: Ajustes permite elegir Leer y conserva la preferencia de apertura externa (16.1s)
+  2 failed
+
+
+--- e2e-menu-red.log ---
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.reading-banner')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.reading-banner') with timeout 15000ms
+      - waiting for locator('.reading-banner')
+
+
+      150 |  // No espera al debounce del editor: el comando debe vaciar la sesión pendiente antes del bloqueo.
+      151 |  await runApplicationMenu(app!,'view.reading')
+    > 152 |  await expect(banner()).toBeVisible()
+          |                         ^
+      153 |  const edited=markdown+'Borrador antes de bloquear.\n'
+      154 |  await expect.poll(async()=>(await current(doc.id))?.text).toBe(edited)
+      155 |  await expect.poll(()=>app!.evaluate(({Menu})=>Menu.getApplicationMenu()?.getMenuItemById('view.reading')?.checked)).toBe(true)
+        at /Users/ruzer/.codex/worktrees/lec1-modo-lectura/freyalab/tests/e2e/reading-mode.spec.ts:152:25
+
+    Error Context: test-results/reading-mode-LEC-1-Abrir-i-6bcc3-serva-el-borrador-y-el-modo-shell/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+  ✘  1 [shell] › tests/e2e/reading-mode.spec.ts:140:1 › LEC-1: Abrir interno queda editable, Ver alterna por documento y conserva el borrador y el modo (16.2s)
+  1 failed
+
+
+--- e2e-csv-aria-red.log ---
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('grid', { name: 'Tabla de datos', exact: true })
+    Expected: "true"
+    Received: ""
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('grid', { name: 'Tabla de datos', exact: true }) with timeout 15000ms
+      - waiting for getByRole('grid', { name: 'Tabla de datos', exact: true })
+        3 × locator resolved to <div role="grid" tabindex="0" aria-rowcount="1" aria-colcount="4" class="csv-scroll" aria-label="Tabla de datos" aria-multiselectable="true">…</div>
+          - unexpected value "null"
+        31 × locator resolved to <div role="grid" tabindex="0" aria-rowcount="3" aria-colcount="4" class="csv-scroll" aria-label="Tabla de datos" aria-multiselectable="true">…</div>
+           - unexpected value "null"
+
+
+      100 |  const doc=await opened('lectura.csv'),grid=page.getByRole('grid',{name:'Tabla de datos',exact:true}),cell=grid.getByRole('gridcell',{name:'Fila 1, Ciudad',exact:true})
+      101 |  await expect(banner()).toBeVisible()
+    > 102 |  await expect(grid).toHaveAttribute('aria-readonly','true')
+          |                     ^
+      103 |  await expect(cell).toHaveText('Oaxaca')
+      104 |  await cell.dblclick();await expect(page.getByRole('textbox',{name:'Editar celda',exact:true})).toHaveCount(0)
+      105 |  await cell.focus();await page.keyboard.press('F2');await page.keyboard.type('Cambio bloqueado')
+        at /Users/ruzer/.codex/worktrees/lec1-modo-lectura/freyalab/tests/e2e/reading-mode.spec.ts:102:21
+  ✘  1 [shell] › tests/e2e/reading-mode.spec.ts:97:1 › LEC-1: CSV del sistema bloquea doble clic, teclado y pegado; SQL conserva el alcance completo (16.2s)
+  1 failed
+
+
+--- e2e-search-red.log ---
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByRole('textbox', { name: 'Buscar en la vista previa', exact: true })
+    Expected: focused
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeFocused" getByRole('textbox', { name: 'Buscar en la vista previa', exact: true }) with timeout 15000ms
+      - waiting for getByRole('textbox', { name: 'Buscar en la vista previa', exact: true })
+
+
+      186 |  await page.locator('.document-tools').getByRole('button',{name:'Buscar',exact:true}).click()
+      187 |  const search=page.getByRole('textbox',{name:'Buscar en la vista previa',exact:true})
+    > 188 |  await expect(search).toBeFocused();await search.fill('Oaxaca')
+          |                       ^
+      189 |  const selected=()=>page.evaluate(()=>{const selection=window.getSelection();return{text:selection?.toString(),paragraph:selection?.anchorNode?.parentElement?.closest('p')?.textContent,inside:!!selection?.anchorNode&&!!document.querySelector('.preview article')?.contains(selection.anchorNode)}})
+      190 |  await expect.poll(selected).toEqual({text:'Oaxaca',paragraph:'Oaxaca primero.',inside:true})
+      191 |  await page.getByRole('button',{name:'Coincidencia siguiente',exact:true}).click()
+        at /Users/ruzer/.codex/worktrees/lec1-modo-lectura/freyalab/tests/e2e/reading-mode.spec.ts:188:23
+
+    Error Context: test-results/reading-mode-LEC-1-Buscar--aa8bc-a-ni-cambiar-el-modo-global-shell/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+  ✘  1 [shell] › tests/e2e/reading-mode.spec.ts:182:1 › LEC-1: Buscar recorre el Markdown renderizado sin salir de lectura ni cambiar el modo global (16.4s)
+  1 failed
+
+
+--- e2e-pending-red.log ---
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Inicial-uno-dos-tres"
+    Received: "Inicial-uno"
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      235 |   await app!.evaluate(()=>(globalThis as typeof globalThis&{readingUpdateGate?:{release?:()=>void}}).readingUpdateGate!.release!())
+      236 |   await expect(banner()).toBeVisible()
+    > 237 |   await expect.poll(async()=>(await current(doc.id))?.text).toBe(visible)
+          |                                                             ^
+      238 |   await expect(page.locator('.preview article')).toContainText(visible)
+      239 |   expect(await current(doc.id)).toMatchObject({locked:true,dirty:true})
+      240 |   expect(await readFile(path,'utf8')).toBe('Inicial')
+        at /Users/ruzer/.codex/worktrees/lec1-modo-lectura/freyalab/tests/e2e/reading-mode.spec.ts:237:61
+
+    Error Context: test-results/reading-mode-LEC-1-activar-955e1--anterior-todavía-pendiente-shell/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/reading-mode-LEC-1-activar-955e1--anterior-todavía-pendiente-shell/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/reading-mode-LEC-1-activar-955e1--anterior-todavía-pendiente-shell/trace.zip
+  ✘  1 [shell] › tests/e2e/reading-mode.spec.ts:210:1 › LEC-1: activar lectura conserva todo texto visible con una actualización anterior todavía pendiente (16.0s)
+  1 failed
+
+
+--- e2e-mermaid-copy-red.log ---
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      290 |  await expect.poll(()=>page.evaluate(()=>({text:window.getSelection()?.toString(),inside:!!window.getSelection()?.anchorNode&&!!document.querySelector('.diagram-svg')?.contains(window.getSelection()!.anchorNode!)}))).toEqual({text:'Oaxaca',inside:true})
+      291 |  await page.getByRole('region',{name:'Área de desplazamiento del diagrama',exact:true}).focus()
+    > 292 |  await expect.poll(()=>app!.evaluate(({Menu})=>Menu.getApplicationMenu()?.getMenuItemById('edit.copy')?.enabled)).toBe(true)
+          |                                                                                                                   ^
+      293 |  await search.press('Escape');await expect(search).toHaveCount(0);await expect(banner()).toBeVisible()
+      294 |  expect(await current(doc.id)).toMatchObject({text:source,locked:true,readonly:false,dirty:false});expect(await readFile(path,'utf8')).toBe(source)
+      295 |  await banner().getByRole('button',{name:'Editar',exact:true}).click()
+        at /Users/ruzer/.codex/worktrees/lec1-modo-lectura/freyalab/tests/e2e/reading-mode.spec.ts:292:115
+
+    Error Context: test-results/reading-mode-LEC-1-Mermaid-42f94--recupera-la-vista-dividida-shell/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/reading-mode-LEC-1-Mermaid-42f94--recupera-la-vista-dividida-shell/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/reading-mode-LEC-1-Mermaid-42f94--recupera-la-vista-dividida-shell/trace.zip
+  ✘  1 [shell] › tests/e2e/reading-mode.spec.ts:282:1 › LEC-1: Mermaid del sistema se lee y busca en el dibujo; Editar recupera la vista dividida (16.1s)
+  1 failed
+
+--- e2e-full.log: regresión de readonly corregida ---
+  1) [csv] › tests/e2e/search.spec.ts:34:1 › buscar muestra CSV no habilita reemplazo ni pierde la marca de alcance parcial @perf 
+
+    TimeoutError: locator.fill: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Nuevo valor', { exact: true })
+
+
+      34 | test('buscar muestra CSV no habilita reemplazo ni pierde la marca de alcance parcial',{tag:'@perf'},async()=>{
+      35 |  const path=join(folder,'sample.csv');await writeFile(path,'ID,N\n'+'00123,4\n'.repeat(250));await truncate(path,50*1024*1024+1);const before=await stat(path),[doc]=await page.evaluate(path=>window.freya.openPaths([path]),path);expect(doc.readonly).toBe(true)
+    > 36 |  await page.getByLabel('Buscar en tabla',{exact:true}).fill('00123');await expect(page.locator('footer')).toContainText('200 de 200 filas');await expect(page.locator('.warning-banner')).toContainText('muestra');await expect(page.getByRole('grid',{name:'Tabla de datos',exact:true}).locator('mark').first()).toHaveText('00123');await page.getByRole('button',{name:'Reemplazar',exact:true}).click();await page.getByLabel('Nuevo valor',{exact:true}).fill('00000');await expect(page.getByRole('button',{name:'Vista previa del reemplazo',exact:true})).toBeDisabled();expect((await page.evaluate(()=>window.freya.documents()))[0]).toEqual(doc);expect((await stat(path)).size).toBe(before.size);expect((await stat(path)).mtimeMs).toBe(before.mtimeMs)
+         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                ^
+      37 | })
+      38 |
+      39 | test('buscar y filtrar CSV grande usa el worker distribuido también dentro del paquete',async()=>{
+        at /Users/ruzer/.codex/worktrees/lec1-modo-lectura/freyalab/tests/e2e/search.spec.ts:36:448
+
+    Error Context: test-results/search-buscar-muestra-CSV--d2178-la-marca-de-alcance-parcial-csv/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/search-buscar-muestra-CSV--d2178-la-marca-de-alcance-parcial-csv/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/search-buscar-muestra-CSV--d2178-la-marca-de-alcance-parcial-csv/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [csv] › tests/e2e/search.spec.ts:34:1 › buscar muestra CSV no habilita reemplazo ni pierde la marca de alcance parcial @perf 
+  7 skipped
+  946 passed (36.8m)
+
+--- reading-replace-button-red.log ---
+
+Running 1 test using 1 worker
+
+(node:50990) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [shell] › tests/e2e/reading-mode.spec.ts:108:1 › LEC-1: CSV del sistema bloquea doble clic, teclado y pegado; SQL conserva el alcance completo (15.9s)
+
+
+  1) [shell] › tests/e2e/reading-mode.spec.ts:108:1 › LEC-1: CSV del sistema bloquea doble clic, teclado y pegado; SQL conserva el alcance completo 
+
+    Error: expect(locator).toBeDisabled() failed
+
+    Locator:  getByRole('button', { name: 'Reemplazar', exact: true })
+    Expected: disabled
+    Received: enabled
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toBeDisabled" getByRole('button', { name: 'Reemplazar', exact: true }) with timeout 15000ms
+      - waiting for getByRole('button', { name: 'Reemplazar', exact: true })
+        33 × locator resolved to <button aria-expanded="false" aria-label="Reemplazar" title="Reemplazar · ⌘⇧F" data-tooltip="Reemplazar · ⌘⇧F" class="keep-label svelte-auiwhu">…</button>
+           - unexpected value "enabled"
+
+
+      112 |  await expect(banner()).toBeVisible()
+      113 |  await expect(grid).toHaveAttribute('aria-readonly','true')
+    > 114 |  await expect(page.getByRole('button',{name:'Reemplazar',exact:true})).toBeDisabled()
+          |                                                                        ^
+      115 |  await expect(cell).toHaveText('Oaxaca')
+      116 |  await cell.dblclick();await expect(page.getByRole('textbox',{name:'Editar celda',exact:true})).toHaveCount(0)
+      117 |  await cell.focus();await page.keyboard.press('F2');await page.keyboard.type('Cambio bloqueado')
+        at /Users/ruzer/.codex/worktrees/lec1-modo-lectura/freyalab/tests/e2e/reading-mode.spec.ts:114:72
+
+    Error Context: test-results/reading-mode-LEC-1-CSV-del-52cba-onserva-el-alcance-completo-shell/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/reading-mode-LEC-1-CSV-del-52cba-onserva-el-alcance-completo-shell/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/reading-mode-LEC-1-CSV-del-52cba-onserva-el-alcance-completo-shell/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [shell] › tests/e2e/reading-mode.spec.ts:108:1 › LEC-1: CSV del sistema bloquea doble clic, teclado y pegado; SQL conserva el alcance completo 
+
+
+--- e2e-serial-final.log: bloqueo E1/foco, no corregido en LEC-1 ---
+  1) [md] › tests/e2e/markdown-selection.spec.ts:102:38 › E1 · selección visible › light: doble clic, arrastre, teclado, ventana sin foco y colores forzados @solo 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      125 |   await cdp.send('Emulation.setFocusEmulationEnabled',{enabled:false})
+      126 |   await app.evaluate(async({BrowserWindow,app})=>{const other=new BrowserWindow({width:360,height:240,show:false,webPreferences:{sandbox:true}});await other.loadURL('about:blank');app.focus({steal:true});other.show();other.focus()})
+    > 127 |   await expect.poll(()=>page.evaluate(()=>document.hasFocus())).toBe(false)
+          |                                                                 ^
+      128 |   await expect(page.locator('.cm-editor')).not.toHaveClass(/cm-focused/)
+      129 |   const inactive=await capture(`${theme}-inactive`,clip)
+      130 |   expect.soft(inactive.equals(focused)).toBe(false);samples.push({state:'inactive',...await readable(inactive)})
+        at /Users/ruzer/.codex/worktrees/lec1-modo-lectura/freyalab/tests/e2e/markdown-selection.spec.ts:127:65
+
+    Error Context: test-results-lec1-serial/markdown-selection-E1-·-se-ad63b-sin-foco-y-colores-forzados-md/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results-lec1-serial/markdown-selection-E1-·-se-ad63b-sin-foco-y-colores-forzados-md/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results-lec1-serial/markdown-selection-E1-·-se-ad63b-sin-foco-y-colores-forzados-md/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [md] › tests/e2e/markdown-selection.spec.ts:102:38 › E1 · selección visible › dark: doble clic, arrastre, teclado, ventana sin foco y colores forzados @solo 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      125 |   await cdp.send('Emulation.setFocusEmulationEnabled',{enabled:false})
+      126 |   await app.evaluate(async({BrowserWindow,app})=>{const other=new BrowserWindow({width:360,height:240,show:false,webPreferences:{sandbox:true}});await other.loadURL('about:blank');app.focus({steal:true});other.show();other.focus()})
+    > 127 |   await expect.poll(()=>page.evaluate(()=>document.hasFocus())).toBe(false)
+          |                                                                 ^
+      128 |   await expect(page.locator('.cm-editor')).not.toHaveClass(/cm-focused/)
+      129 |   const inactive=await capture(`${theme}-inactive`,clip)
+      130 |   expect.soft(inactive.equals(focused)).toBe(false);samples.push({state:'inactive',...await readable(inactive)})
+        at /Users/ruzer/.codex/worktrees/lec1-modo-lectura/freyalab/tests/e2e/markdown-selection.spec.ts:127:65
+
+    Error Context: test-results-lec1-serial/markdown-selection-E1-·-se-33dcf-sin-foco-y-colores-forzados-md/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results-lec1-serial/markdown-selection-E1-·-se-33dcf-sin-foco-y-colores-forzados-md/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results-lec1-serial/markdown-selection-E1-·-se-33dcf-sin-foco-y-colores-forzados-md/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [md] › tests/e2e/markdown-selection.spec.ts:102:38 › E1 · selección visible › light: doble clic, arrastre, teclado, ventana sin foco y colores forzados @solo 
+    [md] › tests/e2e/markdown-selection.spec.ts:102:38 › E1 · selección visible › dark: doble clic, arrastre, teclado, ventana sin foco y colores forzados @solo 
+  72 passed (4.3m)
+
+--- e1-focus-repeat.log: bloqueo E1/foco, no corregido en LEC-1 ---
+  1) [md] › tests/e2e/markdown-selection.spec.ts:102:38 › E1 · selección visible › light: doble clic, arrastre, teclado, ventana sin foco y colores forzados @solo 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      125 |   await cdp.send('Emulation.setFocusEmulationEnabled',{enabled:false})
+      126 |   await app.evaluate(async({BrowserWindow,app})=>{const other=new BrowserWindow({width:360,height:240,show:false,webPreferences:{sandbox:true}});await other.loadURL('about:blank');app.focus({steal:true});other.show();other.focus()})
+    > 127 |   await expect.poll(()=>page.evaluate(()=>document.hasFocus())).toBe(false)
+          |                                                                 ^
+      128 |   await expect(page.locator('.cm-editor')).not.toHaveClass(/cm-focused/)
+      129 |   const inactive=await capture(`${theme}-inactive`,clip)
+      130 |   expect.soft(inactive.equals(focused)).toBe(false);samples.push({state:'inactive',...await readable(inactive)})
+        at /Users/ruzer/.codex/worktrees/lec1-modo-lectura/freyalab/tests/e2e/markdown-selection.spec.ts:127:65
+
+    Error Context: test-results/lec1-focus-repeat/markdown-selection-E1-·-se-ad63b-sin-foco-y-colores-forzados-md/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/lec1-focus-repeat/markdown-selection-E1-·-se-ad63b-sin-foco-y-colores-forzados-md/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/lec1-focus-repeat/markdown-selection-E1-·-se-ad63b-sin-foco-y-colores-forzados-md/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [md] › tests/e2e/markdown-selection.spec.ts:102:38 › E1 · selección visible › dark: doble clic, arrastre, teclado, ventana sin foco y colores forzados @solo 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      125 |   await cdp.send('Emulation.setFocusEmulationEnabled',{enabled:false})
+      126 |   await app.evaluate(async({BrowserWindow,app})=>{const other=new BrowserWindow({width:360,height:240,show:false,webPreferences:{sandbox:true}});await other.loadURL('about:blank');app.focus({steal:true});other.show();other.focus()})
+    > 127 |   await expect.poll(()=>page.evaluate(()=>document.hasFocus())).toBe(false)
+          |                                                                 ^
+      128 |   await expect(page.locator('.cm-editor')).not.toHaveClass(/cm-focused/)
+      129 |   const inactive=await capture(`${theme}-inactive`,clip)
+      130 |   expect.soft(inactive.equals(focused)).toBe(false);samples.push({state:'inactive',...await readable(inactive)})
+        at /Users/ruzer/.codex/worktrees/lec1-modo-lectura/freyalab/tests/e2e/markdown-selection.spec.ts:127:65
+
+    Error Context: test-results/lec1-focus-repeat/markdown-selection-E1-·-se-33dcf-sin-foco-y-colores-forzados-md/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/lec1-focus-repeat/markdown-selection-E1-·-se-33dcf-sin-foco-y-colores-forzados-md/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/lec1-focus-repeat/markdown-selection-E1-·-se-33dcf-sin-foco-y-colores-forzados-md/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [md] › tests/e2e/markdown-selection.spec.ts:102:38 › E1 · selección visible › light: doble clic, arrastre, teclado, ventana sin foco y colores forzados @solo 
+    [md] › tests/e2e/markdown-selection.spec.ts:102:38 › E1 · selección visible › dark: doble clic, arrastre, teclado, ventana sin foco y colores forzados @solo 
+
+--- e1-main-probe.log: bloqueo E1/foco, no corregido en LEC-1 ---
+  1) [md] › tests/e2e/markdown-selection.spec.ts:102:38 › E1 · selección visible › light: doble clic, arrastre, teclado, ventana sin foco y colores forzados @solo 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      125 |   await cdp.send('Emulation.setFocusEmulationEnabled',{enabled:false})
+      126 |   await app.evaluate(async({BrowserWindow,app})=>{const other=new BrowserWindow({width:360,height:240,show:false,webPreferences:{sandbox:true}});await other.loadURL('about:blank');app.focus({steal:true});other.show();other.focus()})
+    > 127 |   await expect.poll(()=>page.evaluate(()=>document.hasFocus())).toBe(false)
+          |                                                                 ^
+      128 |   await expect(page.locator('.cm-editor')).not.toHaveClass(/cm-focused/)
+      129 |   const inactive=await capture(`${theme}-inactive`,clip)
+      130 |   expect.soft(inactive.equals(focused)).toBe(false);samples.push({state:'inactive',...await readable(inactive)})
+        at /private/tmp/freyalab-lec1-evidence/baseline-probe/tests/e2e/markdown-selection.spec.ts:127:65
+
+    Error Context: ../e1-main-results/markdown-selection-E1-·-se-ad63b-sin-foco-y-colores-forzados-md/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../e1-main-results/markdown-selection-E1-·-se-ad63b-sin-foco-y-colores-forzados-md/trace.zip
+    Usage:
+
+        npx playwright show-trace ../e1-main-results/markdown-selection-E1-·-se-ad63b-sin-foco-y-colores-forzados-md/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [md] › tests/e2e/markdown-selection.spec.ts:102:38 › E1 · selección visible › dark: doble clic, arrastre, teclado, ventana sin foco y colores forzados @solo 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      125 |   await cdp.send('Emulation.setFocusEmulationEnabled',{enabled:false})
+      126 |   await app.evaluate(async({BrowserWindow,app})=>{const other=new BrowserWindow({width:360,height:240,show:false,webPreferences:{sandbox:true}});await other.loadURL('about:blank');app.focus({steal:true});other.show();other.focus()})
+    > 127 |   await expect.poll(()=>page.evaluate(()=>document.hasFocus())).toBe(false)
+          |                                                                 ^
+      128 |   await expect(page.locator('.cm-editor')).not.toHaveClass(/cm-focused/)
+      129 |   const inactive=await capture(`${theme}-inactive`,clip)
+      130 |   expect.soft(inactive.equals(focused)).toBe(false);samples.push({state:'inactive',...await readable(inactive)})
+        at /private/tmp/freyalab-lec1-evidence/baseline-probe/tests/e2e/markdown-selection.spec.ts:127:65
+
+    Error Context: ../e1-main-results/markdown-selection-E1-·-se-33dcf-sin-foco-y-colores-forzados-md/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../e1-main-results/markdown-selection-E1-·-se-33dcf-sin-foco-y-colores-forzados-md/trace.zip
+    Usage:
+
+        npx playwright show-trace ../e1-main-results/markdown-selection-E1-·-se-33dcf-sin-foco-y-colores-forzados-md/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [md] › tests/e2e/markdown-selection.spec.ts:102:38 › E1 · selección visible › light: doble clic, arrastre, teclado, ventana sin foco y colores forzados @solo 
+    [md] › tests/e2e/markdown-selection.spec.ts:102:38 › E1 · selección visible › dark: doble clic, arrastre, teclado, ventana sin foco y colores forzados @solo 
+
+--- Windows / Run npm test / run50186392062 / head52745a21 ---
+FAIL tests/document-reading.test.ts:136
+LEC-1: una recuperación pendiente del mismo archivo canónico abre editable
+Expected locked:false; Received locked:true.
+1 failed; 3408 passed; 14 skipped.
+
+--- Construcción Win32 reproducida en Mac (semántica de ruta; no FS Windows) ---
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\C:\\Users\\runneradmin\\AppData\\Local\\Temp\\freya-reading-abc\\datos.csv'
+- 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\freya-reading-abc\\datos.csv'
+
+    at file:///Users/ruzer/.codex/worktrees/lec1-modo-lectura/freyalab/[eval1]:5:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:223:26
+    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:220:20)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\C:\\Users\\runneradmin\\AppData\\Local\\Temp\\freya-reading-abc\\datos.csv',
+  expected: 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\freya-reading-abc\\datos.csv',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.1

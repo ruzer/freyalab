@@ -1,6 +1,6 @@
 <script lang="ts">
  import {controlHint} from '../lib/control-hint'
- import {tick,onMount,onDestroy} from 'svelte'
+ import {tick,onMount,onDestroy,untrack} from 'svelte'
  import Diagram from './Diagram.svelte'
  import type {DiagramError} from '../lib/diagram-errors'
  import {matchDiagramBlocks,diagramDocumentLine,type DiagramBlock} from '../lib/diagram-diagnostics'
@@ -13,8 +13,9 @@
  import {bibliographyPath} from '../../shared/bibliography-source'
  import {presentCitations} from '../lib/remark-citations'
  import {t} from '../lib/i18n.svelte'
+ import PreviewSearch from './PreviewSearch.svelte'
  let {text,id,path=null,dark=false,readonly=true,renderEnabled=true,ontask,onheadings,onerror,oncurrent,onfiltertag,candidates,ondiagnostics,onlocateimage}:{path?:string|null;onlocateimage?:(id:string,snapshot:string,source:string)=>void|Promise<void>;candidates?:{source:string;blocks:DiagramBlock[];complete:boolean};ondiagnostics?:(value:DiagramDiagnostics)=>void;text:string;id:string;dark?:boolean;readonly?:boolean;renderEnabled?:boolean;ontask?:(id:string,snapshot:string,reference:TaskReference)=>boolean;onfiltertag?:(tag:string)=>void;oncurrent?:(id:string|undefined)=>void;onheadings:(headings:Heading[],source:string)=>void;onerror:(message:string)=>void}=$props()
- let busy=$state(false),announcement=$state(''),container:HTMLElement,article:HTMLElement
+ let busy=$state(false),announcement=$state(''),container:HTMLElement,article=$state<HTMLElement>(null!)
  let renderForExport=$state(false)
  // Cambiar el estado de guardado no vuelve a preparar contenido y recursos idénticos.
  const renderText=$derived(text),renderId=$derived(id),renderPath=$derived(path),renderTheme=$derived(dark),shouldRender=$derived(renderEnabled||renderForExport)
@@ -59,6 +60,8 @@
  $effect(()=>{if(expanded)void tick().then(()=>{if(modal?.isConnected&&!modal.open)modal.showModal()})})
  let imageTargets=new WeakMap<HTMLButtonElement,{id:string;snapshot:string;source:string}>()
  export function focus(){container?.focus({preventScroll:true})}
+ let searchControl:PreviewSearch
+ export async function search(){await searchControl?.search()}
  function locateMissingImage(event:MouseEvent){const button=(event.target as Element).closest<HTMLButtonElement>('.image-locate'),target=button&&imageTargets.get(button);if(!button||!target)return;event.preventDefault();event.stopPropagation();if(!button.disabled)void onlocateimage?.(target.id,target.snapshot,target.source)}
  let taskTargets=new WeakMap<HTMLInputElement,{id:string;source:string;reference:TaskReference}>()
  let generation=0,completion:Promise<void>=Promise.resolve(),renderError='',missing=0,disposed=false
@@ -124,6 +127,7 @@
   // Guardar como cambia la base de imágenes aunque el texto siga igual.
   void renderPath
   const source=renderText,docId=renderId,theme=renderTheme,enabled=shouldRender,token=++generation
+  untrack(()=>searchControl?.invalidate())
   if(!enabled){busy=false;return}
   busy=true;renderError='';missing=0
   let finish:()=>void=()=>{};completion=new Promise<void>(resolve=>finish=resolve)
@@ -213,7 +217,7 @@
     }
     await Promise.all([loadImages(),loadDiagrams(),loadReferences()])
    }catch(error){if(token===generation){renderError=error instanceof Error?error.message:String(error);onerror(renderError)}}
-   finally{if(token===generation)busy=false;finish()}
+   finally{if(token===generation){busy=false;searchControl?.refresh()}finish()}
   },150)
   return()=>{clearTimeout(timer);finish()}
  })
@@ -235,6 +239,7 @@
  function linkClick(event:MouseEvent){const anchor=(event.target as Element).closest('a,.enlace-roto');if(!anchor)return;event.preventDefault();if(anchor.classList.contains('enlace-roto')){onerror(`No encontré la sección “${anchor.getAttribute('data-seccion-faltante')??''}” en este documento`);return}const href=anchor.getAttribute('href')??'';if(href.startsWith('#')){scrollToHeading(href.slice(1));return}window.freya.openLink(href).catch(error=>onerror(String(error)))}
 </script>
 <section class="preview" bind:this={container} aria-label="Vista previa del documento" role="document" tabindex="-1">
+ <PreviewSearch bind:this={searchControl} target={article} onclose={focus}/>
  {#if busy}<span class="render-progress">Actualizando vista previa…</span>{/if}
  <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</span>
  {#if frontMatter!==undefined}<div class="document-properties-row"><details class="document-properties"><summary>Propiedades del documento</summary><pre>{frontMatter}</pre></details>{#if tags.length}<div class="document-tags">{#each tags as tag}<button {...controlHint(!onfiltertag?'folder':null, (tag))} aria-label={`Filtrar archivos por la etiqueta ${tag}`}  disabled={!onfiltertag} onclick={()=>onfiltertag?.(tag)}>{tag}</button>{/each}</div>{/if}</div>{/if}
