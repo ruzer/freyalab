@@ -1,13 +1,16 @@
 <script lang="ts">
  import {controlHint} from '../lib/control-hint'
- import {onMount,onDestroy,tick} from 'svelte'
+ import {onMount,onDestroy,tick,untrack} from 'svelte'
  import Icon from './Icon.svelte'
+ import PreviewSearch from './PreviewSearch.svelte'
  import {diagramSVG,standaloneHTML} from '../lib/render'
  import type {DiagramDiagnostics} from '../lib/diagram-marks'
  import {explainDiagramError,type DiagramError} from '../lib/diagram-errors'
  let {text,dark,onerror,ondiagnostics}:{text:string;dark:boolean;onerror:(message:string)=>void;ondiagnostics?:(value:DiagramDiagnostics)=>void}=$props()
  let svg=$state(''),failure=$state<DiagramError|null>(null),busy=$state(false),zoom=$state(1),host:HTMLDivElement,generation=0,completion:Promise<void>=Promise.resolve()
  let disposed=false,validSource:string|undefined,validTheme:boolean|undefined
+ let searchControl:PreviewSearch,searchTarget=$state<SVGSVGElement|undefined>()
+ export async function search(){await searchControl?.search()}
  let fitted=$state(true),natural=$state({width:1,height:1}),available=$state({width:1,height:1})
  const scale=$derived(fitted?Math.min(available.width/natural.width,available.height/natural.height):zoom)
  const percent=new Intl.NumberFormat('es',{maximumSignificantDigits:3})
@@ -32,9 +35,10 @@
   event.preventDefault()
  }
  onMount(()=>{const observer=new ResizeObserver(resize);observer.observe(host);return()=>observer.disconnect()})
- $effect(()=>{const markup=svg;if(markup)void tick().then(()=>{if(!disposed&&svg===markup)measure()})})
+ $effect(()=>{const markup=svg;if(markup)void tick().then(()=>{if(!disposed&&svg===markup){measure();searchTarget=host?.querySelector('svg')??undefined;searchControl?.refresh()}})})
  $effect(()=>{
   const source=text,theme=dark,token=++generation;busy=true
+  untrack(()=>searchControl?.invalidate())
   let finish:()=>void=()=>{};completion=new Promise<void>(resolve=>finish=resolve)
   const timer=setTimeout(async()=>{
    try{const result=await diagramSVG(source,theme);if(token!==generation)return;svg=result;validSource=source;validTheme=theme;failure=null}
@@ -59,6 +63,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions (Atajos locales del lienzo enfocable y de sus botones.) -->
 <div class="diagram-panel" onkeydown={keydown}>
  <div class="diagram-toolbar"><span class="tag">MERMAID</span><span class="spacer"></span><button {...controlHint(failure?'invalidDiagram':null, "Alejar · Ctrl/Cmd −")} disabled={!!failure} onclick={()=>changeZoom(scale/1.2)} aria-label="Alejar" ><Icon name="zoom-out" size={14}/></button><span>{percent.format(scale*100)}%</span><button {...controlHint(failure?'invalidDiagram':null, "Acercar · Ctrl/Cmd +")} disabled={!!failure} onclick={()=>changeZoom(scale*1.2)} aria-label="Acercar" ><Icon name="zoom-in" size={14}/></button><button {...controlHint(failure?'invalidDiagram':null, "Ajustar · Ctrl/Cmd 0")} disabled={!!failure} onclick={adjust} ><Icon name="maximize-2" size={14}/> Ajustar</button><button {...controlHint(failure?'invalidDiagram':null, "Tamaño natural · Ctrl/Cmd 1")} disabled={!!failure} onclick={actualSize} >100 %</button></div>
+ <PreviewSearch bind:this={searchControl} target={searchTarget} onclose={()=>host?.focus({preventScroll:true})}/>
  <div class="diagram-view">
   <div class="diagram-feedback" class:diagram-notice={!!failure} class:diagram-error={!!failure&&failure.kind!=='vacio'} class:diagram-empty={failure?.kind==='vacio'}>
    <div role="status" aria-live="polite" aria-atomic="true">{#if failure}{#if svg}<p>Mostrando la última versión válida.</p>{/if}<strong>{failure.title}</strong><p>{failure.hint}</p>{#if failure.line}<p>Ubicación: línea {failure.line}{failure.column?`, columna ${failure.column}`:''}.</p>{/if}{/if}</div>

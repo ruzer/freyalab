@@ -198,3 +198,46 @@ test('REL-1 A: rellenar todas las coincidencias conserva el foco en la tabla vac
  expect(await values(doc.id)).toEqual([['001','anterior'],['002','anterior']])
  expect(createHash('sha256').update(await readFile(path)).digest('hex')).toBe(originalHash)
 })
+
+
+test('REL-1 con LEC-1: lectura bloquea escribir, hacia abajo y serie con su motivo; permite copiar',async()=>{
+ const source='ID,Valor\r\n001,1\r\n002,2\r\n003,3\r\n',{doc,path}=await open(source),reason=t('ui.reason.reading')
+ await page.evaluate(id=>window.freya.setLocked(id,true),doc.id)
+ await expect(page.locator('.reading-banner')).toBeVisible()
+ await range(1,2,'Valor')
+ await expect(page.locator('.rel1-hint-essential')).toHaveCount(0)
+ await page.keyboard.type('x')
+ await expect(page.getByRole('dialog')).toHaveCount(0)
+ await expect(page.getByRole('textbox',{name:'Editar celda',exact:true})).toHaveCount(0)
+ await expect(page.locator('#dock-announcement')).toHaveText(reason)
+ await page.keyboard.press('ControlOrMeta+d')
+ await expect(page.locator('#dock-announcement')).toHaveText(reason)
+ await page.keyboard.press('Shift+F10')
+ const menu=page.getByRole('menu',{name:t('csv.context.rangeMenu'),exact:true})
+ for(const name of [t('csv.shortcut.fillDown'),t('csv.range.series.action')]){
+  const action=menu.getByRole('menuitem',{name,exact:true})
+  await expect(action).toBeDisabled();await expect(action).toHaveAttribute('title',reason)
+ }
+ await expect(menu.getByRole('menuitem',{name:t('csv.context.copy'),exact:true})).toBeEnabled()
+ await page.keyboard.press('Escape')
+ const rangeQuery={top:0,bottom:1,left:1,right:1,revision:doc.revision,query:{offset:0,limit:100,requestId:1}}
+ const originalHash=createHash('sha256').update(source).digest('hex')
+ for(const operation of ['fillDown','series'] as const){
+  const edit={type:'range' as const,range:rangeQuery,operation,value:'1',increment:'1'}
+  // La vista previa es una lectura; conserva bytes/revisión y aplicar se rechaza en main.
+  await page.evaluate(({id,edit})=>window.freya.rangePreview(id,edit),{id:doc.id,edit})
+  expect((await page.evaluate(()=>window.freya.documents())).find(item=>item.id===doc.id)).toMatchObject({locked:true,readonly:false,dirty:false,revision:doc.revision})
+  expect(createHash('sha256').update(await readFile(path)).digest('hex')).toBe(originalHash)
+  await expect(page.evaluate(({id,edit})=>window.freya.tableEdit(id,edit),{id:doc.id,edit})).rejects.toThrow(t('reading.error.locked'))
+ }
+ expect(await values(doc.id)).toEqual([['001','1'],['002','2'],['003','3']])
+ expect((await page.evaluate(()=>window.freya.documents())).find(item=>item.id===doc.id)).toMatchObject({locked:true,readonly:false,dirty:false,revision:doc.revision})
+ expect(await readFile(path,'utf8')).toBe(source)
+ await page.evaluate(id=>window.freya.setLocked(id,false),doc.id)
+ await expect(page.locator('.reading-banner')).toHaveCount(0)
+ await range(1,2,'Valor');await expect(page.locator('.rel1-hint-essential')).toBeVisible();await page.keyboard.press('ControlOrMeta+d')
+ await expect.poll(()=>values(doc.id)).toEqual([['001','1'],['002','1'],['003','3']])
+ await page.keyboard.press('ControlOrMeta+z')
+ await expect.poll(()=>values(doc.id)).toEqual([['001','1'],['002','2'],['003','3']])
+ expect(await readFile(path,'utf8')).toBe(source)
+})

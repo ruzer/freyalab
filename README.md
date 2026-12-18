@@ -60,6 +60,16 @@ Las descargas se publican como **prereleases** en [GitHub Releases](https://gith
 
 Objetivos iniciales: macOS 14+ (Apple silicon e Intel), Windows 11 x64 y Ubuntu 24.04 x64. Los binarios de alfa no llevan firma comercial ni notarización. El sistema puede mostrar advertencias; no se recomienda desactivar protecciones del equipo. Las actualizaciones son manuales. Consulta [distribución](docs/DISTRIBUTION.md).
 
+## Abrir tus archivos con FreyaLab
+
+FreyaLab se registra para `.md`, `.markdown`, `.mmd`, `.mermaid`, `.csv`, `.tsv` y `.txt`; la aplicación predeterminada la elige cada persona.
+
+- **macOS:** clic derecho en un archivo → **Obtener información** → **Abrir con: FreyaLab** → **Cambiar todo…**. Repite el cambio para cada extensión que quieras asociar.
+- **Windows:** clic derecho → **Abrir con** → **Elegir otra aplicación** → **FreyaLab** → **Siempre**.
+- **Linux (.deb):** elige FreyaLab desde el menú contextual o las propiedades del gestor de archivos; también puedes usar `xdg-mime default`.
+
+En **Ajustes → Archivos**, **Al abrir un archivo desde fuera de FreyaLab** permite elegir **Editar** (por omisión) o **Leer**.
+
 ## Seguridad, datos y contribución
 
 Consulta [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), [arquitectura](docs/ARCHITECTURE.md), [objetivo](docs/OBJECTIVE.md) y [plan](docs/PLAN.md).
