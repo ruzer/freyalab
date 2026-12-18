@@ -1,6 +1,6 @@
 {
   "before": 944,
-  "after": 956,
+  "after": 957,
   "added": [
     [
       "csv",
@@ -13,6 +13,12 @@
       "quick-fill.spec.ts",
       "quick-fill.spec.ts",
       "REL-1 A: escribir ok en K1:K200 rellena 200 celdas y un deshacer devuelve el original"
+    ],
+    [
+      "csv",
+      "quick-fill.spec.ts",
+      "quick-fill.spec.ts",
+      "REL-1 A: rellenar todas las coincidencias conserva el foco en la tabla vacía y permite deshacer"
     ],
     [
       "csv",
@@ -77,8 +83,9 @@
   ],
   "removed": [],
   "duplicates": 0,
-  "fast": 882,
+  "fast": 883,
   "serial": 74,
   "intersection": 0,
-  "unionEqualsWhole": true
+  "unionEqualsWhole": true,
+  "previousTwelveIntact": true
 }

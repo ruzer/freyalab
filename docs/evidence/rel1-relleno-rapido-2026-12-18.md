@@ -45,7 +45,7 @@ En una captura inicial pareció haberse aplicado el relleno al cambiar tema; no 
 | npx playwright test tests/e2e/quick-fill.spec.ts --grep «escribir ok» --repeat-each=3 --workers=1 | 3/3, sin reintento |
 | npm run build | correcto |
 
-Inventario exacto [en JSON](rel1-e2e-inventario.json): **944 → 956**, 12 nuevas en CSV, ninguna eliminada, duplicada o movida. Rápidas **882** y seriales **74**, disjuntas y con unión exacta igual a la suite completa. Ninguna nueva lleva package-smoke. No se cambia CI, plazos, reintentos ni grupos.
+Inventario exacto [en JSON](rel1-e2e-inventario.json): **944 → 957**, 13 nuevas en CSV, ninguna eliminada, duplicada o movida. Rápidas **883** y seriales **74**, disjuntas y con unión exacta igual a la suite completa. Ninguna nueva lleva package-smoke. No se cambia CI, plazos, reintentos ni grupos.
 
 Para el cierre se ejecuta la misma cobertura completa en dos fases existentes y secuenciales, con dos workers solo en rápidas de Apple silicon y uno para perf/solo:
 
@@ -89,3 +89,15 @@ Se cambiaron **solo dos líneas de pruebas**, sin modificar el producto, los tí
 Rojo real: [menú](rel1-rojo/ci-50325612047-menu-red.log) y [contador](rel1-rojo/ci-50325612047-contador-red.log). Verde enfocado sobre las mismas fuentes del producto: **22/22 CSV** (12 REL-1 + 10 SIM-3c), **40,0 s**, más **8/8 Shell**, **33,5 s**. En total **30/30**, un worker y cero reintentos. Las ocho variantes cubren es/en-XA, claro/oscuro y 1440×900/1280×720. Check vuelve a pasar y npm test completo repite **3 413 passed / 2 skips**, en **37,32 s**. El inventario permanece en 956: no se añade ni elimina ningún caso en este ajuste.
 
 La ejecución anterior también registró en Ubuntu un caso de Proyectos que pasó al reintento (Añadir fuente devolvió cero encabezados temporalmente). No se atribuye al relleno ni se cambia esa prueba fuera de alcance; se informa por separado de los dos fallos definitivos corregidos. Los resultados del nuevo head se registran en el PR; no se transfieren los de d4b1133c.
+
+## Cierre local y último caso de teclado
+
+La misma lista fija aparecía también en `tests/e2e/context-menus.spec.ts:48` y `:50`: se añadieron las dos acciones nuevas tanto para clic derecho como para Mayús+F10, conservando el resto de la igualdad. [Rojo de esa lista](rel1-rojo/local-menu-basico-red.log). Verde: **13/13**, **22,9 s**, sin reintentos; los dos casos de portapapeles se ejecutaron solos. La búsqueda del resto de arrays y referencias al menú no encontró otra lista exhaustiva antigua; la lista de context-object-actions es un subconjunto de rutas a verificar, no una igualdad contra el menú completo.
+
+Se añadió un último caso de REL-1: si el nuevo texto hace que la búsqueda deje de mostrar todas las filas, la tabla vacía debía conservar el foco para Deshacer. [La prueba falló antes del cambio](rel1-rojo/e2e-empty-view-red.log): cero filas visibles, foco fuera de la tabla. `focusCell` ahora devuelve el foco al contenedor existente del grid cuando no hay filas; no intenta seleccionar una celda inexistente. **13/13 pruebas nuevas verdes**, **19,4 s**, cero reintentos: el caso restaura las dos notas con Cmd/Ctrl+Z y conserva el hash original.
+
+Resultado de las comprobaciones finales de tipos, unitarias y build con ese ajuste: **0 errores / 0 advertencias**, **3 413 passed / 2 skips**, **18,91 s**, build correcto. Sin nuevas dependencias, canales, tiempos ni reintentos. Inventario final: **957 = 883 rápidas + 74 seriales**, con las 944 identidades anteriores y las doce primeras nuevas intactas.
+
+La corrida completa local anterior **no fue verde**: rápidas **855 passed / 7 skipped / 20 failed**; nueve fallos correspondían a las listas anteriores del menú (ocho variantes accesibles y el caso básico), ya corregidas y verificadas en las enfocadas. Los otros once estaban en Markdown/Mermaid, incluidos arranques/cierres de Electron agotados. Se repitieron esos casos y sus variantes de la misma línea, sin modificar sus fuentes ni esperas: **15/15 passed**, **23,0 s**, un worker. Esto acredita que no se reprodujeron aislados; no establece su causa ni convierte retrospectivamente la corrida completa en verde.
+
+La fase serial completa pasó **74/74**, **4,0 min**, ejecutada en solitario. Se conservan las salidas completas locales en full-fast.log, full-serial.log y md-isolated.log. Los resultados completos del nuevo head se publican en el PR y deben acreditarse con su propia CI, sin atribuirle el verde de ejecuciones anteriores. No se alteraron Markdown/Mermaid ni se añadieron skips para resolver aquellos fallos locales.

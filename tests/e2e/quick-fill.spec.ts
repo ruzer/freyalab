@@ -3,6 +3,7 @@ import electronPath from 'electron'
 import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
 import {tmpdir} from 'node:os'
+import {createHash} from 'node:crypto'
 import {closeElectron} from './close-electron'
 import {readTablePage} from './csv-rows'
 import {runApplicationMenu} from './application-menu'
@@ -181,4 +182,19 @@ test('REL-1 idiomas: teclado en inglés y en-XA, controles visibles con colores 
   await input.press('Escape');await expect(dialog).toHaveCount(0)
   expect(await values(doc.id)).toEqual([['001','antes'],['002','después']]);expect(await readFile(path,'utf8')).toBe(source)
  }
+})
+
+
+test('REL-1 A: rellenar todas las coincidencias conserva el foco en la tabla vacía y permite deshacer',async()=>{
+ const source='ID,Nota\r\n001,anterior\r\n002,anterior\r\n',{doc,path}=await open(source),grid=page.getByRole('grid',{name:'Tabla de datos'}),originalHash=createHash('sha256').update(await readFile(path)).digest('hex')
+ await page.getByLabel('Buscar en tabla',{exact:true}).fill('anterior')
+ await expect(cell(1,'Nota').locator('mark')).toHaveText('anterior')
+ await range(1,2,'Nota');await page.keyboard.type('ok')
+ const dialog=page.getByRole('dialog',{name:'Escribir en 2 celdas',exact:true})
+ await expect(dialog.getByLabel('Valor del rango',{exact:true})).toHaveValue('ok');await dialog.getByLabel('Valor del rango',{exact:true}).press('Enter');await expect(dialog).toHaveCount(0)
+ await expect(grid).toHaveAttribute('aria-rowcount','1');await expect(page.locator('footer')).toContainText('0 de 2 filas')
+ await expect(grid).toBeFocused();await page.keyboard.press('ControlOrMeta+Z')
+ await expect(cell(1,'Nota')).toHaveText('anterior');await expect(cell(2,'Nota')).toHaveText('anterior');await expect(grid).toHaveAttribute('aria-rowcount','3')
+ expect(await values(doc.id)).toEqual([['001','anterior'],['002','anterior']])
+ expect(createHash('sha256').update(await readFile(path)).digest('hex')).toBe(originalHash)
 })

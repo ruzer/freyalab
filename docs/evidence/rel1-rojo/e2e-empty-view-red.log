@@ -1,0 +1,46 @@
+
+Running 1 test using 1 worker
+
+(node:50714) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/1] [csv] › tests/e2e/quick-fill.spec.ts:188:1 › REL-1 A: rellenar todas las coincidencias conserva el foco en la tabla vacía y permite deshacer
+  1) [csv] › tests/e2e/quick-fill.spec.ts:188:1 › REL-1 A: rellenar todas las coincidencias conserva el foco en la tabla vacía y permite deshacer 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('grid', { name: 'Tabla de datos' })
+    Expected: focused
+    Received: inactive
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toBeFocused" getByRole('grid', { name: 'Tabla de datos' }) with timeout 15000ms
+      - waiting for getByRole('grid', { name: 'Tabla de datos' })
+        34 × locator resolved to <div role="grid" tabindex="0" aria-rowcount="1" aria-colcount="3" class="csv-scroll" aria-label="Tabla de datos" aria-multiselectable="true">…</div>
+           - unexpected value "inactive"
+
+
+      194 |  await expect(dialog.getByLabel('Valor del rango',{exact:true})).toHaveValue('ok');await dialog.getByLabel('Valor del rango',{exact:true}).press('Enter');await expect(dialog).toHaveCount(0)
+      195 |  await expect(grid).toHaveAttribute('aria-rowcount','1');await expect(page.locator('footer')).toContainText('0 de 2 filas')
+    > 196 |  await expect(grid).toBeFocused();await page.keyboard.press('ControlOrMeta+Z')
+          |                     ^
+      197 |  await expect(cell(1,'Nota')).toHaveText('anterior');await expect(cell(2,'Nota')).toHaveText('anterior');await expect(grid).toHaveAttribute('aria-rowcount','3')
+      198 |  expect(await values(doc.id)).toEqual([['001','anterior'],['002','anterior']])
+      199 |  expect(createHash('sha256').update(await readFile(path)).digest('hex')).toBe(originalHash)
+        at $WORKTREE/tests/e2e/quick-fill.spec.ts:196:21
+
+    Error Context: ../../../../../..$EVIDENCE/e2e-empty-view-red-results/quick-fill-REL-1-A-rellena-0888b-la-vacía-y-permite-deshacer-csv/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../..$EVIDENCE/e2e-empty-view-red-results/quick-fill-REL-1-A-rellena-0888b-la-vacía-y-permite-deshacer-csv/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../..$EVIDENCE/e2e-empty-view-red-results/quick-fill-REL-1-A-rellena-0888b-la-vacía-y-permite-deshacer-csv/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [csv] › tests/e2e/quick-fill.spec.ts:188:1 › REL-1 A: rellenar todas las coincidencias conserva el foco en la tabla vacía y permite deshacer 
