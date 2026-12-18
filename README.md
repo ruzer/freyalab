@@ -32,7 +32,7 @@ En Linux sin sesión gráfica: `xvfb-run -a npm run test:e2e`. `npm run dist` ge
 
 - Markdown (`.md`, `.markdown`) y texto (`.txt`) editables hasta 10 MiB: búsqueda/reemplazo, deshacer/rehacer, índice y vista dividida. Documentos más grandes se abren como muestra limitada, de solo lectura.
 - Fórmulas, código, tablas e imágenes locales; Mermaid dentro de Markdown o en `.mmd`/`.mermaid`.
-- CSV/TSV editables hasta **50 MiB**, dos millones de celdas y registros de hasta 1 MiB. Valores textuales: `000124` sigue siendo `000124`.
+- CSV/TSV editables hasta **50 MiB**, dos millones de celdas y registros de hasta 1 MiB. Valores textuales: `000124` sigue siendo `000124`. Selecciona celdas y escribe para rellenarlas.
 - Para archivos tabulares que superan los límites: muestra de hasta 200 registros completos y hasta 8 MiB leídos. La muestra no representa estadísticas ni operaciones sobre el archivo completo.
 - Exportación de documentos a PDF/HTML, diagramas a SVG/PNG/PDF y datos a CSV/TSV o tabla Markdown.
 
