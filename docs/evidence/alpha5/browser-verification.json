@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "browser": "Chrome",
+  "draftURL": "https://github.com/ruzer/freyalab/releases/tag/untagged-7990c3a890721ef344b3",
+  "guideImageLoaded": true,
+  "guideImageNaturalWidth": 760,
+  "guideImageNaturalHeight": 340,
+  "visibleAssetCount": 8,
+  "browserDownload": {
+    "name": "SHA256SUMS.txt",
+    "bytes": 531,
+    "sha256": "e9da3430ad000168e7836e2a64b797abf5199ea8a48de7dc098a5c500430cf91",
+    "matchesExpected": true
+  },
+  "manualGatekeeperCheckPerformed": false
+}

@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "checkedAtUTC": "2026-12-20T22:26:17.450951+00:00",
+  "status": "passed",
+  "scope": "Integridad de esta integración documental; no ejecuta la aplicación, CI, instaladores ni gates manuales. No publica ni modifica el borrador.",
+  "sourceSHA": "5654de71b81e9d82df3c33965dceb6ed236012c2",
+  "releaseId": 490274143,
+  "releaseTargetSHA": "5654de71b81e9d82df3c33965dceb6ed236012c2",
+  "newMainSHAQualified": false,
+  "notes": {
+    "originalSHA256": "9503a3526d389239db78feb814e51187ebade016ca9c06141cdb4339429e5883",
+    "finalBodySHA256": "526d4da3886fe09a2cb09a2bb3b8f0b69a98ea2bddbc4a4ca30302cec7b030cd",
+    "sixAuthorizedChangeGroupsVerified": true,
+    "finalNotesEqualRecordedReleaseBody": true
+  },
+  "exactCopies": {
+    "RELEASE-EVIDENCE.md": "5753d9523d23a8c9552f8bd62c0a40a8025994862c84cb109ae7bf419cf47bf8",
+    "SHA256SUMS.txt": "e9da3430ad000168e7836e2a64b797abf5199ea8a48de7dc098a5c500430cf91",
+    "VERIFICATION.json": "32c5d570ddb25a52f75ceaf2b663bbe3598ae9a6f530ed38b33f169b1f8dd51e",
+    "body-fix-verification.json": "4856d416b781997ec31aa32289e6837c00e9fe4edb9d44e035f40a809c67ffdb",
+    "body-links-green.json": "7c7b93d3761e7a43abd71fea160762f301e757ca165f5c1c30041577f65efd36",
+    "body-links-red.json": "189201b685e3e6c3ffe410f48c8f04efd3255bbf526d2099314c574257d5b6a8",
+    "browser-verification.json": "e5e283d96f4a6aa89cb5151a85e7e0068d139f7b9ac3c62bcdab36a73d670c75",
+    "downloaded-assets-verification.json": "e37a4d3cf032f84eed66cfa31bb782c013358cd2627bc4e2c69a2e1bc727d491",
+    "downloaded-metadata-links-verification.json": "4211696452addd4a35b78595f848b6ee105427baaa55dbe8359fca17bcf9916c",
+    "final-verification.json": "87bebf388156d0975a36653433e7c319d0ecb87dfcc98bfdf38a68132ff7275a",
+    "release-notes-original-5654de71.md": "9503a3526d389239db78feb814e51187ebade016ca9c06141cdb4339429e5883",
+    "remote-release-verification.json": "6d63b9a583ebf02aad4a1b51dd05f1036e368cad4a18a46e80c6d6a3966d983c"
+  },
+  "jsonFilesParsedBeforeThisReport": 9,
+  "downloadedAssetCount": 8,
+  "rehashResults": [
+    {
+      "name": "FreyaLab-0.1.0-alpha.5-linux-amd64.deb",
+      "assetId": 911915192,
+      "bytes": 170263084,
+      "sha256": "51819546eb30570654f0df3d9b8b647fc3ecbc538930f291e35a1eecff09775a",
+      "passed": true
+    },
+    {
+      "name": "FreyaLab-0.1.0-alpha.5-linux-x86_64.AppImage",
+      "assetId": 911915188,
+      "bytes": 215595008,
+      "sha256": "603fed20624de49c2b9f90ecadae86b01b21251d323b1d5e13eb6d4d5b5f01c2",
+      "passed": true
+    },
+    {
+      "name": "FreyaLab-0.1.0-alpha.5-mac-apple-silicon.dmg",
+      "assetId": 911915168,
+      "bytes": 224206552,
+      "sha256": "cda617f551db8effd3fb363f432a329d3884d034a7169d1a8644c1e8908f4356",
+      "passed": true
+    },
+    {
+      "name": "FreyaLab-0.1.0-alpha.5-mac-intel.dmg",
+      "assetId": 911915172,
+      "bytes": 231044732,
+      "sha256": "ad4aae5a2e34c6be2773482f7038444e26296b28427335f15fcff41c851374d9",
+      "passed": true
+    },
+    {
+      "name": "FreyaLab-0.1.0-alpha.5-win-x64.exe",
+      "assetId": 911915166,
+      "bytes": 179759089,
+      "sha256": "4b7eea198f14df06dc259d87e151973f42c23e8ec3df4d169c8e2a269165821c",
+      "passed": true
+    },
+    {
+      "name": "RELEASE-EVIDENCE.md",
+      "assetId": 911958937,
+      "bytes": 7722,
+      "sha256": "5753d9523d23a8c9552f8bd62c0a40a8025994862c84cb109ae7bf419cf47bf8",
+      "passed": true
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "assetId": 911958808,
+      "bytes": 531,
+      "sha256": "e9da3430ad000168e7836e2a64b797abf5199ea8a48de7dc098a5c500430cf91",
+      "passed": true
+    },
+    {
+      "name": "VERIFICATION.json",
+      "assetId": 911958870,
+      "bytes": 23466,
+      "sha256": "32c5d570ddb25a52f75ceaf2b663bbe3598ae9a6f530ed38b33f169b1f8dd51e",
+      "passed": true
+    }
+  ],
+  "newRelativeMarkdownLinks": {
+    "count": 28,
+    "allTargetsPresent": true
+  },
+  "historicalAlpha4": {
+    "suffixByteIdenticalToSourceSHA": true,
+    "sha256": "258e7763eae25af9f03b480f4c8965eac89f3fba5cc4688b70793ccd0887a3f1",
+    "referencesExcludedFromSparseWorkingCopy": [
+      {
+        "source": "docs/evidence/RELEASE-CHECKLIST.md",
+        "target": "docs/evidence/alpha4-candidato-32889ae4-2026-12-16/RELEASE-EVIDENCE.md"
+      },
+      {
+        "source": "docs/evidence/RELEASE-CHECKLIST.md",
+        "target": "docs/evidence/alpha4-candidato-32889ae4-2026-12-16/VERIFICATION.json"
+      },
+      {
+        "source": "docs/evidence/RELEASE-CHECKLIST.md",
+        "target": "docs/evidence/alpha4-candidato-32889ae4-2026-12-16/remote-release-verification.json"
+      },
+      {
+        "source": "docs/evidence/RELEASE-CHECKLIST.md",
+        "target": "docs/evidence/alpha4-candidato-32889ae4-2026-12-16/audit/macos-signature-audit.json"
+      },
+      {
+        "source": "docs/evidence/RELEASE-CHECKLIST.md",
+        "target": "docs/evidence/alpha4-candidato-32889ae4-2026-12-16/remote-release-verification.json"
+      },
+      {
+        "source": "docs/evidence/RELEASE-CHECKLIST.md",
+        "target": "docs/evidence/macos-adhoc-2026-12-15.md"
+      },
+      {
+        "source": "docs/evidence/RELEASE-CHECKLIST.md",
+        "target": "docs/evidence/release-v0.1.0-alpha.3-candidato.md"
+      }
+    ],
+    "uniqueTargetsVerifiedInSourceGitTree": 6,
+    "missingTargetsInSourceGitTree": 0
+  },
+  "privacy": {
+    "scannedTextFilesBeforeThisReport": 15,
+    "secretOrSignedURLPatternsFound": false,
+    "personalSigningIdentityPatternsFound": false,
+    "noncanonicalOrTokenizedURLsFound": false,
+    "absoluteLocalPathsFound": false
+  },
+  "gitDiffCheck": "passed",
+  "mainREADMEUnchanged": true,
+  "manualPending": [
+    "Revisión final de Claude",
+    "Gatekeeper con descarga real, cuarentena y apertura de ambos DMG",
+    "Mac Intel real de usuario",
+    "Windows SmartScreen",
+    "AppImage con FUSE",
+    "Integración del escritorio Linux",
+    "Publicación por el propietario y comprobaciones posteriores"
+  ],
+  "externalMutationsPerformed": false
+}

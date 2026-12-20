@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "links": [
+    {
+      "url": "https://raw.githubusercontent.com/ruzer/freyalab/5654de71b81e9d82df3c33965dceb6ed236012c2/docs/design/descarga-que-mac-tengo.svg",
+      "fragment": null,
+      "httpStatus": 200,
+      "fragmentFound": null,
+      "passed": true
+    },
+    {
+      "url": "https://github.com/ruzer/freyalab/releases/tag/v0.1.0-alpha.4",
+      "fragment": null,
+      "httpStatus": 200,
+      "fragmentFound": null,
+      "passed": true
+    },
+    {
+      "url": "https://github.com/ruzer/freyalab/blob/v0.1.0-alpha.4/docs/releases/v0.1.0-alpha.4.md#límites",
+      "fragment": "límites",
+      "httpStatus": 200,
+      "fragmentFound": true,
+      "passed": true
+    }
+  ]
+}

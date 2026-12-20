@@ -1,87 +1,124 @@
-# FreyaLab v0.1.0-alpha.5 — checklist de preparación
+# FreyaLab v0.1.0-alpha.5 — checklist del borrador
 
-**Estado:** paso 1 de [ALFA5 #243](https://github.com/ruzer/freyalab/issues/243), pendiente de revisión y fusión del PR de versión. No hay todavía un SHA calificado ni un candidato alpha.5.
+**Estado:** prerelease en borrador verificada por API, sin publicar. SHA calificado: `5654de71b81e9d82df3c33965dceb6ed236012c2`. Release ID: `490274143`. [Abrir el borrador](https://github.com/ruzer/freyalab/releases/tag/untagged-7990c3a890721ef344b3).
 
-Base de preparación: `98cf4023a521a28e2f23814c15aa0bfa8368a813`, con LEC-1 (#236), REL-1 (#239), DSC-1 (#240) y el espaciado de la pista de rango (#241). La [CI de push de esta base](https://github.com/ruzer/freyalab/actions/runs/50410675848) no sustituye la calificación de la futura fusión del PR de versión. El propietario autorizó preparar este PR mientras esa CI termina; si falla, se detiene la preparación y se informa del trabajo fallido.
+Quedan pendientes la revisión final de Claude, las comprobaciones manuales y la publicación por el propietario. Esta sección registra los paquetes de alpha.5; el bloque histórico de alpha.4 se conserva byte a byte. La [evidencia conservada](alpha5/README.md) distingue los informes del candidato, la verificación posterior del borrador y la integridad de esta documentación.
 
-## Versión y notas
+El destino del borrador permanece en el SHA calificado indicado arriba. Integrar esta documentación o nuevos cambios en main no cambia ese destino ni transfiere las CI del candidato a otro SHA.
 
-- [x] Versión `0.1.0-alpha.5` en `package.json` y los dos campos de versión del paquete raíz del lockfile; sin cambios de dependencias.
-- [ ] Notas [v0.1.0-alpha.5](../releases/v0.1.0-alpha.5.md), desde la plantilla, revisadas por Claude.
-- [ ] PR de versión revisado y fusionado por el propietario.
+## Versión y cuerpo del release
 
-El **SHA calificado será el SHA completo de main después de fusionar el PR de versión**. La base anterior, el head del PR y las aprobaciones de otras revisiones no lo sustituyen. Esta preparación no afirma que los paquetes ya estén construidos, firmados, notarizados o publicados. El registro de alpha.4 que sigue se conserva sin cambios y no acredita alpha.5.
+- [x] Versión `0.1.0-alpha.5` y destino `5654de71b81e9d82df3c33965dceb6ed236012c2` correspondientes al candidato aprobado.
+- [x] [Original de notas del SHA conservado](alpha5/release-notes-original-5654de71.md): SHA-256 `9503a3526d389239db78feb814e51187ebade016ca9c06141cdb4339429e5883`.
+- [x] [Notas finales](../releases/v0.1.0-alpha.5.md) iguales al cuerpo cotejado con la API: SHA-256 `526d4da3886fe09a2cb09a2bb3b8f0b69a98ea2bddbc4a4ca30302cec7b030cd`.
+- [x] Exactamente seis diferencias autorizadas entre las notas del SHA y el cuerpo remoto:
+
+1. Introducción: «Cambios desde [FreyaLab v0.1.0-alpha.4](https://github.com/ruzer/freyalab/releases/tag/v0.1.0-alpha.4).».
+2. Eliminada únicamente la frase «La separación entre el texto y los atajos mejora su lectura.».
+3. Evidencia en presente: «identificarán» → «identifican» y «Distinguirán» → «Distinguen».
+4. Párrafo de preparación de firma sustituido entero por «Los DMG de macOS están firmados con Developer ID y notarizados por Apple.».
+5. Imagen de la guía fijada al commit calificado: `https://raw.githubusercontent.com/ruzer/freyalab/5654de71b81e9d82df3c33965dceb6ed236012c2/docs/design/descarga-que-mac-tengo.svg`.
+6. Selflink de la versión aún no publicada sustituido por «Descarga los archivos adjuntos en la sección **Assets**, al final de esta página.».
+
+- [x] Ningún otro cambio de palabras o formato en el cuerpo. La copia de las notas originales conserva exactamente los bytes del commit calificado; las notas finales del repositorio reproducen el cuerpo del borrador.
 
 ## Corridas del SHA calificado
 
-| Comprobación | SHA completo | Corrida y resultado |
-| --- | --- | --- |
-| Fusión del PR de versión en main | Pendiente | Pendiente |
-| Última CI push de main | Pendiente | Pendiente |
-| Última CI Intel manual o programada | Pendiente | Pendiente |
-| Release candidate: verify-main y cuatro trabajos de paquetes | Pendiente | Pendiente |
+| Comprobación | Corrida | Resultado |
+|---|---|---|
+| CI push de main | [50548662368](https://github.com/ruzer/freyalab/actions/runs/50548662368) | success, intento 1; mismo SHA |
+| Intel manual complementaria | [50567341948](https://github.com/ruzer/freyalab/actions/runs/50567341948) | success, intento 1; mismo SHA |
+| Última Intel, nocturna | [50631479787](https://github.com/ruzer/freyalab/actions/runs/50631479787) | success, intento 1; mismo SHA |
+| Release candidate | [50646777528](https://github.com/ruzer/freyalab/actions/runs/50646777528) | success, intento 1; mismo SHA |
 
-- [ ] Push aprobado en Linux, Windows y macOS Apple silicon sobre el SHA final de main.
-- [ ] Intel aprobado sobre ese mismo SHA; si falta, el propietario lanza CI manual sobre main.
-- [ ] Entregar al propietario el SHA completo para que lance Release candidate. No lanzarlo ni relanzarlo desde esta preparación.
-- [ ] Registrar por plataforma trabajos, duraciones, omisiones y reintentos del candidato. Un archivo subido por un job fallido no acredita aprobación.
+- [x] Siete partes Verify del push y tres partes de cada CI Intel aprobadas. La última Intel es la nocturna, posterior a la manual.
+- [x] Compuerta de main y cuatro jobs de paquetes del candidato aprobados.
+- [x] Conservado el flaky de Windows CSV: `sim3b-column-cleaning.spec.ts:142`; primer intento sin estado de vista previa tras 15.000 ms; retry #1 aprobado. Resultado final: 510 aprobadas y 1 flaky, sin fallo final. No se atribuye una causa.
+- [x] Omisiones y resultados de las trece partes conservados en [VERIFICATION.json](alpha5/VERIFICATION.json) y [RELEASE-EVIDENCE.md](alpha5/RELEASE-EVIDENCE.md); no se presentan las omisiones como pruebas ejecutadas.
 
-## Cinco paquetes del candidato
+## Cinco paquetes finales
 
-Los nombres son los esperados; tamaños y hashes permanecen pendientes hasta descargar y comprobar el candidato verde. Los hashes de los DMG del candidato se conservan separados de los hashes finales después de firmar.
+| Paquete | Bytes finales | SHA-256 original | SHA-256 final |
+|---|---:|---|---|
+| `FreyaLab-0.1.0-alpha.5-mac-apple-silicon.dmg` | 224206552 | `1286aabcd38a5d61fe7b087ade844dc47e10ff4801229b7ee521600a5940a186` | `cda617f551db8effd3fb363f432a329d3884d034a7169d1a8644c1e8908f4356` |
+| `FreyaLab-0.1.0-alpha.5-mac-intel.dmg` | 231044732 | `188553d5ffbf5c4eb9078a98915a199f234aa9980eb21a391bb652ea254eb246` | `ad4aae5a2e34c6be2773482f7038444e26296b28427335f15fcff41c851374d9` |
+| `FreyaLab-0.1.0-alpha.5-win-x64.exe` | 179759089 | `4b7eea198f14df06dc259d87e151973f42c23e8ec3df4d169c8e2a269165821c` | `4b7eea198f14df06dc259d87e151973f42c23e8ec3df4d169c8e2a269165821c` |
+| `FreyaLab-0.1.0-alpha.5-linux-amd64.deb` | 170263084 | `51819546eb30570654f0df3d9b8b647fc3ecbc538930f291e35a1eecff09775a` | `51819546eb30570654f0df3d9b8b647fc3ecbc538930f291e35a1eecff09775a` |
+| `FreyaLab-0.1.0-alpha.5-linux-x86_64.AppImage` | 215595008 | `603fed20624de49c2b9f90ecadae86b01b21251d323b1d5e13eb6d4d5b5f01c2` | `603fed20624de49c2b9f90ecadae86b01b21251d323b1d5e13eb6d4d5b5f01c2` |
 
-| Paquete esperado | Bytes finales | SHA-256 final | Resultado |
-| --- | --- | --- | --- |
-| `FreyaLab-0.1.0-alpha.5-mac-apple-silicon.dmg` | Pendiente | Pendiente | Pendiente |
-| `FreyaLab-0.1.0-alpha.5-mac-intel.dmg` | Pendiente | Pendiente | Pendiente |
-| `FreyaLab-0.1.0-alpha.5-win-x64.exe` | Pendiente | Pendiente | Pendiente |
-| `FreyaLab-0.1.0-alpha.5-linux-amd64.deb` | Pendiente | Pendiente | Pendiente |
-| `FreyaLab-0.1.0-alpha.5-linux-x86_64.AppImage` | Pendiente | Pendiente | Pendiente |
+- [x] Windows y Linux permanecen idénticos a sus originales del candidato.
+- [x] Los cinco formatos originales registraron 10/10 de humo cada uno: 50 ejecuciones sin omisiones, fallos ni flaky. Los DMG originales tenían firma ad hoc y notarización omitida.
 
-## Auditoría de los dos DMG
+## Validaciones de macOS y contenido preservado
 
-| DMG | Volumen esperado | Firma estricta | Notarización app y DMG | Contenido del candidato |
-| --- | --- | --- | --- | --- |
-| Apple silicon | `FreyaLab 0.1.0-alpha.5 (Apple silicon)` | Pendiente | Pendiente | Pendiente |
-| Intel | `FreyaLab 0.1.0-alpha.5 (Intel)` | Pendiente | Pendiente | Pendiente |
+- [x] Apps y DMG finales con Developer ID Application, equipo `3UJ75XWK5W`, timestamp y firma estricta aprobados; ninguna identidad personal se registra aquí.
+- [x] Notarización Accepted y SHA-256 del archivo subido cotejado con el log en ambas apps y ambos DMG.
+- [x] Staple y validación de tickets aprobados; `spctl` identifica app y DMG como `Notarized Developer ID`.
+- [x] `hdiutil verify` y copia final de ambos DMG con hashes coincidentes.
+- [x] Aplicación sin recompilar; `app.asar`, Info.plist, entitlements, enlaces y otros recursos preservados. Auditoría nativa independiente: 14/14 objetos por arquitectura.
+- [x] Contenedor creado desde esas mismas apps, con identidad entre fuente y app montada y nombres de volumen comprobados.
 
-- [ ] Confirmar nombres y volúmenes al montar ambos DMG; no inferirlos de la configuración.
-- [ ] Firma Developer ID Application del equipo `3UJ75XWK5W` y notarización, como en alpha.4. Si FIR-1 (#242) ya está integrado y el candidato los entrega notarizados, verificar sin repetir la firma local.
-- [ ] Comparar con el candidato: `app.asar` idéntico y mismo contenido de los binarios salvo la firma; registrar los hashes antes y después.
-- [ ] `codesign --verify --deep --strict` aprobado en ambas apps.
-- [ ] `spctl` identifica app y DMG como `Notarized Developer ID` en ambas arquitecturas.
-- [ ] `stapler validate` aprobado en las dos apps y los dos DMG.
+| Arquitectura | Volumen verificado | app.asar SHA-256 | Código nativo | Avisos notarización app/DMG |
+|---|---|---|---|---|
+| arm64 | FreyaLab 0.1.0-alpha.5 (Apple silicon) | `e16d5680aae1fcc1712701bb02663d8ec3920e74c8c8be9c123290b926f68fc7` | 14/14 | 0/0 |
+| x64 | FreyaLab 0.1.0-alpha.5 (Intel) | `e16d5680aae1fcc1712701bb02663d8ec3920e74c8c8be9c123290b926f68fc7` | 14/14 | 0/0 |
 
-## Prueba de humo de los DMG finales
+## Humo de los DMG finales
 
-| Entorno | Pruebas esperadas | Resultado real |
-| --- | --- | --- |
-| Apple silicon nativo, perfil aislado | 10 pruebas `@package-smoke` | Pendiente |
-| Intel bajo Rosetta, perfil aislado | Misma selección, sin modificar esperas | Pendiente |
-| Runner macOS Intel del candidato | Prueba de humo del paquete x64 | Pendiente |
+| Entorno | Expected | Unexpected | Skipped | Flaky | Resultado real |
+|---|---:|---:|---:|---:|---|
+| Apple silicon nativo | 10 | 0 | 0 | 0 | passed |
+| Intel bajo Rosetta | 9 | 1 | 0 | 0 | RECORDED_ROSETTA_LIMITATION |
 
-Si el gráfico AN-1b bajo Rosetta sigue en «Preparando motor local» a los 15 s, conservar ese fallo y su resultado real; no ampliar esperas ni sustituir la prueba por otra revisión. Rosetta no acredita una prueba de usuario en un Mac Intel real.
+AN-1b bajo Rosetta conserva el fallo real del matcher del gráfico a los 15 s. El contexto de esa tentativa acredita «Preparando motor local». Se registra la limitación permitida por ALFA5 #243; no se amplió la espera ni se transforma 9/10 en 10/10. La prueba Intel válida del candidato original aprobó 10/10 en su runner.
 
-## Evidencia y borrador remoto
+## Verificación remota del borrador
 
-- [ ] Regenerar `SHA256SUMS.txt`, `VERIFICATION.json` y `RELEASE-EVIDENCE.md` con los cinco paquetes finales y sus resultados reales; sin secretos, URLs firmadas ni nombre de cuenta.
-- [ ] Crear únicamente la prerelease en borrador `v0.1.0-alpha.5`, dirigida al SHA calificado, con las notas aprobadas como cuerpo.
-- [ ] Exactamente ocho adjuntos: cinco paquetes y los tres archivos de evidencia. No adjuntar `latest-mac.yml`.
-- [ ] Cotejar por API nombres, tamaños y digests del servidor con los locales.
-- [ ] Verificar `draft=true`, `prerelease=true`, destino correcto y ausencia de publicación. No crear la etiqueta manualmente.
-- [ ] Detenerse para la revisión de Claude y las comprobaciones del propietario. No publicar ni modificar releases o assets publicados; alpha.4 permanece intacta.
+- [x] API: `draft=true`, `prerelease=true`, `published_at=null`, etiqueta `v0.1.0-alpha.5` y destino SHA calificado.
+- [x] Exactamente ocho adjuntos: cinco paquetes y tres metadatos, sin `latest-mac.yml`.
+- [x] Nombres, tamaños y los ocho digests de la API coinciden con los archivos locales actuales.
+- [x] El 2026-12-20 a las 21:57:34 UTC, la [comprobación API final](alpha5/final-verification.json) registró main en el SHA calificado y las releases publicadas sin cambios. Esta observación precede a la integración de esta documentación y no describe un futuro head de main.
+- [x] La corrección de los dos enlaces conserva el mismo release ID y los ocho activos con sus identidades y bytes. GitHub regeneró la ruta provisional privada, registrada arriba y en esta tabla.
+- [x] Cadena externa conservada en [remote-release-verification.json](alpha5/remote-release-verification.json), con la [corrección del cuerpo](alpha5/body-fix-verification.json). Esta checklist queda fuera de los ocho adjuntos y evita ciclos de hashes de los metadatos.
 
-## Comprobaciones manuales del propietario
+Las URL son las devueltas por la API. En borrador pueden usar el mismo slug privado `untagged-…` del release; también se admite la ruta de la etiqueta `v0.1.0-alpha.5`. No son URL firmadas. Esta tabla no acredita que los enlaces sean públicos o descargables sin sesión mientras el release siga en borrador.
 
-Estas comprobaciones de alpha.5 no heredan resultados de alpha.4 ni de un build local distinto del candidato final.
+| Adjunto | Bytes | SHA-256 local y del servidor |
+|---|---:|---|
+| [FreyaLab-0.1.0-alpha.5-linux-amd64.deb](https://github.com/ruzer/freyalab/releases/download/untagged-7990c3a890721ef344b3/FreyaLab-0.1.0-alpha.5-linux-amd64.deb) | 170263084 | `51819546eb30570654f0df3d9b8b647fc3ecbc538930f291e35a1eecff09775a` |
+| [FreyaLab-0.1.0-alpha.5-linux-x86_64.AppImage](https://github.com/ruzer/freyalab/releases/download/untagged-7990c3a890721ef344b3/FreyaLab-0.1.0-alpha.5-linux-x86_64.AppImage) | 215595008 | `603fed20624de49c2b9f90ecadae86b01b21251d323b1d5e13eb6d4d5b5f01c2` |
+| [FreyaLab-0.1.0-alpha.5-mac-apple-silicon.dmg](https://github.com/ruzer/freyalab/releases/download/untagged-7990c3a890721ef344b3/FreyaLab-0.1.0-alpha.5-mac-apple-silicon.dmg) | 224206552 | `cda617f551db8effd3fb363f432a329d3884d034a7169d1a8644c1e8908f4356` |
+| [FreyaLab-0.1.0-alpha.5-mac-intel.dmg](https://github.com/ruzer/freyalab/releases/download/untagged-7990c3a890721ef344b3/FreyaLab-0.1.0-alpha.5-mac-intel.dmg) | 231044732 | `ad4aae5a2e34c6be2773482f7038444e26296b28427335f15fcff41c851374d9` |
+| [FreyaLab-0.1.0-alpha.5-win-x64.exe](https://github.com/ruzer/freyalab/releases/download/untagged-7990c3a890721ef344b3/FreyaLab-0.1.0-alpha.5-win-x64.exe) | 179759089 | `4b7eea198f14df06dc259d87e151973f42c23e8ec3df4d169c8e2a269165821c` |
+| [RELEASE-EVIDENCE.md](https://github.com/ruzer/freyalab/releases/download/untagged-7990c3a890721ef344b3/RELEASE-EVIDENCE.md) | 7722 | `5753d9523d23a8c9552f8bd62c0a40a8025994862c84cb109ae7bf419cf47bf8` |
+| [SHA256SUMS.txt](https://github.com/ruzer/freyalab/releases/download/untagged-7990c3a890721ef344b3/SHA256SUMS.txt) | 531 | `e9da3430ad000168e7836e2a64b797abf5199ea8a48de7dc098a5c500430cf91` |
+| [VERIFICATION.json](https://github.com/ruzer/freyalab/releases/download/untagged-7990c3a890721ef344b3/VERIFICATION.json) | 23466 | `32c5d570ddb25a52f75ceaf2b663bbe3598ae9a6f530ed38b33f169b1f8dd51e` |
 
-- [ ] Gatekeeper y cuarentena: descarga real de los dos DMG finales y apertura con doble clic por el propietario.
+## Enlaces, imagen y descargas reales
+
+- [x] Los tres destinos del cuerpo respondieron HTTP 200: SVG fijado al SHA, release alpha.4 y documento alpha.4. El fragmento `#límites` corresponde al permalink real de GitHub. Se conservan las comprobaciones [antes](alpha5/body-links-red.json) y [después de la corrección](alpha5/body-links-green.json).
+- [x] [Chrome, dentro del borrador autenticado](alpha5/browser-verification.json): guía cargada con tamaño natural 760 × 340 y ocho adjuntos visibles.
+- [x] Descarga real de `SHA256SUMS.txt` en Chrome: 531 bytes; SHA-256 `e9da3430ad000168e7836e2a64b797abf5199ea8a48de7dc098a5c500430cf91`, idéntico al archivo esperado.
+- [x] Ocho descargas reales por API autenticada y asset ID inmutable: tamaños y SHA-256 descargados coinciden con los digests de la API y los ocho archivos finales. Los IDs se reconcilian con el snapshot actual, aunque la ruta provisional cambió.
+- [x] [Informe canónico de las descargas](alpha5/downloaded-assets-verification.json): status passed, downloadCount=8 y passedCount=8. El primer intento sin red, con cero bytes, permanece en el archivo local de trabajo, fuera de esta evidencia integrada, y no acredita esta comprobación.
+- [x] [Enlaces de los tres metadatos descargados](alpha5/downloaded-metadata-links-verification.json): cuatro URL públicas de las corridas verificadas, sin tokens. Esto acredita disponibilidad de los enlaces, sin volver a calificar las CI.
+
+Estas descargas y la visualización del borrador no ejecutan los instaladores ni sustituyen Gatekeeper, SmartScreen o las demás pruebas manuales de usuario.
+
+
+## Comprobaciones manuales y parada del propietario
+
+Las evaluaciones locales `spctl` no sustituyen una descarga real con cuarentena. La CI Intel y Rosetta no acreditan un Mac Intel de usuario.
+
+- [ ] Gatekeeper y cuarentena: descargar los dos DMG finales y abrirlos con doble clic.
 - [ ] Mac Intel real: prueba de usuario, separada del runner y de Rosetta.
 - [ ] SmartScreen: descarga real del instalador Windows.
-- [ ] AppImage: montaje mediante FUSE.
+- [ ] AppImage: montaje normal mediante FUSE.
 - [ ] Escritorio Linux: accesos y asociaciones.
-- [ ] Verificación final del borrador y publicación por el propietario.
-- [ ] Después de publicar: notas desde Ayuda y Acerca de en la app instalada; PR de documentación para cerrar la checklist y actualizar la frase de firma del README si lo indica el propietario.
+- [ ] Claude revisa el borrador final; el propietario decide y publica.
+- [ ] Después de publicar: comprobar notas desde Ayuda y Acerca de; cerrar la checklist y actualizar la frase del README solo si lo indica el propietario.
+
+Integridad histórica: el bloque alpha.4 que sigue conserva SHA-256 `258e7763eae25af9f03b480f4c8965eac89f3fba5cc4688b70793ccd0887a3f1`.
 
 ---
 

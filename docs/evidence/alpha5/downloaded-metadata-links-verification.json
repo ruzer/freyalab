@@ -1,0 +1,64 @@
+{
+  "httpCheckEvidence": "Independent parallel public HTTP GET and rendered-page title inspection; results relayed before this metadata inventory was matched.",
+  "httpChecks": [
+    {
+      "authenticationUsed": false,
+      "finalURL": "https://github.com/ruzer/freyalab/actions/runs/50548662368",
+      "httpStatus": 200,
+      "queryOrFragmentPresent": false,
+      "redirected": false,
+      "url": "https://github.com/ruzer/freyalab/actions/runs/50548662368"
+    },
+    {
+      "authenticationUsed": false,
+      "finalURL": "https://github.com/ruzer/freyalab/actions/runs/50567341948",
+      "httpStatus": 200,
+      "queryOrFragmentPresent": false,
+      "redirected": false,
+      "url": "https://github.com/ruzer/freyalab/actions/runs/50567341948"
+    },
+    {
+      "authenticationUsed": false,
+      "finalURL": "https://github.com/ruzer/freyalab/actions/runs/50631479787",
+      "httpStatus": 200,
+      "queryOrFragmentPresent": false,
+      "redirected": false,
+      "url": "https://github.com/ruzer/freyalab/actions/runs/50631479787"
+    },
+    {
+      "authenticationUsed": false,
+      "finalURL": "https://github.com/ruzer/freyalab/actions/runs/50646777528",
+      "httpStatus": 200,
+      "queryOrFragmentPresent": false,
+      "redirected": false,
+      "url": "https://github.com/ruzer/freyalab/actions/runs/50646777528"
+    }
+  ],
+  "metadataSHA256": {
+    "RELEASE-EVIDENCE.md": "5753d9523d23a8c9552f8bd62c0a40a8025994862c84cb109ae7bf419cf47bf8",
+    "SHA256SUMS.txt": "e9da3430ad000168e7836e2a64b797abf5199ea8a48de7dc098a5c500430cf91",
+    "VERIFICATION.json": "32c5d570ddb25a52f75ceaf2b663bbe3598ae9a6f530ed38b33f169b1f8dd51e"
+  },
+  "reportedAtUTC": "2026-12-20T21:57:05.649114+00:00",
+  "schema": 1,
+  "scope": "Public link availability only; no requalification of CI results or logs. Sign-in is required for logs.",
+  "signedRedirectURLsOrHeadersRecorded": false,
+  "source": "three actual authenticated release-asset downloads",
+  "status": "passed",
+  "uniqueURLCount": 4,
+  "urlsByFile": {
+    "RELEASE-EVIDENCE.md": [
+      "https://github.com/ruzer/freyalab/actions/runs/50548662368",
+      "https://github.com/ruzer/freyalab/actions/runs/50567341948",
+      "https://github.com/ruzer/freyalab/actions/runs/50631479787",
+      "https://github.com/ruzer/freyalab/actions/runs/50646777528"
+    ],
+    "SHA256SUMS.txt": [],
+    "VERIFICATION.json": [
+      "https://github.com/ruzer/freyalab/actions/runs/50548662368",
+      "https://github.com/ruzer/freyalab/actions/runs/50567341948",
+      "https://github.com/ruzer/freyalab/actions/runs/50631479787",
+      "https://github.com/ruzer/freyalab/actions/runs/50646777528"
+    ]
+  }
+}
