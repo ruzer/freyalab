@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "checkedAtUTC": "2026-12-20T21:50:37.893056+00:00",
+  "releaseId": 490274143,
+  "html_url": "https://github.com/ruzer/freyalab/releases/tag/untagged-7990c3a890721ef344b3",
+  "bodySHA256Before": "1e32251bf76b450d76d6128927c0a376bec584af215b125080086099420256d1",
+  "bodySHA256After": "526d4da3886fe09a2cb09a2bb3b8f0b69a98ea2bddbc4a4ca30302cec7b030cd",
+  "changes": [
+    "pin-svg-to-qualified-commit",
+    "replace-unpublished-self-link-with-Assets-instruction"
+  ],
+  "assetIdentityAndBytesUnchanged": true,
+  "mainUnchanged": true,
+  "publishedReleasesUnchanged": true,
+  "tagName": "v0.1.0-alpha.5",
+  "draft": true,
+  "prerelease": true,
+  "published_at": null,
+  "provisionalRouteChanged": true,
+  "metadataNote": "Body-only PATCH returned the provisional slug as tag_name; explicit original release fields restored v0.1.0-alpha.5. GitHub generated a new private route; no Git ref was created."
+}

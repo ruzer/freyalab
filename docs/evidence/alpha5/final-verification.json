@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "checkedAtUTC": "2026-12-20T21:57:34.268722+00:00",
+  "realDownloadsRehashed": 8,
+  "liveAssetIdentitiesSizesDigestsMatch": true,
+  "draft": true,
+  "prerelease": true,
+  "published_at": null,
+  "tagRefExists": false,
+  "mainUnchanged": true,
+  "publishedReleasesUnchanged": true,
+  "releaseURL": "https://github.com/ruzer/freyalab/releases/tag/untagged-7990c3a890721ef344b3"
+}

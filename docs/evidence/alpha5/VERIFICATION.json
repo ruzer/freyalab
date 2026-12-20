@@ -1,0 +1,900 @@
+{
+  "checks": {
+    "baseline": {
+      "status": "passed"
+    },
+    "macOS": {
+      "status": "passed"
+    },
+    "packages": {
+      "status": "passed"
+    },
+    "qualification": {
+      "status": "passed"
+    },
+    "smoke-arm64": {
+      "status": "passed"
+    },
+    "smoke-x64": {
+      "status": "passed"
+    }
+  },
+  "finalSmoke": {
+    "arm64": {
+      "arch": "arm64",
+      "cases": [
+        {
+          "attempts": [
+            {
+              "durationMs": 4152,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "app.spec.ts",
+          "label": "markdown",
+          "outcome": "expected",
+          "project": "shell"
+        },
+        {
+          "attempts": [
+            {
+              "durationMs": 889,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "app.spec.ts",
+          "label": "csv-edit",
+          "outcome": "expected",
+          "project": "shell"
+        },
+        {
+          "attempts": [
+            {
+              "durationMs": 915,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "app.spec.ts",
+          "label": "pdf",
+          "outcome": "expected",
+          "project": "shell"
+        },
+        {
+          "attempts": [
+            {
+              "durationMs": 524,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "app.spec.ts",
+          "label": "html",
+          "outcome": "expected",
+          "project": "shell"
+        },
+        {
+          "attempts": [
+            {
+              "durationMs": 4770,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "commands.spec.ts",
+          "label": "about",
+          "outcome": "expected",
+          "project": "shell"
+        },
+        {
+          "attempts": [
+            {
+              "durationMs": 1281,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "commands.spec.ts",
+          "label": "settings",
+          "outcome": "expected",
+          "project": "shell"
+        },
+        {
+          "attempts": [
+            {
+              "durationMs": 1591,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "academic-citations.spec.ts",
+          "label": "citations",
+          "outcome": "expected",
+          "project": "md"
+        },
+        {
+          "attempts": [
+            {
+              "durationMs": 2548,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "academic-citations.spec.ts",
+          "label": "bibliography",
+          "outcome": "expected",
+          "project": "md"
+        },
+        {
+          "attempts": [
+            {
+              "durationMs": 771,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "pandoc-export.spec.ts",
+          "label": "pandoc-optional",
+          "outcome": "expected",
+          "project": "md"
+        },
+        {
+          "attempts": [
+            {
+              "durationMs": 2859,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "csv-summary.spec.ts",
+          "label": "AN-1b",
+          "outcome": "expected",
+          "project": "csv"
+        }
+      ],
+      "classification": "passed",
+      "stats": {
+        "expected": 10,
+        "flaky": 0,
+        "skipped": 0,
+        "unexpected": 0
+      }
+    },
+    "x64": {
+      "arch": "x64",
+      "cases": [
+        {
+          "attempts": [
+            {
+              "durationMs": 55330,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "app.spec.ts",
+          "label": "markdown",
+          "outcome": "expected",
+          "project": "shell"
+        },
+        {
+          "attempts": [
+            {
+              "durationMs": 23968,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "app.spec.ts",
+          "label": "csv-edit",
+          "outcome": "expected",
+          "project": "shell"
+        },
+        {
+          "attempts": [
+            {
+              "durationMs": 22408,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "app.spec.ts",
+          "label": "pdf",
+          "outcome": "expected",
+          "project": "shell"
+        },
+        {
+          "attempts": [
+            {
+              "durationMs": 20620,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "app.spec.ts",
+          "label": "html",
+          "outcome": "expected",
+          "project": "shell"
+        },
+        {
+          "attempts": [
+            {
+              "durationMs": 50984,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "commands.spec.ts",
+          "label": "about",
+          "outcome": "expected",
+          "project": "shell"
+        },
+        {
+          "attempts": [
+            {
+              "durationMs": 32386,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "commands.spec.ts",
+          "label": "settings",
+          "outcome": "expected",
+          "project": "shell"
+        },
+        {
+          "attempts": [
+            {
+              "durationMs": 57067,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "academic-citations.spec.ts",
+          "label": "citations",
+          "outcome": "expected",
+          "project": "md"
+        },
+        {
+          "attempts": [
+            {
+              "durationMs": 32670,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "academic-citations.spec.ts",
+          "label": "bibliography",
+          "outcome": "expected",
+          "project": "md"
+        },
+        {
+          "attempts": [
+            {
+              "durationMs": 27067,
+              "retry": 0,
+              "status": "passed"
+            }
+          ],
+          "file": "pandoc-export.spec.ts",
+          "label": "pandoc-optional",
+          "outcome": "expected",
+          "project": "md"
+        },
+        {
+          "attempts": [
+            {
+              "durationMs": 46514,
+              "retry": 0,
+              "status": "failed"
+            }
+          ],
+          "file": "csv-summary.spec.ts",
+          "label": "AN-1b",
+          "outcome": "unexpected",
+          "project": "csv"
+        }
+      ],
+      "classification": "RECORDED_ROSETTA_LIMITATION",
+      "recordedLimitation": {
+        "case": "AN-1b",
+        "matcherTimeoutMs": 15000,
+        "observedPhase": "Preparando motor local",
+        "phaseEvidence": "error-context attachment of this failed attempt",
+        "policy": "ALFA5 #243; original CI Intel candidate smoke remains 10/10."
+      },
+      "stats": {
+        "expected": 9,
+        "flaky": 0,
+        "skipped": 0,
+        "unexpected": 1
+      }
+    }
+  },
+  "findings": [],
+  "macOS": [
+    {
+      "appChecks": {
+        "asarUnchanged": true,
+        "hardenedRuntimeValid": true,
+        "signatureStrict": true,
+        "spctlNotarizedDeveloperID": true,
+        "stapled": true,
+        "teamValid": true,
+        "ticketValid": true,
+        "timestampValid": true
+      },
+      "appNotary": {
+        "archive": "FreyaLab-0.1.0-alpha.5-app-arm64.zip",
+        "archiveSHA256": "18a8df61ae3e3a5377a77c02d84f8cb394982c6c5bee0bd9867922ed451bd3bd",
+        "id": "a7b3f247-4b8d-47ec-8d34-9c0e283db5cb",
+        "status": "Accepted",
+        "warningCount": 0
+      },
+      "appRebuilt": false,
+      "arch": "arm64",
+      "asarSHA256": "e16d5680aae1fcc1712701bb02663d8ec3920e74c8c8be9c123290b926f68fc7",
+      "containerChecks": {
+        "appTicketValid": true,
+        "dmgIntegrity": true,
+        "mountedAppIdentical": true,
+        "signatureStrict": true,
+        "sourceUnchanged": true,
+        "volumeNameVerified": true
+      },
+      "dmgChecks": {
+        "finalCopySHA256Matches": true,
+        "hdiutilVerify": true,
+        "signatureStrict": true,
+        "spctlNotarizedDeveloperID": true,
+        "stapled": true,
+        "teamValid": true,
+        "ticketValid": true,
+        "timestampValid": true
+      },
+      "dmgNotary": {
+        "archive": "FreyaLab-0.1.0-alpha.5-mac-apple-silicon.dmg",
+        "archiveSHA256": "bbadc9a6a343d5ed6667b8e8a38213886990cbe3473f43a796e90a9f98909215",
+        "id": "2768301d-fa46-4c05-b733-13a25d4a575b",
+        "status": "Accepted",
+        "warningCount": 0
+      },
+      "infoPlistSHA256": "f0239bb8c81107aa0fa28a598f246368afdfb3068a453eef59f986141f7690a7",
+      "nativeObjectsExpected": 14,
+      "nativeObjectsMatched": 14,
+      "signingChecks": {
+        "asarUnchanged": true,
+        "entitlementsUnchanged": true,
+        "hardenedRuntimeValid": true,
+        "infoPlistUnchanged": true,
+        "otherResourcesUnchanged": true,
+        "signatureValid": true,
+        "symlinksUnchanged": true,
+        "teamValid": true,
+        "timestampValid": true
+      },
+      "volumeName": "FreyaLab 0.1.0-alpha.5 (Apple silicon)"
+    },
+    {
+      "appChecks": {
+        "asarUnchanged": true,
+        "hardenedRuntimeValid": true,
+        "signatureStrict": true,
+        "spctlNotarizedDeveloperID": true,
+        "stapled": true,
+        "teamValid": true,
+        "ticketValid": true,
+        "timestampValid": true
+      },
+      "appNotary": {
+        "archive": "FreyaLab-0.1.0-alpha.5-app-x64.zip",
+        "archiveSHA256": "92ca8bfe5f90d1bb5081aa58574d969119413af85990ca363c616a718186b71a",
+        "id": "c26542ef-d9e1-48c6-b6a4-6e74da53f922",
+        "status": "Accepted",
+        "warningCount": 0
+      },
+      "appRebuilt": false,
+      "arch": "x64",
+      "asarSHA256": "e16d5680aae1fcc1712701bb02663d8ec3920e74c8c8be9c123290b926f68fc7",
+      "containerChecks": {
+        "appTicketValid": true,
+        "dmgIntegrity": true,
+        "mountedAppIdentical": true,
+        "signatureStrict": true,
+        "sourceUnchanged": true,
+        "volumeNameVerified": true
+      },
+      "dmgChecks": {
+        "finalCopySHA256Matches": true,
+        "hdiutilVerify": true,
+        "signatureStrict": true,
+        "spctlNotarizedDeveloperID": true,
+        "stapled": true,
+        "teamValid": true,
+        "ticketValid": true,
+        "timestampValid": true
+      },
+      "dmgNotary": {
+        "archive": "FreyaLab-0.1.0-alpha.5-mac-intel.dmg",
+        "archiveSHA256": "a55ddb0bfb3caf7713b8ae681bfb7206de0b24929a613251dcd2ad7ba3ddf7ce",
+        "id": "e38fb49e-f5f2-4e82-bdbf-f4e8480045b6",
+        "status": "Accepted",
+        "warningCount": 0
+      },
+      "infoPlistSHA256": "f0239bb8c81107aa0fa28a598f246368afdfb3068a453eef59f986141f7690a7",
+      "nativeObjectsExpected": 14,
+      "nativeObjectsMatched": 14,
+      "signingChecks": {
+        "asarUnchanged": true,
+        "entitlementsUnchanged": true,
+        "hardenedRuntimeValid": true,
+        "infoPlistUnchanged": true,
+        "otherResourcesUnchanged": true,
+        "signatureValid": true,
+        "symlinksUnchanged": true,
+        "teamValid": true,
+        "timestampValid": true
+      },
+      "volumeName": "FreyaLab 0.1.0-alpha.5 (Intel)"
+    }
+  ],
+  "manualPending": [
+    {
+      "check": "Gatekeeper/cuarentena",
+      "scope": "Descarga real y apertura con doble clic de ambos DMG finales por el propietario.",
+      "status": "PENDING"
+    },
+    {
+      "check": "Mac Intel real de usuario",
+      "scope": "Separado del runner Intel de CI y de Rosetta en Apple silicon.",
+      "status": "PENDING"
+    },
+    {
+      "check": "Windows SmartScreen",
+      "scope": "Descarga real del instalador de Windows.",
+      "status": "PENDING"
+    },
+    {
+      "check": "AppImage FUSE",
+      "scope": "Montaje normal mediante FUSE; extraer el archivo es otra comprobaci\u00f3n.",
+      "status": "PENDING"
+    },
+    {
+      "check": "Escritorio Linux",
+      "scope": "Accesos del escritorio y asociaciones de archivos.",
+      "status": "PENDING"
+    }
+  ],
+  "packages": [
+    {
+      "final": {
+        "bytes": 224206552,
+        "sha256": "cda617f551db8effd3fb363f432a329d3884d034a7169d1a8644c1e8908f4356"
+      },
+      "name": "FreyaLab-0.1.0-alpha.5-mac-apple-silicon.dmg",
+      "original": {
+        "bytes": 225400879,
+        "sha256": "1286aabcd38a5d61fe7b087ade844dc47e10ff4801229b7ee521600a5940a186"
+      },
+      "platform": "macos-arm64"
+    },
+    {
+      "final": {
+        "bytes": 231044732,
+        "sha256": "ad4aae5a2e34c6be2773482f7038444e26296b28427335f15fcff41c851374d9"
+      },
+      "name": "FreyaLab-0.1.0-alpha.5-mac-intel.dmg",
+      "original": {
+        "bytes": 230953573,
+        "sha256": "188553d5ffbf5c4eb9078a98915a199f234aa9980eb21a391bb652ea254eb246"
+      },
+      "platform": "macos-x64"
+    },
+    {
+      "final": {
+        "bytes": 179759089,
+        "sha256": "4b7eea198f14df06dc259d87e151973f42c23e8ec3df4d169c8e2a269165821c"
+      },
+      "name": "FreyaLab-0.1.0-alpha.5-win-x64.exe",
+      "original": {
+        "bytes": 179759089,
+        "sha256": "4b7eea198f14df06dc259d87e151973f42c23e8ec3df4d169c8e2a269165821c"
+      },
+      "platform": "windows-x64"
+    },
+    {
+      "final": {
+        "bytes": 170263084,
+        "sha256": "51819546eb30570654f0df3d9b8b647fc3ecbc538930f291e35a1eecff09775a"
+      },
+      "name": "FreyaLab-0.1.0-alpha.5-linux-amd64.deb",
+      "original": {
+        "bytes": 170263084,
+        "sha256": "51819546eb30570654f0df3d9b8b647fc3ecbc538930f291e35a1eecff09775a"
+      },
+      "platform": "linux-deb"
+    },
+    {
+      "final": {
+        "bytes": 215595008,
+        "sha256": "603fed20624de49c2b9f90ecadae86b01b21251d323b1d5e13eb6d4d5b5f01c2"
+      },
+      "name": "FreyaLab-0.1.0-alpha.5-linux-x86_64.AppImage",
+      "original": {
+        "bytes": 215595008,
+        "sha256": "603fed20624de49c2b9f90ecadae86b01b21251d323b1d5e13eb6d4d5b5f01c2"
+      },
+      "platform": "linux-appimage"
+    }
+  ],
+  "qualification": {
+    "candidateOriginalSmoke": [
+      {
+        "duration": "1.3m",
+        "failed": 0,
+        "flaky": 0,
+        "jobId": 156279193179,
+        "name": "FreyaLab-0.1.0-alpha.5-mac-intel.dmg",
+        "passed": 10,
+        "skipped": 0
+      },
+      {
+        "duration": "22.8s",
+        "failed": 0,
+        "flaky": 0,
+        "jobId": 156279193194,
+        "name": "FreyaLab-0.1.0-alpha.5-linux-x86_64.AppImage",
+        "passed": 10,
+        "skipped": 0
+      },
+      {
+        "duration": "21.6s",
+        "failed": 0,
+        "flaky": 0,
+        "jobId": 156279193194,
+        "name": "FreyaLab-0.1.0-alpha.5-linux-amd64.deb",
+        "passed": 10,
+        "skipped": 0
+      },
+      {
+        "duration": "39.4s",
+        "failed": 0,
+        "flaky": 0,
+        "jobId": 156279193197,
+        "name": "FreyaLab-0.1.0-alpha.5-win-x64.exe",
+        "passed": 10,
+        "skipped": 0
+      },
+      {
+        "duration": "44.4s",
+        "failed": 0,
+        "flaky": 0,
+        "jobId": 156279193209,
+        "name": "FreyaLab-0.1.0-alpha.5-mac-apple-silicon.dmg",
+        "passed": 10,
+        "skipped": 0
+      }
+    ],
+    "checkedAt": "2026-12-20 17:11:38 UTC",
+    "ciJobs": [
+      {
+        "jobId": 155972511878,
+        "name": "Verify ubuntu-24.04 (shell-md)",
+        "phases": {
+          "fast": {
+            "duration": "13.1m",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 377,
+            "skipped": 11
+          },
+          "perf-solo": {
+            "duration": "5.7m",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 74,
+            "skipped": 0
+          }
+        },
+        "runId": 50548662368,
+        "unit": {
+          "passed": 3521,
+          "skipped": 11
+        }
+      },
+      {
+        "jobId": 155972512000,
+        "name": "Verify macos-15 (csv)",
+        "phases": {
+          "fast": {
+            "duration": "26.8m",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 511,
+            "skipped": 0
+          }
+        },
+        "runId": 50548662368,
+        "unit": null
+      },
+      {
+        "jobId": 155972512051,
+        "name": "Verify macos-15 (package)",
+        "phases": {
+          "packaged-csv": {
+            "duration": "10.3m",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 114,
+            "skipped": 1
+          }
+        },
+        "runId": 50548662368,
+        "unit": null
+      },
+      {
+        "jobId": 155972512093,
+        "name": "Verify macos-15 (shell-md)",
+        "phases": {
+          "fast": {
+            "duration": "13.3m",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 381,
+            "skipped": 7
+          },
+          "perf-solo": {
+            "duration": "6.9m",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 74,
+            "skipped": 0
+          }
+        },
+        "runId": 50548662368,
+        "unit": {
+          "passed": 3521,
+          "skipped": 11
+        }
+      },
+      {
+        "jobId": 155972512138,
+        "name": "Verify windows-2025 (shell-md)",
+        "phases": {
+          "fast": {
+            "duration": "18.3m",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 381,
+            "skipped": 11
+          },
+          "packaged-csv": {
+            "duration": "9.5m",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 114,
+            "skipped": 1
+          },
+          "perf-solo": {
+            "duration": "6.8m",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 74,
+            "skipped": 0
+          }
+        },
+        "runId": 50548662368,
+        "unit": {
+          "passed": 3518,
+          "skipped": 14
+        }
+      },
+      {
+        "jobId": 155972512144,
+        "name": "Verify ubuntu-24.04 (csv-package)",
+        "phases": {
+          "fast": {
+            "duration": "25.8m",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 511,
+            "skipped": 0
+          },
+          "packaged-csv": {
+            "duration": "7.7m",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 114,
+            "skipped": 1
+          }
+        },
+        "runId": 50548662368,
+        "unit": null
+      },
+      {
+        "jobId": 155972512227,
+        "name": "Verify windows-2025 (csv)",
+        "phases": {
+          "fast": {
+            "duration": "31.1m",
+            "failed": 0,
+            "flaky": 1,
+            "passed": 510,
+            "skipped": 0
+          }
+        },
+        "runId": 50548662368,
+        "unit": null
+      },
+      {
+        "jobId": 156231044930,
+        "name": "Verify macos-15-intel (package)",
+        "phases": {
+          "packaged-csv": {
+            "duration": "16.6m",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 114,
+            "skipped": 1
+          }
+        },
+        "runId": 50631479787,
+        "unit": null
+      },
+      {
+        "jobId": 156231045258,
+        "name": "Verify macos-15-intel (shell-md)",
+        "phases": {
+          "fast": {
+            "duration": "30.4m",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 381,
+            "skipped": 7
+          },
+          "perf-solo": {
+            "duration": "12.3m",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 74,
+            "skipped": 0
+          }
+        },
+        "runId": 50631479787,
+        "unit": {
+          "passed": 3521,
+          "skipped": 11
+        }
+      },
+      {
+        "jobId": 156231045333,
+        "name": "Verify macos-15-intel (csv)",
+        "phases": {
+          "fast": {
+            "duration": "56.2m",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 511,
+            "skipped": 0
+          }
+        },
+        "runId": 50631479787,
+        "unit": null
+      },
+      {
+        "jobId": 156031103162,
+        "name": "Verify macos-15-intel (shell-md)",
+        "phases": {
+          "fast": {
+            "duration": "31.3m",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 381,
+            "skipped": 7
+          },
+          "perf-solo": {
+            "duration": "12.0m",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 74,
+            "skipped": 0
+          }
+        },
+        "runId": 50567341948,
+        "unit": {
+          "passed": 3521,
+          "skipped": 11
+        }
+      },
+      {
+        "jobId": 156031103358,
+        "name": "Verify macos-15-intel (csv)",
+        "phases": {
+          "fast": {
+            "duration": "1.1h",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 511,
+            "skipped": 0
+          }
+        },
+        "runId": 50567341948,
+        "unit": null
+      },
+      {
+        "jobId": 156031103376,
+        "name": "Verify macos-15-intel (package)",
+        "phases": {
+          "packaged-csv": {
+            "duration": "15.7m",
+            "failed": 0,
+            "flaky": 0,
+            "passed": 114,
+            "skipped": 1
+          }
+        },
+        "runId": 50567341948,
+        "unit": null
+      }
+    ],
+    "runs": [
+      {
+        "attempt": 1,
+        "conclusion": "success",
+        "event": "push",
+        "id": 50548662368,
+        "url": "https://github.com/ruzer/freyalab/actions/runs/50548662368"
+      },
+      {
+        "attempt": 1,
+        "conclusion": "success",
+        "event": "workflow_dispatch",
+        "id": 50567341948,
+        "url": "https://github.com/ruzer/freyalab/actions/runs/50567341948"
+      },
+      {
+        "attempt": 1,
+        "conclusion": "success",
+        "event": "schedule",
+        "id": 50631479787,
+        "url": "https://github.com/ruzer/freyalab/actions/runs/50631479787"
+      },
+      {
+        "attempt": 1,
+        "conclusion": "success",
+        "event": "workflow_dispatch",
+        "id": 50646777528,
+        "url": "https://github.com/ruzer/freyalab/actions/runs/50646777528"
+      }
+    ],
+    "windowsCsvFlaky": {
+      "count": 1,
+      "firstAttemptSeconds": 17.2,
+      "matcherTimeoutMs": 15000,
+      "observation": "Range cleanup status element was not found; retry #1 passed. No cause was established.",
+      "retry": 1,
+      "retrySeconds": 2.5,
+      "test": "tests/e2e/sim3b-column-cleaning.spec.ts:142"
+    }
+  },
+  "remoteVerification": {
+    "assessed": false,
+    "externalEvidence": "checklist / remote-release-verification.json",
+    "reason": "Recorded separately after upload to avoid metadata self-hash cycles.",
+    "scope": "Eight release assets only; local candidate checks are recorded under qualification.",
+    "status": "PENDING"
+  },
+  "runIds": {
+    "candidate": 50646777528,
+    "intelLatest": 50631479787,
+    "intelManual": 50567341948,
+    "push": 50548662368
+  },
+  "schema": 1,
+  "scope": "Local evidence assembly only. No remote verification or publication is claimed.",
+  "sourceSHA": "5654de71b81e9d82df3c33965dceb6ed236012c2",
+  "status": "VERIFIED_WITH_RECORDED_ROSETTA_LIMITATION",
+  "teamId": "3UJ75XWK5W",
+  "version": "0.1.0-alpha.5"
+}

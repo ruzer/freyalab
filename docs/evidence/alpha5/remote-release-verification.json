@@ -1,0 +1,84 @@
+{
+  "status": "passed",
+  "sourceSHA": "5654de71b81e9d82df3c33965dceb6ed236012c2",
+  "mainSHA": "5654de71b81e9d82df3c33965dceb6ed236012c2",
+  "publishedReleasesUnchanged": true,
+  "checkedAtUTC": "2026-12-20T21:53:40.947100+00:00",
+  "release": {
+    "id": 490274143,
+    "html_url": "https://github.com/ruzer/freyalab/releases/tag/untagged-7990c3a890721ef344b3",
+    "tag_name": "v0.1.0-alpha.5",
+    "draft": true,
+    "prerelease": true,
+    "published_at": null,
+    "targetSHA": "5654de71b81e9d82df3c33965dceb6ed236012c2",
+    "bodySHA256": "526d4da3886fe09a2cb09a2bb3b8f0b69a98ea2bddbc4a4ca30302cec7b030cd"
+  },
+  "assets": [
+    {
+      "localSHA256": "51819546eb30570654f0df3d9b8b647fc3ecbc538930f291e35a1eecff09775a",
+      "name": "FreyaLab-0.1.0-alpha.5-linux-amd64.deb",
+      "size": 170263084,
+      "serverSHA256": "51819546eb30570654f0df3d9b8b647fc3ecbc538930f291e35a1eecff09775a",
+      "url": "https://github.com/ruzer/freyalab/releases/download/untagged-7990c3a890721ef344b3/FreyaLab-0.1.0-alpha.5-linux-amd64.deb",
+      "publishedURL": "https://github.com/ruzer/freyalab/releases/download/v0.1.0-alpha.5/FreyaLab-0.1.0-alpha.5-linux-amd64.deb"
+    },
+    {
+      "localSHA256": "603fed20624de49c2b9f90ecadae86b01b21251d323b1d5e13eb6d4d5b5f01c2",
+      "name": "FreyaLab-0.1.0-alpha.5-linux-x86_64.AppImage",
+      "size": 215595008,
+      "serverSHA256": "603fed20624de49c2b9f90ecadae86b01b21251d323b1d5e13eb6d4d5b5f01c2",
+      "url": "https://github.com/ruzer/freyalab/releases/download/untagged-7990c3a890721ef344b3/FreyaLab-0.1.0-alpha.5-linux-x86_64.AppImage",
+      "publishedURL": "https://github.com/ruzer/freyalab/releases/download/v0.1.0-alpha.5/FreyaLab-0.1.0-alpha.5-linux-x86_64.AppImage"
+    },
+    {
+      "localSHA256": "cda617f551db8effd3fb363f432a329d3884d034a7169d1a8644c1e8908f4356",
+      "name": "FreyaLab-0.1.0-alpha.5-mac-apple-silicon.dmg",
+      "size": 224206552,
+      "serverSHA256": "cda617f551db8effd3fb363f432a329d3884d034a7169d1a8644c1e8908f4356",
+      "url": "https://github.com/ruzer/freyalab/releases/download/untagged-7990c3a890721ef344b3/FreyaLab-0.1.0-alpha.5-mac-apple-silicon.dmg",
+      "publishedURL": "https://github.com/ruzer/freyalab/releases/download/v0.1.0-alpha.5/FreyaLab-0.1.0-alpha.5-mac-apple-silicon.dmg"
+    },
+    {
+      "localSHA256": "ad4aae5a2e34c6be2773482f7038444e26296b28427335f15fcff41c851374d9",
+      "name": "FreyaLab-0.1.0-alpha.5-mac-intel.dmg",
+      "size": 231044732,
+      "serverSHA256": "ad4aae5a2e34c6be2773482f7038444e26296b28427335f15fcff41c851374d9",
+      "url": "https://github.com/ruzer/freyalab/releases/download/untagged-7990c3a890721ef344b3/FreyaLab-0.1.0-alpha.5-mac-intel.dmg",
+      "publishedURL": "https://github.com/ruzer/freyalab/releases/download/v0.1.0-alpha.5/FreyaLab-0.1.0-alpha.5-mac-intel.dmg"
+    },
+    {
+      "localSHA256": "4b7eea198f14df06dc259d87e151973f42c23e8ec3df4d169c8e2a269165821c",
+      "name": "FreyaLab-0.1.0-alpha.5-win-x64.exe",
+      "size": 179759089,
+      "serverSHA256": "4b7eea198f14df06dc259d87e151973f42c23e8ec3df4d169c8e2a269165821c",
+      "url": "https://github.com/ruzer/freyalab/releases/download/untagged-7990c3a890721ef344b3/FreyaLab-0.1.0-alpha.5-win-x64.exe",
+      "publishedURL": "https://github.com/ruzer/freyalab/releases/download/v0.1.0-alpha.5/FreyaLab-0.1.0-alpha.5-win-x64.exe"
+    },
+    {
+      "localSHA256": "5753d9523d23a8c9552f8bd62c0a40a8025994862c84cb109ae7bf419cf47bf8",
+      "name": "RELEASE-EVIDENCE.md",
+      "size": 7722,
+      "serverSHA256": "5753d9523d23a8c9552f8bd62c0a40a8025994862c84cb109ae7bf419cf47bf8",
+      "url": "https://github.com/ruzer/freyalab/releases/download/untagged-7990c3a890721ef344b3/RELEASE-EVIDENCE.md",
+      "publishedURL": "https://github.com/ruzer/freyalab/releases/download/v0.1.0-alpha.5/RELEASE-EVIDENCE.md"
+    },
+    {
+      "localSHA256": "e9da3430ad000168e7836e2a64b797abf5199ea8a48de7dc098a5c500430cf91",
+      "name": "SHA256SUMS.txt",
+      "size": 531,
+      "serverSHA256": "e9da3430ad000168e7836e2a64b797abf5199ea8a48de7dc098a5c500430cf91",
+      "url": "https://github.com/ruzer/freyalab/releases/download/untagged-7990c3a890721ef344b3/SHA256SUMS.txt",
+      "publishedURL": "https://github.com/ruzer/freyalab/releases/download/v0.1.0-alpha.5/SHA256SUMS.txt"
+    },
+    {
+      "localSHA256": "32c5d570ddb25a52f75ceaf2b663bbe3598ae9a6f530ed38b33f169b1f8dd51e",
+      "name": "VERIFICATION.json",
+      "size": 23466,
+      "serverSHA256": "32c5d570ddb25a52f75ceaf2b663bbe3598ae9a6f530ed38b33f169b1f8dd51e",
+      "url": "https://github.com/ruzer/freyalab/releases/download/untagged-7990c3a890721ef344b3/VERIFICATION.json",
+      "publishedURL": "https://github.com/ruzer/freyalab/releases/download/v0.1.0-alpha.5/VERIFICATION.json"
+    }
+  ],
+  "bodyRevisionEvidence": "audit/link-audit/body-fix-verification.json"
+}
