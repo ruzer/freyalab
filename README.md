@@ -2,7 +2,7 @@
 
 Editor local de documentos, tablas y diagramas para macOS, Windows y Linux. Para Freya.
 
-**Estado:** [v0.1.0-alpha.1 — alfa pública](https://github.com/ruzer/freyalab/releases/tag/v0.1.0-alpha.1). Incluye paquetes para macOS, Windows y Linux. Consulta [la evidencia de publicación](docs/evidence/release-v0.1.0-alpha.1.md) para distinguir las comprobaciones automatizadas y las pruebas manuales pendientes.
+**Estado:** [v0.1.0-alpha.5 — alfa pública](https://github.com/ruzer/freyalab/releases/tag/v0.1.0-alpha.5). Incluye paquetes para macOS, Windows y Linux. Consulta [la evidencia de publicación](docs/evidence/RELEASE-CHECKLIST.md) para distinguir las comprobaciones automatizadas y las pruebas manuales pendientes.
 
 FreyaLab reúne un editor Markdown con vista previa, diagramas Mermaid y una tabla editable CSV/TSV. Abre un archivo individual o una carpeta, trabaja en pestañas y guarda o exporta sin comandos. El contenido se procesa localmente; no requiere cuenta ni incorpora telemetría.
 
@@ -65,13 +65,13 @@ La [evaluación del ecosistema open source](docs/OPEN-SOURCE-ECOSYSTEM.md) docum
 | Windows 11 | `…-win-x64.exe` |
 | Ubuntu 24.04 | `…-linux-amd64.deb` o `…-linux-x86_64.AppImage` |
 
-Los nombres de la tabla se usarán en las próximas versiones. La [alpha.4 ya publicada](https://github.com/ruzer/freyalab/releases/tag/v0.1.0-alpha.4) conserva sus archivos: `FreyaLab-0.1.0-alpha.4-mac-arm64.dmg` para Apple silicon y `FreyaLab-0.1.0-alpha.4-mac-x64.dmg` para Intel.
+Los nombres de la tabla corresponden a [alpha.5 publicada](https://github.com/ruzer/freyalab/releases/tag/v0.1.0-alpha.5). La [alpha.4 ya publicada](https://github.com/ruzer/freyalab/releases/tag/v0.1.0-alpha.4) conserva sus archivos: `FreyaLab-0.1.0-alpha.4-mac-arm64.dmg` para Apple silicon y `FreyaLab-0.1.0-alpha.4-mac-x64.dmg` para Intel.
 
 Las descargas se publican como **prereleases** en [GitHub Releases](https://github.com/ruzer/freyalab/releases) únicamente después de los controles documentados. Si no hay prerelease, todavía no existe una alfa publicada.
 
 Objetivos iniciales: macOS 14+ (Apple silicon e Intel), Windows 11 x64 y Ubuntu 24.04 x64.
 
-**Firma de la alpha.4 publicada (desde el 2026-12-17):** Los DMG de macOS están firmados con Developer ID y notarizados por Apple. El instalador de Windows y los paquetes de Linux no tienen firma comercial y SmartScreen puede advertirlo.
+**Firma de la alpha.5 publicada (desde el 2026-12-20):** Los DMG de macOS están firmados con Developer ID y notarizados por Apple. El instalador de Windows y los paquetes de Linux no tienen firma comercial y SmartScreen puede advertirlo.
 
 Conserva las protecciones del equipo. Las actualizaciones son manuales. Consulta [distribución](docs/DISTRIBUTION.md).
 
