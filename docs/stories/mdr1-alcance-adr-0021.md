@@ -25,3 +25,23 @@ Al cierre se ejecutan check, unitarias completas, E2E y build según CONTRIBUTIN
 ## Límites
 
 Solo MDR-1. No se implementan MDR-2, FMT-1, PDF-1, VIS-1 ni REC-1, ni se fusiona este PR. No se añaden dependencias, no se cambian fuentes de usuario, guardado o contratos CSV, y no se modifican releases ni la aplicación instalada.
+
+## Continuación Word después de #253
+
+Base: `main d77c0b28a0a43d6b4c3af760cdc1d8b0d26b7036`; rama independiente `codex/mdr1-word-composicion`. La historia original ya está conservada íntegra en el primer commit de #253. Esta continuación completa la equivalencia pendiente de MDR-1 y mantiene abierto #247 hasta su revisión; no comienza MDR-2.
+
+La combinación de subíndice y tachado se resuelve dentro de la preparación existente: el formato vertical se aplica a las hojas del árbol y los otros formatos siguen envolviéndolas. Las referencias virtuales conservan su destino. Dos capas de entidades escapan el texto literal porque Pandoc vuelve a parsear el interior de subíndices/superíndices; se comprueban caracteres reservados, espacios, comillas y citas escapadas en DOCX real. No se añade un rechazo al usuario ni se cambia el lector seguro para ocultar el problema.
+
+Las citas bibliográficas conservan posiciones de sus segmentos de texto, como las referencias numeradas existentes. Este metadato permite aplicar formato al texto anterior y posterior sin alterar su contenido, claves, destino ni estilo bibliográfico. La cita final conserva su semántica de citeproc.
+
+Las siete respuestas anteriores siguen vigentes para este ajuste:
+
+1. **Herramienta existente:** se reutilizan Pandoc, remark y los cambios por posiciones, sin otro conversor.
+2. **Instrucciones reutilizables:** prueba roja antes del cambio, modificación mínima y revisión independiente de seguridad, texto y propiedades del DOCX.
+3. **Integración:** las mismas funciones internas y la misma invocación de Pandoc; ningún canal, permiso, proceso adicional ni API nueva.
+4. **Seguridad y licencia:** no cambian versiones, licencias, lector, sandbox, acceso a archivos ni política de imágenes. Los caracteres de texto permanecen literales y no se convierten en citas, HTML activo o instrucciones.
+5. **Mantenimiento:** un formateador acotado al formato vertical y los metadatos de posición que necesita; se conservan los casos anteriores y los fallos originales como historia.
+6. **Pegamento mínimo:** propagar el formato a las hojas ya reconocidas y componerlo con los marcadores que Pandoc ya entiende. No se serializa arbitrariamente todo Markdown ni se implementa un motor nuevo.
+7. **Valor:** Word conserva los formatos simultáneos y el texto visible, incluido el código y las referencias, sin pedir al estudiante que los elimine.
+
+Las pruebas observan `prepareReportMarkdown`, el HTML público y las partes XML de DOCX reales. Las sondas previas no sustituyen las pruebas del producto: los casos se ejecutan primero contra `main` para conservar el rojo. Se contrasta también Pandoc 3.10.2, versión fijada en CI, con un ejecutable temporal oficial verificado, sin instalarlo ni añadirlo a la app.
