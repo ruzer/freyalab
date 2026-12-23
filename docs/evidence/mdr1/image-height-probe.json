@@ -1,0 +1,36 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) FreyaLab/44.9.2 Chrome/152.0.7977.167 Electron/44.9.2 Safari/537.36",
+  "attrSupported": true,
+  "variants": [
+    {
+      "value": "baseline",
+      "computed": "120px",
+      "width": 120,
+      "height": 120
+    },
+    {
+      "value": "revert",
+      "computed": "120px",
+      "width": 120,
+      "height": 120
+    },
+    {
+      "value": "revert-layer",
+      "computed": "120px",
+      "width": 120,
+      "height": 120
+    },
+    {
+      "value": "attr(height px)",
+      "computed": "40px",
+      "width": 120,
+      "height": 40
+    },
+    {
+      "value": "40px",
+      "computed": "40px",
+      "width": 120,
+      "height": 40
+    }
+  ]
+}
