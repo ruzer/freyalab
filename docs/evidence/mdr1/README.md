@@ -1,6 +1,6 @@
 # MDR-1 · Evidencia de implementación
 
-**Estado: en borrador, con decisión de Word pendiente. No se declara MDR-1 terminada ni lista para fusionar.**
+**Fotografía original de #253, fusionado por el propietario el 2026-12-23 en `d77c0b28a0a43d6b4c3af760cdc1d8b0d26b7036`.** Los resultados y hallazgos siguientes conservan su fecha original. La [continuación de Word](../mdr1-word/README.md) resuelve el pendiente descrito abajo dentro de la preparación existente, sin cambiar lector ni sandbox; su revisión y CI son independientes.
 
 Base: `main 5bc1bb484cc2542ec971ea09b374b9050b4cdbc6`. Implementación: `c0f0cf78bde07f74f7a422f0efbcf7262c21d5c7`, rama `codex/mdr1-markdown-github`. El commit inicial `b4634a080f84b0a887557a25ae59a42d8009cdd9` copia sin cambios el cuerpo del issue #247; SHA-256 de la historia: `f872b15e4d1190d09e0c80f9582809e10ccf27887fbe71dca0a31286291fe16d`.
 
@@ -57,7 +57,9 @@ Se conservan los cuatro PDF: [avisos desde tema claro](avisos-light.pdf), [aviso
 
 El [diagnóstico de altura](image-height-probe.json) demuestra que el reset global anulaba el atributo: `revert` y `revert-layer` seguían en 120×120; `attr(height px)`, soportado por el Chromium incluido, produce 120×40. La regla queda restringida a las imágenes con atributo `height` ya validado.
 
-## Límite Word pendiente de decisión
+## Hallazgo Word original
+
+Esta sección conserva el diagnóstico anterior a la continuación; no describe el estado actual de su corrección. Los DOCX, XML y logs rojos no se borran. La [evidencia nueva](../mdr1-word/README.md) comprueba composición de formatos, espacios ASCII, referencias y citas con Pandoc 3.10.2 y 3.12.1. Se encontró una solución dentro del alcance original, por lo que no se presupuso una autorización para cambiar de lector o rechazar contenido.
 
 Pandoc con el lector seguro actual pierde el tachado de `<sub>~texto~</sub>`: el DOCX conserva el subíndice, pero no `w:strike`. No se declara equivalente ni resuelto. Se conservan [el fallo real](logs.zip), [la prueba reproducible](word-sub-strike.pending.test.ts), [el Markdown preparado](word-sub-strike-prepared.md), [DOCX](word-sub-strike-pending.docx) y [XML comprimido sin modificar sus bytes](word-sub-strike-pending.xml.gz). La prueba pendiente es evidencia; no forma parte de la suite aprobada ni se presenta como `test.skip`.
 

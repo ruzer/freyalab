@@ -1,0 +1,8 @@
+{
+  "source": "<sub>[@fig:ausente]</sub>",
+  "prepared": "[\\@fig:ausente]",
+  "text": "[@fig:ausente]",
+  "textExact": true,
+  "hasSubscript": false,
+  "paragraphXML": "<w:p><w:pPr><w:pStyle w:val=\"FirstParagraph\" /></w:pPr><w:r><w:t xml:space=\"preserve\">[@fig:ausente]</w:t></w:r></w:p>"
+}

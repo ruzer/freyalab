@@ -1,0 +1,362 @@
+{
+  "scope": "Independent small counterexamples on temporary prototype only; no product modification.",
+  "pandoc": "pandoc 3.12.1",
+  "reader": "markdown-raw_attribute-raw_html-raw_tex-yaml_metadata_block",
+  "helperSHA256": "abfabf03a5dd1c07fc4a37885e761cc72b40dbdbd8bb05b200aa329411582074",
+  "passed": 16,
+  "total": 16,
+  "items": [
+    {
+      "name": "literal-copy-entity",
+      "source": "<sub>&amp;copy;</sub>",
+      "expected": "&copy;",
+      "prepared": "[~&amp;#38;copy&amp;#59;~]{}",
+      "text": "&copy;",
+      "textExact": true,
+      "formatChecks": [
+        {
+          "format": "sub",
+          "passed": true
+        }
+      ],
+      "hasCite": false,
+      "hasRaw": false,
+      "hasNbsp": false,
+      "passed": true,
+      "native": "[ Para\n    [ Span ( \"\" , [] , [] ) [ Subscript [ Str \"&copy;\" ] ] ]\n]\n"
+    },
+    {
+      "name": "literal-amp-entity",
+      "source": "<sub>&amp;amp;</sub>",
+      "expected": "&amp;",
+      "prepared": "[~&amp;#38;amp&amp;#59;~]{}",
+      "text": "&amp;",
+      "textExact": true,
+      "formatChecks": [
+        {
+          "format": "sub",
+          "passed": true
+        }
+      ],
+      "hasCite": false,
+      "hasRaw": false,
+      "hasNbsp": false,
+      "passed": true,
+      "native": "[ Para\n    [ Span ( \"\" , [] , [] ) [ Subscript [ Str \"&amp;\" ] ] ]\n]\n"
+    },
+    {
+      "name": "escaped-citation",
+      "source": "<sub>\\[@doe]</sub>",
+      "expected": "[@doe]",
+      "prepared": "[~&amp;#91;&amp;#64;doe&amp;#93;~]{}",
+      "text": "[@doe]",
+      "textExact": true,
+      "formatChecks": [
+        {
+          "format": "sub",
+          "passed": true
+        }
+      ],
+      "hasCite": false,
+      "hasRaw": false,
+      "hasNbsp": false,
+      "passed": true,
+      "native": "[ Para\n    [ Span ( \"\" , [] , [] ) [ Subscript [ Str \"[@doe]\" ] ] ]\n]\n"
+    },
+    {
+      "name": "fully-escaped-citation",
+      "source": "<sub>\\[\\@doe\\]</sub>",
+      "expected": "[@doe]",
+      "prepared": "[~&amp;#91;&amp;#64;doe&amp;#93;~]{}",
+      "text": "[@doe]",
+      "textExact": true,
+      "formatChecks": [
+        {
+          "format": "sub",
+          "passed": true
+        }
+      ],
+      "hasCite": false,
+      "hasRaw": false,
+      "hasNbsp": false,
+      "passed": true,
+      "native": "[ Para\n    [ Span ( \"\" , [] , [] ) [ Subscript [ Str \"[@doe]\" ] ] ]\n]\n"
+    },
+    {
+      "name": "code-punctuation",
+      "source": "<sub>~`<a>&\"`~</sub>",
+      "expected": "<a>&\"",
+      "prepared": "~~[[~&amp;#60;a&amp;#62;&amp;#38;&amp;#34;~]{}]{custom-style=VerbatimChar}~~",
+      "text": "<a>&\"",
+      "textExact": true,
+      "formatChecks": [
+        {
+          "format": "sub",
+          "passed": true
+        },
+        {
+          "format": "strike",
+          "passed": true
+        },
+        {
+          "format": "code",
+          "passed": true
+        }
+      ],
+      "hasCite": false,
+      "hasRaw": false,
+      "hasNbsp": false,
+      "passed": true,
+      "native": "[ Para\n    [ Strikeout\n        [ Span\n            ( \"\" , [] , [ ( \"custom-style\" , \"VerbatimChar\" ) ] )\n            [ Span ( \"\" , [] , [] ) [ Subscript [ Str \"<a>&\\\"\" ] ] ]\n        ]\n    ]\n]\n"
+    },
+    {
+      "name": "code-backtick",
+      "source": "<sub>~``a`b``~</sub>",
+      "expected": "a`b",
+      "prepared": "~~[[~a&amp;#96;b~]{}]{custom-style=VerbatimChar}~~",
+      "text": "a`b",
+      "textExact": true,
+      "formatChecks": [
+        {
+          "format": "sub",
+          "passed": true
+        },
+        {
+          "format": "strike",
+          "passed": true
+        },
+        {
+          "format": "code",
+          "passed": true
+        }
+      ],
+      "hasCite": false,
+      "hasRaw": false,
+      "hasNbsp": false,
+      "passed": true,
+      "native": "[ Para\n    [ Strikeout\n        [ Span\n            ( \"\" , [] , [ ( \"custom-style\" , \"VerbatimChar\" ) ] )\n            [ Span ( \"\" , [] , [] ) [ Subscript [ Str \"a`b\" ] ] ]\n        ]\n    ]\n]\n"
+    },
+    {
+      "name": "code-tab",
+      "source": "<sub>~`a\tb`~</sub>",
+      "expected": "a\tb",
+      "prepared": "~~[[~a&amp;#9;b~]{}]{custom-style=VerbatimChar}~~",
+      "text": "a\tb",
+      "textExact": true,
+      "formatChecks": [
+        {
+          "format": "sub",
+          "passed": true
+        },
+        {
+          "format": "strike",
+          "passed": true
+        },
+        {
+          "format": "code",
+          "passed": true
+        }
+      ],
+      "hasCite": false,
+      "hasRaw": false,
+      "hasNbsp": false,
+      "passed": true,
+      "native": "[ Para\n    [ Strikeout\n        [ Span\n            ( \"\" , [] , [ ( \"custom-style\" , \"VerbatimChar\" ) ] )\n            [ Span ( \"\" , [] , [] ) [ Subscript [ Str \"a\\tb\" ] ] ]\n        ]\n    ]\n]\n"
+    },
+    {
+      "name": "code-crlf",
+      "source": "<sub>~`a\r\nb`~</sub>",
+      "expected": "a b",
+      "prepared": "~~[[~a&amp;#32;b~]{}]{custom-style=VerbatimChar}~~",
+      "text": "a b",
+      "textExact": true,
+      "formatChecks": [
+        {
+          "format": "sub",
+          "passed": true
+        },
+        {
+          "format": "strike",
+          "passed": true
+        },
+        {
+          "format": "code",
+          "passed": true
+        }
+      ],
+      "hasCite": false,
+      "hasRaw": false,
+      "hasNbsp": false,
+      "passed": true,
+      "native": "[ Para\n    [ Strikeout\n        [ Span\n            ( \"\" , [] , [ ( \"custom-style\" , \"VerbatimChar\" ) ] )\n            [ Span ( \"\" , [] , [] ) [ Subscript [ Str \"a b\" ] ] ]\n        ]\n    ]\n]\n"
+    },
+    {
+      "name": "text-crlf",
+      "source": "<sub>a\r\nb</sub>",
+      "expected": "a b",
+      "prepared": "[~a&amp;#32;b~]{}",
+      "text": "a b",
+      "textExact": true,
+      "formatChecks": [
+        {
+          "format": "sub",
+          "passed": true
+        }
+      ],
+      "hasCite": false,
+      "hasRaw": false,
+      "hasNbsp": false,
+      "passed": true,
+      "native": "[ Para [ Span ( \"\" , [] , [] ) [ Subscript [ Str \"a b\" ] ] ]\n]\n"
+    },
+    {
+      "name": "code-two-spaces",
+      "source": "<sub>~`  `~</sub>",
+      "expected": "  ",
+      "prepared": "~~[[~&amp;#32;&amp;#32;~]{}]{custom-style=VerbatimChar}~~",
+      "text": "  ",
+      "textExact": true,
+      "formatChecks": [
+        {
+          "format": "sub",
+          "passed": true
+        },
+        {
+          "format": "strike",
+          "passed": true
+        },
+        {
+          "format": "code",
+          "passed": true
+        }
+      ],
+      "hasCite": false,
+      "hasRaw": false,
+      "hasNbsp": false,
+      "passed": true,
+      "native": "[ Para\n    [ Strikeout\n        [ Span\n            ( \"\" , [] , [ ( \"custom-style\" , \"VerbatimChar\" ) ] )\n            [ Span ( \"\" , [] , [] ) [ Subscript [ Str \"  \" ] ] ]\n        ]\n    ]\n]\n"
+    },
+    {
+      "name": "literal-numeric-entity",
+      "source": "<sub>&amp;#91;@doe&amp;#93;</sub>",
+      "expected": "&#91;@doe&#93;",
+      "prepared": "[~&amp;#38;&amp;#35;91&amp;#59;&amp;#64;doe&amp;#38;&amp;#35;93&amp;#59;~]{}",
+      "text": "&#91;@doe&#93;",
+      "textExact": true,
+      "formatChecks": [
+        {
+          "format": "sub",
+          "passed": true
+        }
+      ],
+      "hasCite": false,
+      "hasRaw": false,
+      "hasNbsp": false,
+      "passed": true,
+      "native": "[ Para\n    [ Span\n        ( \"\" , [] , [] ) [ Subscript [ Str \"&#91;@doe&#93;\" ] ]\n    ]\n]\n"
+    },
+    {
+      "name": "text-quotes",
+      "source": "<sub>\"a 'b' c\"</sub>",
+      "expected": "\"a 'b' c\"",
+      "prepared": "[~&amp;#34;a&amp;#32;&amp;#39;b&amp;#39;&amp;#32;c&amp;#34;~]{}",
+      "text": "\"a 'b' c\"",
+      "textExact": true,
+      "formatChecks": [
+        {
+          "format": "sub",
+          "passed": true
+        }
+      ],
+      "hasCite": false,
+      "hasRaw": false,
+      "hasNbsp": false,
+      "passed": true,
+      "native": "[ Para\n    [ Span ( \"\" , [] , [] ) [ Subscript [ Str \"\\\"a 'b' c\\\"\" ] ]\n    ]\n]\n"
+    },
+    {
+      "name": "escaped-html",
+      "source": "<sub>&lt;script&gt;literal&lt;/script&gt;</sub>",
+      "expected": "<script>literal</script>",
+      "prepared": "[~&amp;#60;script&amp;#62;literal&amp;#60;&amp;#47;script&amp;#62;~]{}",
+      "text": "<script>literal</script>",
+      "textExact": true,
+      "formatChecks": [
+        {
+          "format": "sub",
+          "passed": true
+        }
+      ],
+      "hasCite": false,
+      "hasRaw": false,
+      "hasNbsp": false,
+      "passed": true,
+      "native": "[ Para\n    [ Span\n        ( \"\" , [] , [] )\n        [ Subscript [ Str \"<script>literal</script>\" ] ]\n    ]\n]\n"
+    },
+    {
+      "name": "escaped-markup",
+      "source": "<sub>Text \\*literal\\* &amp; \\`backtick\\`</sub>",
+      "expected": "Text *literal* & `backtick`",
+      "prepared": "[~Text&amp;#32;&amp;#42;literal&amp;#42;&amp;#32;&amp;#38;&amp;#32;&amp;#96;backtick&amp;#96;~]{}",
+      "text": "Text *literal* & `backtick`",
+      "textExact": true,
+      "formatChecks": [
+        {
+          "format": "sub",
+          "passed": true
+        }
+      ],
+      "hasCite": false,
+      "hasRaw": false,
+      "hasNbsp": false,
+      "passed": true,
+      "native": "[ Para\n    [ Span\n        ( \"\" , [] , [] )\n        [ Subscript [ Str \"Text *literal* & `backtick`\" ] ]\n    ]\n]\n"
+    },
+    {
+      "name": "rich-link",
+      "source": "<sup>**[a &amp; b](https://example.invalid \"title &amp; data\")**</sup>",
+      "expected": "a & b",
+      "prepared": "**[[^a&amp;#32;&amp;#38;&amp;#32;b^]{}](https://example.invalid \"title &amp; data\")**",
+      "text": "a & b",
+      "textExact": true,
+      "formatChecks": [
+        {
+          "format": "sup",
+          "passed": true
+        },
+        {
+          "format": "strong",
+          "passed": true
+        }
+      ],
+      "hasCite": false,
+      "hasRaw": false,
+      "hasNbsp": false,
+      "passed": true,
+      "native": "[ Para\n    [ Strong\n        [ Link\n            ( \"\" , [] , [] )\n            [ Span ( \"\" , [] , [] ) [ Superscript [ Str \"a & b\" ] ] ]\n            ( \"https://example.invalid\" , \"title & data\" )\n        ]\n    ]\n]\n"
+    },
+    {
+      "name": "kbd-escaped-citation",
+      "source": "<sub><kbd>\\[@doe]</kbd></sub>",
+      "expected": "[@doe]",
+      "prepared": "[[~&amp;#91;&amp;#64;doe&amp;#93;~]{}]{custom-style=VerbatimChar}",
+      "text": "[@doe]",
+      "textExact": true,
+      "formatChecks": [
+        {
+          "format": "sub",
+          "passed": true
+        },
+        {
+          "format": "code",
+          "passed": true
+        }
+      ],
+      "hasCite": false,
+      "hasRaw": false,
+      "hasNbsp": false,
+      "passed": true,
+      "native": "[ Para\n    [ Span\n        ( \"\" , [] , [ ( \"custom-style\" , \"VerbatimChar\" ) ] )\n        [ Span ( \"\" , [] , [] ) [ Subscript [ Str \"[@doe]\" ] ] ]\n    ]\n]\n"
+    }
+  ]
+}

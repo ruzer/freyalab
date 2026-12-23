@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "reviewedAtUTC": "2026-12-23T22:20:03.907Z",
+  "result": "no_blocking_findings_in_reviewed_scope",
+  "commit": "f32721fe44f0289a5400a326d56b40e1d09a888a",
+  "base": "d77c0b28a0a43d6b4c3af760cdc1d8b0d26b7036",
+  "filesReviewed": [
+    "src/main/report-markdown.ts",
+    "src/renderer/lib/remark-citations.ts"
+  ],
+  "sourceSHA256": {
+    "src/main/report-markdown.ts": "8e90632b2545a8258d6d4f78f3a581a64de8809979ca203cabd48729a9e093e5",
+    "src/renderer/lib/remark-citations.ts": "67e4341e79fc8168c479f63b921462a741898e9822c8b9178f28b767f7fba429"
+  },
+  "currentFilesMatchFrozenCommit": true,
+  "scope": "Read-only final review of the two changed source files. No production or test edits; no additional GUI or test execution.",
+  "checks": [
+    "Sub/sup context is restricted to known AST tags and applied to text/code leaves; neighboring rich formatting remains outside those leaves.",
+    "Literal text uses two numeric-entity layers; legitimate citation syntax uses one layer deliberately, with original citation metadata suffix retained.",
+    "Successful numbering links preserve their closed generated destination. Missing numbering references are handled as literal text, not as live bibliographic citations.",
+    "Citation segments retain raw source offsets while generated display labels remain virtual; applyChanges still validates integer bounds and rejects overlapping replacements.",
+    "Only in-memory export Markdown is transformed. No user-document writes, new filesystem routes, network calls, dependencies, reader flags or sandbox changes were introduced.",
+    "Escaping and key/source guards in remark-citations remain in place. Citation positions are added without replacing user content or inventing offsets for virtual display labels."
+  ],
+  "missingReferenceCoverage": {
+    "permanentTestsInspected": 2,
+    "kinds": [
+      "sub",
+      "sup"
+    ],
+    "assertsExactLiteralText": true,
+    "assertsAllCharactersKeepScript": true,
+    "includesBibliographyWithConflictingId": true,
+    "execution": "2/2 green reported by parent; not rerun during this final static review"
+  },
+  "independentEarlierChecks": {
+    "pandoc": "3.12.1",
+    "prototypeDocxCounterexamples": {
+      "passed": 16,
+      "total": 16,
+      "report": "/private/tmp/freyalab-mdr1-audit/word-composition-independent.json"
+    },
+    "realCitationDocxChecks": {
+      "passed": 6,
+      "total": 6,
+      "report": "/private/tmp/freyalab-mdr1-audit/word-real-citation-final-review.json"
+    },
+    "note": "These were performed before the final missing-reference branch was added; source hashes remain in their own reports."
+  },
+  "validationReportedByParent": {
+    "focusedTestsPassed": 152,
+    "fullUnitTestsPassed": 3660,
+    "pinnedPandoc": "3.10.2 and E2E passed according to parent; not independently rerun here"
+  },
+  "findings": [],
+  "limits": [
+    "This is an assessment of the frozen diff, not a full parser or repository security audit.",
+    "Correct encoding relies on the documented two-pass Pandoc script parsing behavior; the version-pinned regression tests protect that dependency.",
+    "No new checks, full suites, CI jobs, packaging checks or GUI sessions were executed by this reviewer during final review.",
+    "DOCX formatting was inspected through generated XML and text in earlier targeted probes; this reviewer did not inspect the files in Microsoft Word."
+  ]
+}

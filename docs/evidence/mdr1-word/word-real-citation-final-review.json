@@ -1,0 +1,80 @@
+{
+  "passed": 6,
+  "total": 6,
+  "items": [
+    {
+      "name": "sub-original",
+      "source": "---\nbibliography: refs.json\n---\n\n<sub>antes [@doe] después</sub>",
+      "prepared": "\n[~antes&amp;#32;~]{}[~&#91;@doe&#93;~]{#freya-export-citation-1 .freya-export-citation}[~&amp;#32;después~]{}",
+      "expected": "antes (Autora, 2026) después",
+      "text": "antes (Autora, 2026) después",
+      "textExact": true,
+      "allRunsScript": true,
+      "passed": true,
+      "firstParagraphXML": "<w:p><w:pPr><w:pStyle w:val=\"FirstParagraph\" /></w:pPr><w:r><w:rPr><w:vertAlign w:val=\"subscript\" /></w:rPr><w:t xml:space=\"preserve\">antes </w:t></w:r><w:bookmarkStart w:id=\"9\" w:name=\"_5ccfedf41ba84edc79cae69be770febc636c2e0\" /><w:r><w:rPr><w:vertAlign w:val=\"subscript\" /></w:rPr><w:t xml:space=\"preserve\">(Autora, 2026)</w:t></w:r><w:bookmarkEnd w:id=\"9\" /><w:r><w:rPr><w:vertAlign w:val=\"subscript\" /></w:rPr><w:t xml:space=\"preserve\"> después</w:t></w:r></w:p>"
+    },
+    {
+      "name": "sup-original",
+      "source": "---\nbibliography: refs.json\n---\n\n<sup>antes [@doe] después</sup>",
+      "prepared": "\n[^antes&amp;#32;^]{}[^&#91;@doe&#93;^]{#freya-export-citation-1 .freya-export-citation}[^&amp;#32;después^]{}",
+      "expected": "antes (Autora, 2026) después",
+      "text": "antes (Autora, 2026) después",
+      "textExact": true,
+      "allRunsScript": true,
+      "passed": true,
+      "firstParagraphXML": "<w:p><w:pPr><w:pStyle w:val=\"FirstParagraph\" /></w:pPr><w:r><w:rPr><w:vertAlign w:val=\"superscript\" /></w:rPr><w:t xml:space=\"preserve\">antes </w:t></w:r><w:bookmarkStart w:id=\"9\" w:name=\"_5ccfedf41ba84edc79cae69be770febc636c2e0\" /><w:r><w:rPr><w:vertAlign w:val=\"superscript\" /></w:rPr><w:t xml:space=\"preserve\">(Autora, 2026)</w:t></w:r><w:bookmarkEnd w:id=\"9\" /><w:r><w:rPr><w:vertAlign w:val=\"superscript\" /></w:rPr><w:t xml:space=\"preserve\"> después</w:t></w:r></w:p>"
+    },
+    {
+      "name": "escaped-prefix",
+      "source": "---\nbibliography: refs.json\n---\n\n<sub>\\[@doe] antes [@roe] después</sub>",
+      "prepared": "\n[~&amp;#91;&amp;#64;doe&amp;#93;&amp;#32;antes&amp;#32;~]{}[~&#91;@roe&#93;~]{#freya-export-citation-1 .freya-export-citation}[~&amp;#32;después~]{}",
+      "expected": "[@doe] antes (Otra, 2025) después",
+      "text": "[@doe] antes (Otra, 2025) después",
+      "textExact": true,
+      "allRunsScript": true,
+      "passed": true,
+      "firstParagraphXML": "<w:p><w:pPr><w:pStyle w:val=\"FirstParagraph\" /></w:pPr><w:r><w:rPr><w:vertAlign w:val=\"subscript\" /></w:rPr><w:t xml:space=\"preserve\">[@doe] antes </w:t></w:r><w:bookmarkStart w:id=\"9\" w:name=\"_5ccfedf41ba84edc79cae69be770febc636c2e0\" /><w:r><w:rPr><w:vertAlign w:val=\"subscript\" /></w:rPr><w:t xml:space=\"preserve\">(Otra, 2025)</w:t></w:r><w:bookmarkEnd w:id=\"9\" /><w:r><w:rPr><w:vertAlign w:val=\"subscript\" /></w:rPr><w:t xml:space=\"preserve\"> después</w:t></w:r></w:p>"
+    },
+    {
+      "name": "entity-prefix",
+      "source": "---\nbibliography: refs.json\n---\n\n<sub>&amp;copy; [@doe] después</sub>",
+      "prepared": "\n[~&amp;#38;copy&amp;#59;&amp;#32;~]{}[~&#91;@doe&#93;~]{#freya-export-citation-1 .freya-export-citation}[~&amp;#32;después~]{}",
+      "expected": "&copy; (Autora, 2026) después",
+      "text": "&copy; (Autora, 2026) después",
+      "textExact": true,
+      "allRunsScript": true,
+      "passed": true,
+      "firstParagraphXML": "<w:p><w:pPr><w:pStyle w:val=\"FirstParagraph\" /></w:pPr><w:r><w:rPr><w:vertAlign w:val=\"subscript\" /></w:rPr><w:t xml:space=\"preserve\">&amp;copy; </w:t></w:r><w:bookmarkStart w:id=\"9\" w:name=\"_5ccfedf41ba84edc79cae69be770febc636c2e0\" /><w:r><w:rPr><w:vertAlign w:val=\"subscript\" /></w:rPr><w:t xml:space=\"preserve\">(Autora, 2026)</w:t></w:r><w:bookmarkEnd w:id=\"9\" /><w:r><w:rPr><w:vertAlign w:val=\"subscript\" /></w:rPr><w:t xml:space=\"preserve\"> después</w:t></w:r></w:p>"
+    },
+    {
+      "name": "crlf-prefix",
+      "source": "---\nbibliography: refs.json\n---\n\n<sub>antes\r\n[@doe] después</sub>",
+      "prepared": "\n[~antes&amp;#32;~]{}[~&#91;@doe&#93;~]{#freya-export-citation-1 .freya-export-citation}[~&amp;#32;después~]{}",
+      "expected": "antes (Autora, 2026) después",
+      "text": "antes (Autora, 2026) después",
+      "textExact": true,
+      "allRunsScript": true,
+      "passed": true,
+      "firstParagraphXML": "<w:p><w:pPr><w:pStyle w:val=\"FirstParagraph\" /></w:pPr><w:r><w:rPr><w:vertAlign w:val=\"subscript\" /></w:rPr><w:t xml:space=\"preserve\">antes </w:t></w:r><w:bookmarkStart w:id=\"9\" w:name=\"_5ccfedf41ba84edc79cae69be770febc636c2e0\" /><w:r><w:rPr><w:vertAlign w:val=\"subscript\" /></w:rPr><w:t xml:space=\"preserve\">(Autora, 2026)</w:t></w:r><w:bookmarkEnd w:id=\"9\" /><w:r><w:rPr><w:vertAlign w:val=\"subscript\" /></w:rPr><w:t xml:space=\"preserve\"> después</w:t></w:r></w:p>"
+    },
+    {
+      "name": "nbsp-locator",
+      "source": "---\nbibliography: refs.json\n---\n\n<sub>antes [@doe, p. 10] después</sub>",
+      "prepared": "\n[~antes&amp;#32;~]{}[~&#91;@doe, p. 10&#93;~]{#freya-export-citation-1 .freya-export-citation}[~&amp;#32;después~]{}",
+      "expected": "antes (Autora, 2026, p. 10) después",
+      "text": "antes (Autora, 2026, p. 10) después",
+      "textExact": true,
+      "allRunsScript": true,
+      "passed": true,
+      "firstParagraphXML": "<w:p><w:pPr><w:pStyle w:val=\"FirstParagraph\" /></w:pPr><w:r><w:rPr><w:vertAlign w:val=\"subscript\" /></w:rPr><w:t xml:space=\"preserve\">antes </w:t></w:r><w:bookmarkStart w:id=\"9\" w:name=\"_5ccfedf41ba84edc79cae69be770febc636c2e0\" /><w:r><w:rPr><w:vertAlign w:val=\"subscript\" /></w:rPr><w:t xml:space=\"preserve\">(Autora, 2026, p. 10)</w:t></w:r><w:bookmarkEnd w:id=\"9\" /><w:r><w:rPr><w:vertAlign w:val=\"subscript\" /></w:rPr><w:t xml:space=\"preserve\"> después</w:t></w:r></w:p>"
+    }
+  ],
+  "checkedAtUTC": "2026-12-23T22:07:22.760Z",
+  "baseGitHead": "e1af330ce95539d09e35e461dbf5047bf482f303",
+  "workingTreeImplementation": true,
+  "pandoc": "pandoc 3.12.1",
+  "sourceSHA256": {
+    "src/main/report-markdown.ts": "1071777b8cc4176a59e54c531685c2e92fc4d0de75fb62ab0c87587930ad2b6f",
+    "src/renderer/lib/remark-citations.ts": "67e4341e79fc8168c479f63b921462a741898e9822c8b9178f28b767f7fba429"
+  }
+}
