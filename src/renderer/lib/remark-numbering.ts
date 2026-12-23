@@ -1,4 +1,4 @@
-type Node={type:string;value?:string;alt?:string;identifier?:string;label?:string;url?:string;children?:Node[];position?:{start:{offset?:number};end:{offset?:number}};data?:{hName?:string;hProperties?:Record<string,unknown>}}
+type Node={type:string;value?:string;alt?:string;identifier?:string;label?:string;url?:string;children?:Node[];position?:{start:{offset?:number};end:{offset?:number}};data?:{hName?:string;hProperties?:Record<string,unknown>;numberedLabel?:string}}
 export interface NumberedItem {key:string;id:string;number:number;label:string;caption:string}
 export interface Numbering {language:string;figures:NumberedItem[];tables:NumberedItem[];warnings:string[];targets:Map<string,{tag:string;properties:Record<string,unknown>;caption?:NumberedItem}>;labels:{fig:string;tbl:string};changes?:{from:number;to:number;insert:string}[]}
 export function numberingFor(frontMatter?:string):Numbering {
@@ -43,12 +43,14 @@ export default function remarkNumbering(this:{parse:(source:string)=>Node},numbe
      const key=imageId.exec(tail.value??'')?.[1]
      if(key&&image){
       // Convertir la imagen a enlace deja que remark conserve el formato de su etiqueta.
-      const context=image.type==='imageReference'?`\n\n[${image.label??image.identifier}]: #`:''
-      const parsed=parse(raw(image).slice(1)+context).children?.[0]?.children?.[0]
+      const context=image.type==='imageReference'?`\n\n[${image.label??image.identifier}]: #`:'',htmlImage=/^<img\b/i.test(raw(image))
+      const parsed=htmlImage?undefined:parse(raw(image).slice(1)+context).children?.[0]?.children?.[0]
       const caption=parsed?.children??[{type:'text',value:image.alt??''}]
-      sourcePositions(caption,(image.position?.start.offset??0)+1)
+      if(!htmlImage)sourcePositions(caption,(image.position?.start.offset??0)+1)
       children[index]=wrap('fig',key,image,caption)
-      if(numbering.changes&&image.position&&node.position){const item=numbering.figures.at(-1)!,start=image.position.start.offset!,end=image.position.end.offset!;numbering.changes.push({from:start+2,to:start+2,insert:`${item.label}. `},{from:end,to:node.position.end.offset!,insert:`{#${item.id}}`})}
+      const item=numbering.figures.at(-1)!
+      if(htmlImage)image.data={...image.data,numberedLabel:item.label}
+      if(numbering.changes&&image.position&&node.position){const start=image.position.start.offset!,end=image.position.end.offset!;if(!htmlImage)numbering.changes.push({from:start+2,to:start+2,insert:`${item.label}. `});numbering.changes.push({from:end,to:node.position.end.offset!,insert:`{#${item.id}}`})}
       continue
      }
     }

@@ -4,6 +4,14 @@ Estas funciones se incorporan después de v0.1.0-alpha.1. No cambian los binario
 
 ## Markdown
 
+La vista previa y las exportaciones HTML, PDF y Word admiten `<br>`, `<kbd>`, `<mark>`, `<sub>`, `<sup>`, `<ins>` y `<u>`, sin atributos. `<mark>` resalta y `<u>` subraya en FreyaLab; GitHub conserva su texto sin esos formatos. Una etiqueta sin cerrar o mal anidada conserva el texto sin aplicar formato. Las etiquetas escritas dentro de código se muestran literalmente. No se admite HTML arbitrario.
+
+Las imágenes `<img>` admiten `src`, `alt`, `title`, `width` y `height`; las dimensiones son enteros de 1 a 4096. Usan las mismas rutas locales, límites y avisos que `![](imagen.png)`; no cargan imágenes remotas. Los demás atributos se ignoran.
+
+Las citas cuyo primer renglón es `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` o `[!CAUTION]` se muestran con icono, título y borde de color. El título sigue `lang` del documento, como los rótulos de informes; una variante desconocida permanece como cita normal. En Word conservan el título en negrita dentro de la cita.
+
+Un párrafo que contiene solo `$$…$$` es una fórmula de bloque centrada, también en una sola línea. Dentro de una frase la fórmula continúa en línea. `~texto~` y `~~texto~~` indican tachado, también en Word; para subíndices usa `<sub>texto</sub>`. Mostrar y exportar no reescribe el archivo Markdown.
+
 En **Editar** o **Dividido**, la misma barra permite elegir **Párrafo / Título 1 / Título 2 / Título 3**, aplicar y quitar **negrita**, **cursiva**, **tachado** y **código en línea**. Los botones muestran el formato del cursor; los títulos, listas y citas actúan sobre las líneas de la selección. Repetir un formato lo quita; elegir otro título sustituye su nivel. Párrafo quita el título. Una selección que cruza un bloque de código cercado no cambia al aplicar títulos, listas o citas.
 
 **Tarea**, **Tabla** y **Mermaid** conservan su lugar. **Insertar** reúne listas con viñetas, numeradas y de tareas, cita, separador, enlace y bloque de código. El selector de lenguaje ofrece `text`, `bash`, `python`, `javascript`, `typescript`, `json`, `yaml`, `sql` y `go`. Tablas y Mermaid conservan sus ejemplos editables. La barra edita el Markdown original; no transforma la vista previa de vuelta a texto.
