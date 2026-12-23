@@ -32,3 +32,24 @@ Texto después de un cierre sin pareja.
 <details>
 
 Texto después de una apertura sin pareja al final del documento.
+
+
+# MDR-1: atributos no confiables
+
+Antes del salto <br onerror="MDR1_ATTRIBUTE" style="background:url(javascript:MDR1_ATTRIBUTE)" href="javascript:MDR1_ATTRIBUTE" data-probe="data:text/html,MDR1_ATTRIBUTE"> después del salto.
+
+Antes <kbd onerror="MDR1_ATTRIBUTE" style="background:url(javascript:MDR1_ATTRIBUTE)" href="javascript:MDR1_ATTRIBUTE" data-probe="data:text/html,MDR1_ATTRIBUTE">texto seguro kbd</kbd> después.
+
+Antes <mark onerror="MDR1_ATTRIBUTE" style="background:url(javascript:MDR1_ATTRIBUTE)" href="javascript:MDR1_ATTRIBUTE" data-probe="data:text/html,MDR1_ATTRIBUTE">texto seguro mark</mark> después.
+
+Antes <sub onerror="MDR1_ATTRIBUTE" style="background:url(javascript:MDR1_ATTRIBUTE)" href="javascript:MDR1_ATTRIBUTE" data-probe="data:text/html,MDR1_ATTRIBUTE">texto seguro sub</sub> después.
+
+Antes <sup onerror="MDR1_ATTRIBUTE" style="background:url(javascript:MDR1_ATTRIBUTE)" href="javascript:MDR1_ATTRIBUTE" data-probe="data:text/html,MDR1_ATTRIBUTE">texto seguro sup</sup> después.
+
+Antes <ins onerror="MDR1_ATTRIBUTE" style="background:url(javascript:MDR1_ATTRIBUTE)" href="javascript:MDR1_ATTRIBUTE" data-probe="data:text/html,MDR1_ATTRIBUTE">texto seguro ins</ins> después.
+
+Antes <u onerror="MDR1_ATTRIBUTE" style="background:url(javascript:MDR1_ATTRIBUTE)" href="javascript:MDR1_ATTRIBUTE" data-probe="data:text/html,MDR1_ATTRIBUTE">texto seguro u</u> después.
+
+<img src="javascript:MDR1_ATTRIBUTE" alt="Imagen hostil" onerror="MDR1_ATTRIBUTE" style="background:url(javascript:MDR1_ATTRIBUTE)" href="javascript:MDR1_ATTRIBUTE" data-probe="data:text/html,MDR1_ATTRIBUTE">
+
+<img src="data:text/html,MDR1_ATTRIBUTE" alt="Imagen hostil de datos" onerror="MDR1_ATTRIBUTE" style="background:url(javascript:MDR1_ATTRIBUTE)" href="javascript:MDR1_ATTRIBUTE" data-probe="data:text/html,MDR1_ATTRIBUTE">

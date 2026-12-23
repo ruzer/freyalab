@@ -1,0 +1,8 @@
+{
+  "pandocVersion": "pandoc 3.12.1",
+  "experimentalReferenceOnly": true,
+  "source": "[antes ~~texto~~ después]{custom-style=FreyaSubscript}\n\n[a **b** `c d`]{custom-style=FreyaSuperscript}",
+  "documentBody": "\n    <w:p><w:pPr><w:pStyle w:val=\"FirstParagraph\" /></w:pPr><w:r><w:rPr><w:rStyle w:val=\"FreyaSubscript\" /></w:rPr><w:t xml:space=\"preserve\">antes</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"FreyaSubscript\" /></w:rPr><w:t xml:space=\"preserve\"> </w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"FreyaSubscript\" /><w:strike /></w:rPr><w:t xml:space=\"preserve\">texto</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"FreyaSubscript\" /></w:rPr><w:t xml:space=\"preserve\"> </w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"FreyaSubscript\" /></w:rPr><w:t xml:space=\"preserve\">después</w:t></w:r></w:p>\n    <w:p><w:pPr><w:pStyle w:val=\"BodyText\" /></w:pPr><w:r><w:rPr><w:rStyle w:val=\"FreyaSuperscript\" /></w:rPr><w:t xml:space=\"preserve\">a</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"FreyaSuperscript\" /></w:rPr><w:t xml:space=\"preserve\"> </w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"FreyaSuperscript\" /><w:b /><w:bCs /></w:rPr><w:t xml:space=\"preserve\">b</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"FreyaSuperscript\" /></w:rPr><w:t xml:space=\"preserve\"> </w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"VerbatimChar\" /></w:rPr><w:t xml:space=\"preserve\">c d</w:t></w:r></w:p>\n    ",
+  "bothStyleDefinitions": true,
+  "stylesHaveVertAlign": true
+}

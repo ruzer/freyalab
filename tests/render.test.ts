@@ -58,7 +58,9 @@ describe('FL-MD-002 D · plegables restringidos',()=>{
  ])('no conserva atributos ni HTML crudo hostil: %s',async source=>{
   const r=await markdownHTML(source)
   expect(r.html).toContain('Texto seguro')
-  expect(r.html).not.toMatch(/<(?:img|script)\b/i)
+  expect(r.html).not.toMatch(/<script\b/i)
+  if(source.includes('<img src=x'))expect(r.html).toContain('<img src="x" alt="">')
+  else expect(r.html).not.toMatch(/<img\b/i)
   expect(r.html).not.toMatch(/<[^>]+(?:onerror|onclick|javascript:)/i)
  })
  it('no interpreta las etiquetas escritas dentro de un bloque de código',async()=>{

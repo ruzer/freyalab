@@ -1,0 +1,119 @@
+{
+  "status": "passed",
+  "sourceGitHead": "b4634a080f84b0a887557a25ae59a42d8009cdd9",
+  "method": "sips/Quartz rasterization of the actual exported PDF, read-only Electron reader, full page 1280x720; PDF white in both reader contexts",
+  "readerHidden": true,
+  "noReaderWindowsRemain": true,
+  "items": [
+    {
+      "method": "sips (macOS Quartz PDF) rasterizes page 1; isolated Electron reader displays full page without recoloring. This is a PDF artifact capture, not the Markdown preview or a native PDF viewer screenshot.",
+      "source": "avisos-light.pdf",
+      "sourceSHA256": "4fce36260d04320215dffbcd762fe1a8e6e9932c02ffd647b5f84aa7a558f08f",
+      "rasterSHA256": "7bc9e82d5bba92fbe315060a7aaa90d8f452f01930d0c5d88eb13f85cb324c08",
+      "output": "avisos-pdf-light-1280x720.png",
+      "outputSHA256": "b552e095d710bd9d704bd84c5030d3cb517f83dd420bf1907b0a7199482ace82",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "pageBounds": {
+        "x": 402.5625,
+        "y": 36,
+        "width": 474.8671875,
+        "height": 672
+      },
+      "readerTheme": "light",
+      "pdfPageTheme": "original white export; unchanged in both contexts",
+      "verifiedCompletePageVisible": true,
+      "sourceUnchangedDuringCapture": true,
+      "visibleInkPixels": 4631,
+      "pageCount": 1,
+      "checkedAtUTC": "2026-12-23T19:26:51.908Z"
+    },
+    {
+      "method": "sips (macOS Quartz PDF) rasterizes page 1; isolated Electron reader displays full page without recoloring. This is a PDF artifact capture, not the Markdown preview or a native PDF viewer screenshot.",
+      "source": "avisos-dark.pdf",
+      "sourceSHA256": "e12cee9569cd979ea65f024d44b7a911bcb9ae14c428642ab8d81a35bb3c7136",
+      "rasterSHA256": "e66351fbf0a90742a7c1a5a79fa58afe181c396d74a15f8f32d4c905889a290c",
+      "output": "avisos-pdf-dark-1280x720.png",
+      "outputSHA256": "11f7d16129505c9e6db8a64adfd4e11206d29303205fa52722d3531083d5fe54",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "pageBounds": {
+        "x": 402.5625,
+        "y": 36,
+        "width": 474.8671875,
+        "height": 672
+      },
+      "readerTheme": "dark",
+      "pdfPageTheme": "original white export; unchanged in both contexts",
+      "verifiedCompletePageVisible": true,
+      "sourceUnchangedDuringCapture": true,
+      "visibleInkPixels": 4631,
+      "pageCount": 1,
+      "checkedAtUTC": "2026-12-23T19:26:51.911Z"
+    },
+    {
+      "method": "sips (macOS Quartz PDF) rasterizes page 1; isolated Electron reader displays full page without recoloring. This is a PDF artifact capture, not the Markdown preview or a native PDF viewer screenshot.",
+      "source": "etiquetas-light.pdf",
+      "sourceSHA256": "e472e8aa3e15f3a4d092cce7ef70f7401ec0b36786d9ecf1e1e8de24799fdcd4",
+      "rasterSHA256": "0acc3dd082f1a4b62026e9a46eeeed71f1d8c49a1c7ee2b10149a4c30f2dd6df",
+      "output": "etiquetas-pdf-light-1280x720.png",
+      "outputSHA256": "23eda8f3362bb23729feb01d5fa053a19a6469291e43f02b3e6c6a789c28dbc2",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "pageBounds": {
+        "x": 402.5625,
+        "y": 36,
+        "width": 474.8671875,
+        "height": 672
+      },
+      "readerTheme": "light",
+      "pdfPageTheme": "original white export; unchanged in both contexts",
+      "verifiedCompletePageVisible": true,
+      "sourceUnchangedDuringCapture": true,
+      "visibleInkPixels": 3340,
+      "pageCount": 1,
+      "checkedAtUTC": "2026-12-23T19:26:51.912Z"
+    },
+    {
+      "method": "sips (macOS Quartz PDF) rasterizes page 1; isolated Electron reader displays full page without recoloring. This is a PDF artifact capture, not the Markdown preview or a native PDF viewer screenshot.",
+      "source": "etiquetas-dark.pdf",
+      "sourceSHA256": "bed9d37de0febf2d1605c95bc9de73f854c5737464d67c5fbf376f5468b1e473",
+      "rasterSHA256": "0fd4c04ed50471b798738a0abfe035fb6b953598f570f3895ccc94648820feab",
+      "output": "etiquetas-pdf-dark-1280x720.png",
+      "outputSHA256": "5968f2b709032542e9de7fa1011c0b7aecc981297a5ecb5ac90f85e62f1cff8e",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "pageBounds": {
+        "x": 402.5625,
+        "y": 36,
+        "width": 474.8671875,
+        "height": 672
+      },
+      "readerTheme": "dark",
+      "pdfPageTheme": "original white export; unchanged in both contexts",
+      "verifiedCompletePageVisible": true,
+      "sourceUnchangedDuringCapture": true,
+      "visibleInkPixels": 3340,
+      "pageCount": 1,
+      "checkedAtUTC": "2026-12-23T19:26:51.913Z"
+    }
+  ],
+  "sourceState": "Working tree with MDR-1 implementation not yet committed; Git head contains the copied design only.",
+  "sourceFileSHA256": {
+    "src/renderer/lib/remark-compatible-html.ts": "1eddcb9ffa22e4c4ef21e68e10d023c1428a2d35a9d223f016f142e94ee8b0ae",
+    "src/renderer/lib/render.ts": "ecac268b4a73f7818c125e6bd6cfb50aa4144ac7435eecf32efb4dedfa3c5d8b",
+    "src/renderer/lib/remark-numbering.ts": "b8696e6d1cde7cfe376a27f88bcd91964a8540eeb7c8f0368fe6dd79fe7993fa",
+    "src/renderer/style.css": "7f30809013fcce0d90f8fddde27aa2ffa8c3ca59a3e0b5af6319138748c2fee6",
+    "src/main/export-markup.ts": "6d6d18bf36d08deb27772931d9d797950e77395aa6ebcb3102676ab45c3211c2",
+    "src/main/report-markdown.ts": "24dbe298bd9affef247a9b44e7282cfa6b5a5744e4eee39742b6c25bbce1b8c0",
+    "tests/e2e/markdown-github.spec.ts": "e7972e764d3e5780751d9c1319d3277a8a5145c6b1137b927655b0dc1a82b929"
+  }
+}

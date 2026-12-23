@@ -1,0 +1,111 @@
+{
+  "scope": "Word MDR-1: copia por posiciones, lector Pandoc y fuente intactos",
+  "pandoc": "3.12.1",
+  "stages": [
+    {
+      "name": "br",
+      "redFailed": 2,
+      "redTotal": 2,
+      "greenTotal": 2,
+      "redLog": "word-br-red.log",
+      "greenLog": "word-br-green.log"
+    },
+    {
+      "name": "tags",
+      "redFailed": 15,
+      "redTotal": 17,
+      "greenTotal": 17,
+      "redLog": "word-tags-red.log",
+      "greenLog": "word-tags-green.log"
+    },
+    {
+      "name": "strike",
+      "redFailed": 2,
+      "redTotal": 19,
+      "greenTotal": 19,
+      "redLog": "word-strike-red.log",
+      "greenLog": "word-strike-green.log"
+    },
+    {
+      "name": "image",
+      "redFailed": 3,
+      "redTotal": 22,
+      "greenTotal": 22,
+      "redLog": "word-image-red.log",
+      "greenLog": "word-image-green.log"
+    },
+    {
+      "name": "alerts",
+      "redFailed": 7,
+      "redTotal": 29,
+      "greenTotal": 29,
+      "redLog": "word-alerts-red.log",
+      "greenLog": "word-alerts-green.log"
+    },
+    {
+      "name": "math",
+      "redFailed": 2,
+      "redTotal": 31,
+      "greenTotal": 53,
+      "redLog": "word-math-red.log",
+      "greenLog": "word-math-green.log"
+    },
+    {
+      "name": "script-spaces",
+      "redFailed": 2,
+      "redTotal": 33,
+      "greenTotal": 55,
+      "redLog": "word-script-spaces-red.log",
+      "greenLog": "word-script-spaces-green.log"
+    },
+    {
+      "name": "html-figure",
+      "redFailed": 1,
+      "redTotal": 34,
+      "greenTotal": 56,
+      "redLog": "word-html-figure-red.log",
+      "greenLog": "word-html-figure-green.log"
+    },
+    {
+      "name": "script-literals",
+      "redFailed": 3,
+      "redTotal": 37,
+      "greenTotal": 59,
+      "redLog": "word-script-literals-red.log",
+      "greenLog": "word-script-literals-green.log"
+    }
+  ],
+  "finalFocused": {
+    "command": "npx vitest run tests/mdr1-word.test.ts tests/report-markdown.test.ts",
+    "passed": 59,
+    "failed": 0,
+    "skipped": 0,
+    "newTests": 37,
+    "realDocxTests": 15,
+    "existingReportTests": 22
+  },
+  "types": {
+    "command": "npx tsc -p tsconfig.node.json --noEmit",
+    "exitCode": 0
+  },
+  "sha256": {
+    "src/main/report-markdown.ts": "24dbe298bd9affef247a9b44e7282cfa6b5a5744e4eee39742b6c25bbce1b8c0",
+    "src/renderer/lib/remark-numbering.ts": "b8696e6d1cde7cfe376a27f88bcd91964a8540eeb7c8f0368fe6dd79fe7993fa",
+    "tests/mdr1-word.test.ts": "773e30735abd318f0900dfb4a89f2553620835659eab5ba402025dec91075a80"
+  },
+  "limitations": [
+    "Pandoc expande espacios de sub/superíndices escapados a NBSP en el DOCX; la fuente .md no cambia.",
+    "Subíndice que contiene tachado no se expresa fielmente con delimitadores ~ anidados; agrupación de span nativo no lo resuelve.",
+    "Sonda alternativa con estilos de referencia propia resuelve sub+strike pero pierde el estilo sub/super en código interno y exige ampliar el conversor sin portada; no implementada."
+  ],
+  "notRun": [
+    "Suite unitaria completa, check Svelte, build, E2E y CI: root coordina el cierre."
+  ],
+  "editsOnly": [
+    "src/main/report-markdown.ts",
+    "src/renderer/lib/remark-numbering.ts",
+    "tests/mdr1-word.test.ts"
+  ],
+  "committed": false,
+  "pushed": false
+}
