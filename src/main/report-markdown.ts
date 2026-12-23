@@ -16,8 +16,15 @@ type Change={from:number;to:number;insert:string}
 type Node=CompatibleNode&{lang?:string;data?:NonNullable<CompatibleNode['data']>&{numberedLabel?:string}}
 const wordDelimiters=new Map<string,readonly[string,string]>([
  ['kbd',['[',']{custom-style=VerbatimChar}']],['mark',['[',']{.mark}']],
- ['sub',['~','~']],['sup',['^','^']],['ins',['[',']{.underline}']],['u',['[',']{.underline}']],
+ ['sub',['','']],['sup',['','']],['ins',['[',']{.underline}']],['u',['[',']{.underline}']],
 ])
+type Script='sub'|'sup'
+function scriptText(text:string,kind:Script):string {
+ if(!text)return''
+ // Pandoc vuelve a parsear el interior de ~…~/^…^: dos capas mantienen cada carácter literal.
+ const value=text.replace(/\r\n|\r|\n/g,' ').replace(/[!-/:-@[-`{-~\s]/gu,character=>`&amp;#${character.codePointAt(0)};`),marker=kind==='sub'?'~':'^'
+ return`[${marker}${value}${marker}]{}`
+}
 function applyChanges(source:string,changes:Change[]):string {
  let end=source.length,result=source
  for(const change of [...changes].sort((a,b)=>b.from-a.from||b.to-a.to)){
@@ -45,14 +52,19 @@ function pandocBody(body:string){return /^---[ \t]*\r?\n/.test(body)?'\n'+body:b
 export function reportCitationGroups(source:string){return reportSource(source).citations}
 export function citationMarkdown(source:string):string {const report=reportSource(source);return pandocBody(applyChanges(report.input,report.changes))}
 export async function prepareReportMarkdown(source:string,resources:{image:(url:string)=>Promise<string|null>;diagrams:string[]}):Promise<string>{
- const{input,tree,changes:resolved,diagrams}=reportSource(source)
- function translate(node:Node,script=false){
+ const{input,tree,changes:resolved,diagrams,citations}=reportSource(source)
+ const references=[...resolved],scripts:{from:number;to:number;kind:Script}[]=[],citationPositions=new Map(citations.map(citation=>[citation.from,citation]))
+ function translate(node:Node,script?:Script){
   const from=node.position?.start.offset,to=node.position?.end.offset
   if(node.type==='break'&&from!==undefined&&to!==undefined&&/^<br\b/i.test(input.slice(from,to)))resolved.push({from,to,insert:'\\\n'})
   if(node.data?.compatibleHtmlDiscard&&from!==undefined&&to!==undefined)resolved.push({from,to,insert:''})
   const delimiters=node.type==='freyaInline'?wordDelimiters.get(node.data?.hName??''):undefined
   if(delimiters&&from!==undefined&&to!==undefined&&node.data?.openEnd!==undefined&&node.data.closeStart!==undefined){
    resolved.push({from,to:node.data.openEnd,insert:delimiters[0]},{from:node.data.closeStart,to,insert:delimiters[1]})
+   if(node.data.hName==='sub'||node.data.hName==='sup'){
+    script=node.data.hName
+    scripts.push({from:node.data.openEnd,to:node.data.closeStart,kind:script})
+   }
   }
   if(node.type==='delete'&&from!==undefined&&to!==undefined&&input[from]==='~'&&input[from+1]!=='~')resolved.push({from,to:from+1,insert:'~~'},{from:to-1,to,insert:'~~'})
   if(node.type==='image'&&from!==undefined&&to!==undefined&&/^<img\b/i.test(input.slice(from,to))){
@@ -63,19 +75,28 @@ export async function prepareReportMarkdown(source:string,resources:{image:(url:
   }
   if(node.data?.alert){const alert=node.data.alert;resolved.push({from:alert.from,to:alert.to,insert:`**${alert.title}**  `})}
   if(node.type==='inlineMath'&&from!==undefined&&to!==undefined&&input.slice(from,from+2)==='$$')resolved.push({from,to:from+2,insert:'$'},{from:to-2,to,insert:'$'})
-  if(script&&node.type==='text'&&!node.data?.compatibleHtmlDiscard&&from!==undefined&&to!==undefined){
-   // Pandoc exige espacios escapados dentro de sub/superíndices; la fuente no cambia.
-   const raw=input.slice(from,to)
-   for(const match of raw.matchAll(/[~^]|[ \t]+|\r?\n(?:[ \t]*>[ \t]?)*[ \t]*/g)){
-    const start=from+match.index,end=start+match[0].length
-    let slashes=0;for(let cursor=start-1;cursor>=from&&input[cursor]==='\\';cursor--)slashes++
-    if(slashes%2||resolved.some(change=>change.from<end&&change.to>start))continue
-    resolved.push({from:start,to:end,insert:match[0]==='~'||match[0]==='^'?'\\'+match[0]:'\\ '})
-   }
+  if(script&&from!==undefined&&to!==undefined&&!references.some(change=>change.from<to&&change.to>from)){
+   if(node.type==='text'&&!node.data?.compatibleHtmlDiscard)resolved.push({from,to,insert:scriptText(node.value??'',script)})
+   if(node.type==='inlineCode')resolved.push({from,to,insert:`[${scriptText(node.value??'',script)}]{custom-style=VerbatimChar}`})
   }
-  for(const child of node.children??[])translate(child,script||node.type==='freyaInline'&&['sub','sup'].includes(node.data?.hName??''))
+  for(const child of node.children??[])translate(child,script)
  }
  translate(tree)
+ for(const change of references){
+  const script=scripts.filter(scope=>scope.from<=change.from&&change.to<=scope.to).at(-1)
+  if(!script)continue
+  // Sólo el enlace interno que genera remark-numbering; su destino no se reinterpreta.
+  const reference=/^\[([^\]\r\n]+)\]\((#(?:figure|table)-[1-9]\d*)\)$/.exec(change.insert)
+  if(reference){change.insert=`[${scriptText(reference[1],script.kind)}](${reference[2]})`;continue}
+  const missing=/^\[\\@((?:fig|tbl):[\p{L}\p{N}][\p{L}\p{N}_.:-]*)\]$/u.exec(change.insert)
+  if(missing){change.insert=scriptText(`[@${missing[1]}]`,script.kind);continue}
+  const citation=citationPositions.get(change.from)
+  if(citation?.to===change.to){
+   // Una capa conserva la cita nativa y evita que ^[ se interprete como nota al pie.
+   const marker=script.kind==='sub'?'~':'^',raw=citation.raw.replace(/[ \t[\]]/g,character=>`&#${character.codePointAt(0)};`)
+   change.insert=`[${marker}${raw}${marker}`+change.insert.slice(citation.raw.length+1)
+  }
+ }
  if(diagrams.length!==resources.diagrams.length)throw new Error(t('report.diagramPending'))
  for(const[index,node]of diagrams.entries()){
   const image=resources.diagrams[index]
