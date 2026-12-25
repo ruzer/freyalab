@@ -2,6 +2,7 @@ export const shellFiles=['reading-mode.spec.ts','context-menus.spec.ts','context
 
 export const mdFiles=[
  'markdown-github.spec.ts',
+ 'markdown-word-format.spec.ts',
  'markdown-render.spec.ts',
  'markdown-toolbar.spec.ts',
  'markdown-editing.spec.ts',

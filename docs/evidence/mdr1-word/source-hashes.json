@@ -1,0 +1,11 @@
+{
+  "codeSHA": "f32721fe44f0289a5400a326d56b40e1d09a888a",
+  "sha256": {
+    "src/main/report-markdown.ts": "8e90632b2545a8258d6d4f78f3a581a64de8809979ca203cabd48729a9e093e5",
+    "src/renderer/lib/remark-citations.ts": "67e4341e79fc8168c479f63b921462a741898e9822c8b9178f28b767f7fba429",
+    "tests/mdr1-word.test.ts": "1c91758cada5a290887119f1f634562f1c42369b84888832619c2bddd405d542",
+    "tests/mdr1-word-composition.test.ts": "5d6d17f1dc101876bfdaced265f94474fed11eb205065d86a4ea3639032f4de9",
+    "tests/e2e/markdown-word-format.spec.ts": "6b40beaffe2e4fdc22369dcd8c2eee1e13a177a095641e3c125f05e7da428cda",
+    "tests/e2e/groups.ts": "6c0a34c89c7ffa94dcffa295572cc551ebb8b6320c2bb7d6528acb5799513b31"
+  }
+}

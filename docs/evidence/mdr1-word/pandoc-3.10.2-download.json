@@ -1,0 +1,8 @@
+{
+  "source": "https://github.com/jgm/pandoc/releases/tag/3.10.2",
+  "asset": "pandoc-3.10.2-arm64-macOS.zip",
+  "sha256": "a30bd546062f0b29c25f45a71f951b7a1cf4f998d5b43974ea2c2416133f2e99",
+  "expected": "a30bd546062f0b29c25f45a71f951b7a1cf4f998d5b43974ea2c2416133f2e99",
+  "archiveVerified": true,
+  "permanentInstallation": false
+}

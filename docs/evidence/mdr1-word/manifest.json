@@ -1,0 +1,15 @@
+{
+  "e1-baseline-comparison.json": "bc40370f5794181f6ea1e86916f7a35a9ddeceb30d18734894f6239f24f1cd60",
+  "e2e-word-3.10.2-green.docx": "97435d0f8056e8bca840b4eafae3e7bde02b638fd09919c3b60003dd12e7fc80",
+  "e2e-word-3.10.2-green.xml.gz": "99e679c0bc74b9efa944fbb023001f7854d27d364efd158c77f78c0eee7e84b4",
+  "e2e-word-3.12-green.docx": "de480a5109100b8a34524daeafeef1055da736e4b8d64244206e4c67e97856e9",
+  "e2e-word-3.12-green.xml.gz": "a3f131783d7ea168eb8ba2edcc9039aee0e081774c4dcf4a7f82798f077cfe74",
+  "final-security-review.json": "614b71cbeff58db096e3994c0c2abcebef924762439d8d947fcb9781114c1961",
+  "logs.zip": "8313d8f38b97dfc5098945870a510b1d3ead79c5c84b1f6e2947508f642ada45",
+  "pandoc-3.10.2-download.json": "ef66f3f55772f7a3a1a7eee292dcb6ef8430034fb3377a4879a6d4209c0e0ed8",
+  "source-hashes.json": "9436e2953e0f3feff729c90371f63035f2388a517a640251e9700c9ad73ca507",
+  "word-composition-independent.json": "06e30c5a6ade01804f5ce2c926e8a05669fcb63e8ef5756fcfd883811f73cc51",
+  "word-continuation-tdd.json": "0ad9afef3a53b9431d25b4209de54d6e3b90929863b788b41e2c445ad6f40d54",
+  "word-missing-reference-review.json": "873a4ae96892f59dab1605f651fee9cd3387d206259c7f312ef8661bde10883d",
+  "word-real-citation-final-review.json": "fc25c42639c8081b25c694f914a67fd699cafb34f849e53cce214804c22c8a18"
+}

@@ -32,26 +32,28 @@ export default function remarkCitations(context:CitationContext){
    if(!parent.children||['link','linkReference','code','inlineCode','html','definition'].includes(parent.type))return
    parent.children=parent.children.flatMap(node=>{
     if(node.type!=='text'){visit(node);return[node]}
-    const value=node.value??'',nodes:Node[]=[],matches=[...value.matchAll(pattern)];let start=0
+    const value=node.value??'',nodes:Node[]=[],matches=[...value.matchAll(pattern)];let start=0,rawStart=0
     const raw=typeof file.value==='string'&&node.position?file.value.slice(node.position.start.offset,node.position.end.offset):undefined
     const originals=raw===undefined?matches:[...raw.matchAll(pattern)]
     // shortcut: entidades que cambian una clave quedan como texto; no se adivina otra referencia.
     if(originals.length!==matches.length||originals.some((match,index)=>match[0]!==matches[index][0]))return[node]
+    const segment=(value:string,from:number,to:number):Node=>({type:'text',value,...(node.position?.start.offset!==undefined?{position:{start:{offset:node.position.start.offset+from},end:{offset:node.position.start.offset+to}}}:{})})
     for(const [index,match] of matches.entries()){
      let slash=originals[index].index-1;while(raw?.[slash]==='\\')slash--
      if(raw!==undefined&&(originals[index].index-slash-1)%2)continue
      const parts=(match[1]??match[2]).split(/;\s*@/),items=parts.map(part=>/^([\p{L}\p{N}_][\p{L}\p{N}_.:/-]*)(.*)$/u.exec(part))
      if(items.some(item=>!item||/^(?:fig|tbl):/.test(item[1])))continue
-     if(match.index>start)nodes.push({type:'text',value:value.slice(start,match.index)})
+     if(match.index>start)nodes.push(segment(value.slice(start,match.index),rawStart,originals[index].index))
      const group:CitationGroup={id:`citation-${context.groups.length+1}`,raw:match[0],narrative:!match[1],items:items.map(item=>({key:item![1],locator:item![2]}))}
      if(node.position?.start.offset!==undefined){group.from=node.position.start.offset+originals[index].index;group.to=group.from+match[0].length}
      context.groups.push(group)
      const marker=`freya-${group.id}`
-     nodes.push({type:'citation',data:{hName:'span',hProperties:{id:marker}},children:[{type:'text',value:match[0]}]})
+     nodes.push({type:'citation',data:{hName:'span',hProperties:{id:marker}},...(group.from!==undefined&&group.to!==undefined?{position:{start:{offset:group.from},end:{offset:group.to}}}:{}),children:[{type:'text',value:match[0]}]})
      start=match.index+match[0].length
+     rawStart=originals[index].index+match[0].length
     }
     if(!nodes.length)return[node]
-    if(start<value.length)nodes.push({type:'text',value:value.slice(start)})
+    if(start<value.length)nodes.push(segment(value.slice(start),rawStart,raw?.length??value.length))
     return nodes
    })
   }

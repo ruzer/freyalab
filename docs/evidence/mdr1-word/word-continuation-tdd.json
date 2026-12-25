@@ -1,0 +1,89 @@
+{
+  "task": "MDR-1 continuación Word: composición nativa por posiciones",
+  "recordedAtUTC": "2026-12-23T22:14:56.413447+00:00",
+  "baseSHA": "d77c0b28a0a43d6b4c3af760cdc1d8b0d26b7036",
+  "branch": "codex/mdr1-word-composicion",
+  "sourceHashes": {
+    "src/main/report-markdown.ts": "8e90632b2545a8258d6d4f78f3a581a64de8809979ca203cabd48729a9e093e5",
+    "src/renderer/lib/remark-citations.ts": "67e4341e79fc8168c479f63b921462a741898e9822c8b9178f28b767f7fba429",
+    "tests/mdr1-word.test.ts": "1c91758cada5a290887119f1f634562f1c42369b84888832619c2bddd405d542",
+    "tests/mdr1-word-composition.test.ts": "5d6d17f1dc101876bfdaced265f94474fed11eb205065d86a4ea3639032f4de9"
+  },
+  "redToGreen": [
+    {
+      "group": "composición de scripts",
+      "redLog": "composition-red.log",
+      "redFailed": 21,
+      "redPassedRegression": 1,
+      "greenLog": "composition-green.log",
+      "greenCombinedPassed": 81
+    },
+    {
+      "group": "citas reales y posiciones de segmentos",
+      "redLog": "citation-composition-red.log",
+      "redFailed": 8,
+      "redPassed": 23,
+      "greenLog": "citation-composition-green.log",
+      "greenCombinedPassed": 115
+    },
+    {
+      "group": "referencia de figura ausente en sub/sup",
+      "redLog": "missing-reference-red.log",
+      "redFailed": 2,
+      "redPassed": 32,
+      "greenLog": "missing-reference-green.log",
+      "greenCombinedPassed": 152
+    }
+  ],
+  "finalFocused": {
+    "command": "npx vitest run tests/mdr1-word-composition.test.ts tests/mdr1-word.test.ts tests/report-markdown.test.ts tests/citations.test.ts tests/mdr1-render.test.ts",
+    "passed": 152,
+    "failed": 0,
+    "skipped": 0,
+    "log": "missing-reference-green.log",
+    "newCompositionTests": 34,
+    "newRealDocxTests": 32,
+    "regressionGuards": 2
+  },
+  "types": {
+    "command": "npx tsc -p tsconfig.node.json --noEmit",
+    "exitCode": 0,
+    "log": "word-types.log",
+    "scope": "Aprobado antes del último ajuste de dos líneas regex; root ejecuta check final de toda la rama."
+  },
+  "diffCheck": "passed",
+  "pandocLocal": "3.12.1",
+  "serializationExpectationsUpdated": [
+    {
+      "file": "tests/mdr1-word.test.ts",
+      "source": "H<sub>2</sub>O",
+      "reason": "Agrupador nativo de subíndice; prueba XML existente conservada."
+    },
+    {
+      "file": "tests/mdr1-word.test.ts",
+      "source": "x<sup>2</sup>",
+      "reason": "Agrupador nativo de superíndice; prueba XML existente conservada."
+    },
+    {
+      "file": "tests/mdr1-word.test.ts",
+      "source": "H<sub>a~b</sub>O y x<sup>a^b</sup>",
+      "reason": "Doble entidad literal para el reparseo nativo; conserva las aserciones XML de texto y formato."
+    }
+  ],
+  "testsDeleted": 0,
+  "scope": "Preparación Markdown Word por posiciones y posiciones faltantes en remark-citations; sin lector, sandbox, conversor, recursos, IPC, dependencias ni cambios del archivo del usuario.",
+  "semantics": [
+    "El contexto sub/sup más próximo se aplica a cada hoja, también dentro de tachado, código y enlaces.",
+    "Dos capas de entidad protegen texto literal de smart/citeproc y conservan espacios ASCII.",
+    "Las citas reales usan una capa en corchetes y espacios: siguen siendo Cite, conservan IDs/clases, y no crean Note para superíndice.",
+    "Los segmentos antes/después de cita conservan offsets originales.",
+    "Las referencias Figura/Tabla usan solamente el formato interno conocido, con destino sin reinterpretar.",
+    "Una referencia de figura/tabla ausente sigue siendo texto literal con su script, incluso si citeproc tiene un ID igual."
+  ],
+  "notRunByThisAgent": [
+    "npm test completo, svelte-check, build, E2E y CI: root coordina cierre.",
+    "Pandoc 3.10.2: root verifica binario fijado y ejecuta el mismo conjunto."
+  ],
+  "committed": false,
+  "pushed": false
+}

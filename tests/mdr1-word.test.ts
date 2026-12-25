@@ -14,8 +14,8 @@ it('MDR-1: conserva el salto br en la copia para Word sin alterar la fuente',asy
 it.each([
  ['<kbd>Ctrl</kbd>','[Ctrl]{custom-style=VerbatimChar}'],
  ['<mark>importante</mark>','[importante]{.mark}'],
- ['H<sub>2</sub>O','H~2~O'],
- ['x<sup>2</sup>','x^2^'],
+ ['H<sub>2</sub>O','H[~2~]{}O'],
+ ['x<sup>2</sup>','x[^2^]{}'],
  ['<ins>nuevo</ins>','[nuevo]{.underline}'],
  ['<u>subrayado</u>','[subrayado]{.underline}'],
  ['<u>**énfasis** y <mark>nuevo</mark></u>','[**énfasis** y [nuevo]{.mark}]{.underline}'],
@@ -63,7 +63,7 @@ it('MDR-1: una imagen HTML numerada conserva pie y referencia sin cambios solapa
  expect(prepared).toContain('[Figura 1](#figure-1)')
 })
 it('MDR-1: ~ y ^ literales no terminan antes de tiempo un subíndice o superíndice Word',async()=>{
- expect(await prepare('H<sub>a~b</sub>O y x<sup>a^b</sup>')).toBe('H~a\\~b~O y x^a\\^b^')
+ expect(await prepare('H<sub>a~b</sub>O y x<sup>a^b</sup>')).toBe('H[~a&amp;#126;b~]{}O y x[^a&amp;#94;b^]{}')
 })
 
 const pandoc=await detectPandoc(process.env.FREYALAB_PANDOC_TEST_PATH)

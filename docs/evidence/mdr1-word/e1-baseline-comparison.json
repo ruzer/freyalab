@@ -1,0 +1,151 @@
+{
+  "checkedAtUTC": "2026-12-23T21:48:31.865586+00:00",
+  "baseSHA": "5bc1bb484cc2542ec971ea09b374b9050b4cdbc6",
+  "featureSHA": "3fd2854eebfcf7227bf2a623e080a64893870b63",
+  "scope": "Read-only E1 diagnosis. No product, test or deadline changes. Builds and output only in isolated worktrees.",
+  "originalFullRun": {
+    "passed": 969,
+    "failed": 2,
+    "skipped": 7,
+    "duration": "34.0m",
+    "failure": "markdown-selection.spec.ts:127: document.hasFocus stayed true while test expected false for 15s after requesting another BrowserWindow focus.",
+    "nativeFocusOriginal": "not recorded; cannot recover whether native focus itself changed",
+    "preservedDirectory": "e1-full-original",
+    "failureStartUTC": [
+      "2026-12-23T19:31:55.077Z",
+      "2026-12-23T19:32:11.608Z"
+    ]
+  },
+  "runs": [
+    {
+      "label": "main isolated",
+      "passed": 2,
+      "expected": 2,
+      "duration": "5.1s",
+      "retries": 0,
+      "failed": 0,
+      "log": "e1-main-control.log",
+      "logSHA256": "a4b4a5d18537e61bdb0a7a370676052114452bd7e7272a82c22a167cb393de11"
+    },
+    {
+      "label": "feature isolated",
+      "passed": 2,
+      "expected": 2,
+      "duration": "5.2s",
+      "retries": 0,
+      "failed": 0,
+      "log": "e1-feature-isolated.log",
+      "logSHA256": "c36d7baedfc80713b9ce3275ef76f32a9c90b66e9c73f6b406bff60853439d85"
+    },
+    {
+      "label": "main preceding render cases",
+      "passed": 7,
+      "expected": 7,
+      "duration": "20.2s",
+      "retries": 0,
+      "failed": 0,
+      "log": "e1-main-predecessors.log",
+      "logSHA256": "9f15e4facedd64daca69c64382b9e63b8dfbae8be8f5877ff579363146125130"
+    },
+    {
+      "label": "feature preceding render cases",
+      "passed": 7,
+      "expected": 7,
+      "duration": "20.2s",
+      "retries": 0,
+      "failed": 0,
+      "log": "e1-feature-predecessors.log",
+      "logSHA256": "7b7d06b42c2f5b834b847758ab22e21698cbc28455b6a8848181de61776d24d9"
+    }
+  ],
+  "sourceFiles": {
+    "tests/e2e/markdown-selection.spec.ts": {
+      "featureSHA256": "30a84b2df1aedbc1aeb84937b939dffe19d4dcddbb35824629e24a06c836c389",
+      "mainSHA256": "30a84b2df1aedbc1aeb84937b939dffe19d4dcddbb35824629e24a06c836c389",
+      "byteIdentical": true
+    },
+    "src/renderer/components/Editor.svelte": {
+      "featureSHA256": "afd14fdee24d55be229530ef609ce97d0402f3117fd66f8ae5c0e7df851869c9",
+      "mainSHA256": "afd14fdee24d55be229530ef609ce97d0402f3117fd66f8ae5c0e7df851869c9",
+      "byteIdentical": true
+    }
+  },
+  "nativeObservations": [
+    {
+      "path": "e1-main-native-focus.json",
+      "sha256": "034f4706f1c0662f1bf549edffae4c78d966479f349cf9678c7ec97b13ed8f4e",
+      "before": {
+        "hasFocus": true,
+        "visibility": "visible",
+        "editorFocused": true
+      },
+      "afterOtherFocus": {
+        "hasFocus": false,
+        "visibility": "visible",
+        "editorFocused": true
+      },
+      "after200ms": {
+        "hasFocus": false,
+        "visibility": "visible",
+        "editorFocused": false
+      },
+      "nativeFocusedWindowAfter": 2,
+      "nativeEvents": [
+        {
+          "window": "main",
+          "event": "blur",
+          "at": 1798062319911
+        },
+        {
+          "window": "other",
+          "event": "focus",
+          "at": 1798062319911
+        }
+      ]
+    },
+    {
+      "path": "e1-feature-native-focus.json",
+      "sha256": "410f660838ab688a4c9037f080d5279e032fe17287f1a2ca0da5725e9fba690c",
+      "before": {
+        "hasFocus": true,
+        "visibility": "visible",
+        "editorFocused": true
+      },
+      "afterOtherFocus": {
+        "hasFocus": false,
+        "visibility": "visible",
+        "editorFocused": true
+      },
+      "after200ms": {
+        "hasFocus": false,
+        "visibility": "visible",
+        "editorFocused": false
+      },
+      "nativeFocusedWindowAfter": 2,
+      "nativeEvents": [
+        {
+          "window": "main",
+          "event": "blur",
+          "at": 1798062295962
+        },
+        {
+          "window": "other",
+          "event": "focus",
+          "at": 1798062295962
+        }
+      ]
+    }
+  ],
+  "pdfCaptureTiming": {
+    "finalCaptureUTC": "2026-12-23T19:26:51.913Z",
+    "gapToFirstE1Seconds": 303.164,
+    "claim": "The documented final PDF captures preceded E1 by about five minutes; no simultaneous interference demonstrated."
+  },
+  "conclusion": "No deterministic MDR-1 regression reproduced. Both exact main and feature pass isolated E1 and preceding-render sequence. The original focus assertion failure remains unroot-caused; do not label it confirmed infrastructure or product defect.",
+  "notVerified": [
+    "No new full-suite repetition",
+    "No original-time native focus events",
+    "No proof of the specific OS/user/CDP event that kept document.hasFocus true in the original run"
+  ],
+  "nextUsefulEvidence": "If it recurs, capture BrowserWindow.getFocusedWindow/isFocused plus DOM hasFocus at the failing step; do not increase timeout or relax the assertion."
+}
