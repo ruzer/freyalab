@@ -179,7 +179,7 @@
       const block=document.createElement('div');block.className=explanation.kind==='vacio'?'diagram-notice diagram-empty':'diagram-error diagram-notice'
       const title=document.createElement('strong');title.textContent=explanation.title
       const hint=document.createElement('p');hint.textContent=explanation.hint
-      const location=explanation.line?`Ubicación: línea ${explanation.line} del diagrama${explanation.column?`, columna ${explanation.column}`:''}.`:''
+      const location=explanation.line&&!explanation.atEnd?`Ubicación: línea ${explanation.line} del diagrama${explanation.column?`, columna ${explanation.column}`:''}.`:''
       block.append(title,hint)
       if(location){const paragraph=document.createElement('p');paragraph.textContent=location;block.append(paragraph)}
       if(explanation.kind!=='vacio'){
