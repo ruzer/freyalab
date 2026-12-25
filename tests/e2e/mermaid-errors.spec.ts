@@ -51,6 +51,16 @@ test('último dibujo válido: romper y corregir conserva SVG atenuado, aviso esp
  await expect(page.getByRole('button',{name:'Acercar',exact:true})).toBeEnabled();expect(await source()).toContain('Corregido')
 })
 
+test('dos líneas: el aviso distingue el final del diagrama sin inventar una tercera línea',async()=>{
+ await open('flowchart LR\n A[Inicio');await spanishError()
+ await expect(page.locator('.cm-content .cm-line')).toHaveCount(2)
+ await expect(status()).toContainText('al final del diagrama (después de la línea 2)')
+ await expect(status()).not.toContainText('Ubicación: línea')
+ const lines=[...(await status().innerText()).matchAll(/línea\s+(\d+)/gi)]
+ expect(lines.every(match=>Number(match[1])<=2)).toBe(true)
+ await expect(notice().locator('details pre')).toContainText('Parse error on line 3')
+})
+
 test('el EOF fuera del texto señala la última línea existente y conserva el número técnico original',async()=>{
  await open('flowchart LR\n  A --> B\n  B -->');await spanishError()
  await expect(status()).toContainText('línea 3');expect(await status().innerText()).not.toMatch(/línea 4/)
@@ -137,7 +147,7 @@ test('Markdown: varios errores, línea relativa al bloque y HTML técnico tratad
  }
  const raw=await blocks.first().locator('details pre').innerText(),line=/Parse error on line\s+(\d+)/i.exec(raw);expect(line).not.toBeNull()
  const explanation=await blocks.first().locator('details').evaluate(node=>{const clone=node.parentElement!.cloneNode(true) as HTMLElement;clone.querySelectorAll('details').forEach(details=>details.remove());return clone.textContent})
- expect(explanation).toMatch(new RegExp(`línea ${Math.min(Number(line![1]),(broken+'\n').split('\n').length)} del diagrama`,'i'))
+ expect(explanation).toContain('al final del diagrama (después de la línea 2)');expect(explanation).not.toContain('Ubicación: línea')
  // Mermaid cambia las comillas dobles por simples antes de producir este error.
  await expect(blocks.nth(1).locator('details pre')).toContainText('<img src=x onerror=');await expect(blocks.nth(1).locator('details pre')).toContainText('window.__mermaidInjected=1');await expect(blocks.locator('img,script')).toHaveCount(0)
  expect(await page.evaluate(()=>(window as unknown as Record<string,unknown>).__mermaidInjected)).toBeUndefined()
