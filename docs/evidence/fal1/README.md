@@ -2,7 +2,7 @@
 
 Fecha: 2026-12-28. Desarrollo y pruebas locales en macOS Apple silicon, Node 24.22.1, Pandoc 3.12.1. Datos y perfiles sintéticos, separados de la app instalada.
 
-Base exacta: `a80743b0bf2b5e2f9234c412da79bffc640fc8ec`. Rama `codex/fal1-fallos-visibles`. Código y pruebas congelados en `f9698bee768cc8a341fdf70a43820d16a47ae063`; los commits posteriores de esta entrega solo conservan evidencia. El SHA final y los resultados posteriores de E2E/CI se registran en el PR sin crear commits para cambiar su estado, conforme a CONTRIBUTING.
+Base exacta: `a80743b0bf2b5e2f9234c412da79bffc640fc8ec`. Rama `codex/fal1-fallos-visibles`. El código de la app no cambió después de `f9698bee768cc8a341fdf70a43820d16a47ae063`. La suite integral inicial terminó en `b3929f22a3eaf0b3fd5c9392550d2297015d11bd`. El [seguimiento de Windows](windows-nombres.md) corrige después cuatro comparaciones de nombres en el spec, sin cambiar el producto. El SHA final y la CI correspondiente se registran en el PR sin crear commits solo para cambiar su estado, conforme a CONTRIBUTING.
 
 ## Qué cambió
 
@@ -40,7 +40,7 @@ Un intento inicial restringido de Electron no pudo iniciar ventanas (`Process fa
 | `npm run build` | Aprobado. Incluido en `images-build.log` y repetido por el script E2E completo |
 | `npx playwright test tests/e2e/tabs-overflow.spec.ts --project=shell --reporter=list` | 2/2 aprobadas, sin reintentos |
 | `npx playwright test tests/e2e/markdown-image-insert.spec.ts --project=md --reporter=list` | 10/10 aprobadas, sin reintentos |
-| `npm run test:e2e` con `FREYALAB_PANDOC_TEST_PATH=/opt/homebrew/bin/pandoc` | Ejecución integral iniciada después de cerrar la instancia de la comprobación nativa. Resultado final y posibles omisiones se informan en el PR; este documento no la declara verde anticipadamente |
+| `npm run test:e2e` con `FREYALAB_PANDOC_TEST_PATH=/opt/homebrew/bin/pandoc` | En `b3929f22`: 992 resultados esperados, 0 inesperados, 0 flaky, 0 omitidos; código 0, 36 min 26 s. Incluye el fallo esperado anterior de Word (SEG-S2e). Tras corregir las cuatro comparaciones de nombres se repite el spec afectado; no se atribuye esa suite anterior a otro head |
 
 Las dos omisiones unitarias existentes corresponden a renombrado nativo Windows y al caso nativo Windows de un proceso superviviente al smoke. No se omitieron casos nuevos en el Mac. Pandoc real estuvo disponible; el propio binario informa que no ofrece soporte HTTP, de modo que no se acredita la eficacia del sandbox HTTP con ese binario.
 

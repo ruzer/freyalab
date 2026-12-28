@@ -2,7 +2,7 @@ import {test,expect,_electron as electron,type ElectronApplication,type Page} fr
 import electronPath from 'electron'
 import {mkdir,mkdtemp,rm,writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
-import {join,resolve} from 'node:path'
+import {basename,join,resolve} from 'node:path'
 import {closeElectron} from './close-electron'
 import {runApplicationMenu} from './application-menu'
 
@@ -26,7 +26,7 @@ test.afterEach(async()=>{try{await closeElectron(app)}finally{await rm(folder,{r
 async function open(paths=files){
  await page.evaluate(paths=>window.freya.openPaths(paths),paths)
  await expect(tabs().getByRole('tab')).toHaveCount(paths.length===1?1:16)
- await expect(selected()).toContainText(paths.at(-1)!.split('/').at(-1)!)
+ await expect(selected()).toContainText(basename(paths.at(-1)!))
 }
 async function geometry(route:string){
  const read=()=>selected().evaluate(node=>{
@@ -78,12 +78,12 @@ test('FAL-1: las cinco vías dejan la pestaña completa a 1280 y 1440 px',async(
   await runApplicationMenu(app,'go.previousTab');await expect(selected()).toContainText('documento-16-');measurements.push({width,route:'CtrlTab-comando',...await geometry('CtrlTab-comando')})
   await runApplicationMenu(app,'go.nextTab');await expect(selected()).toContainText('documento-01-');measurements.push({width,route:'menú Ir',...await geometry('menú Ir')})
   await page.locator('.toolbar-left').getByRole('button',{name:'Abrir carpeta',exact:true}).click()
-  await page.locator('.tree-scroll').getByRole('button',{name:files[15].split('/').at(-1)!,exact:true}).click()
+  await page.locator('.tree-scroll').getByRole('button',{name:basename(files[15]),exact:true}).click()
   await expect(selected()).toContainText('documento-16-');measurements.push({width,route:'explorador',...await geometry('explorador')})
   await tabs().evaluate(node=>node.scrollLeft=node.scrollWidth-node.clientWidth-22)
   await selected().click();measurements.push({width,route:'clic misma pestaña',...await geometry('clic misma pestaña')})
   await tabs().evaluate(node=>node.scrollLeft=0)
-  await page.locator('.tree-scroll').getByRole('button',{name:files[15].split('/').at(-1)!,exact:true}).click()
+  await page.locator('.tree-scroll').getByRole('button',{name:basename(files[15]),exact:true}).click()
   measurements.push({width,route:'explorador misma pestaña',...await geometry('explorador misma pestaña')})
  }
  await test.info().attach('geometría-de-activación',{body:JSON.stringify(measurements,null,2),contentType:'application/json'})
@@ -112,7 +112,7 @@ test('FAL-1: lista fija solo con desbordamiento, estados accesibles y teclado',a
  await tabs().hover();const before=await tabs().evaluate(node=>node.scrollLeft);await page.mouse.wheel(-400,0);await expect.poll(()=>tabs().evaluate(node=>node.scrollLeft)).toBeLessThan(before);expect(await allTabs().boundingBox()).toEqual(fixed)
  // Al cerrar suficientes documentos el control desaparece sin dejar espacio.
  for(let index=0;index<15;index++){
-  await tabs().locator('.tab').first().getByRole('button',{name:'Cerrar '+files[index].split('/').at(-1)!,exact:true}).click()
+  await tabs().locator('.tab').first().getByRole('button',{name:'Cerrar '+basename(files[index]),exact:true}).click()
   await expect(tabs().getByRole('tab')).toHaveCount(15-index)
  }
  await expect(tabs().getByRole('tab')).toHaveCount(1);await expect(allTabs()).toHaveCount(0);await geometry('sin desbordamiento')
