@@ -55,3 +55,21 @@ it('rechaza otro remitente y subframes antes de crear activos',async()=>{
  await expect(handler({sender:native.contents,senderFrame:{}},'insertImage',document.id,request())).rejects.toThrow('Origen no autorizado.')
  expect(await readdir(root)).not.toContain('nota.assets')
 })
+
+it('FMT1 selector acepta solo id/revisión/rango y cancelar conserva el documento',async()=>{
+ expect(await invoke('chooseImage',document.id,{revision:0,from:0,to:0})).toBeNull()
+ expect(await readdir(root)).not.toContain('nota.assets')
+})
+it.each([
+ {revision:0,from:0,to:0,path:'/AJENO'},
+ {revision:0,from:0,to:0,data:new Uint8Array()},
+ {revision:-1,from:0,to:0},
+ {revision:0,from:0.5,to:0}
+])('FMT1 selector rechaza propiedades y rangos fuera del contrato: %j',async request=>{
+ await expect(invoke('chooseImage',document.id,request)).rejects.toThrow('Datos de operación no válidos.')
+ expect(await readdir(root)).not.toContain('nota.assets')
+})
+it('FMT1 Emoji no admite argumentos y no expone una ruta genérica de comandos',async()=>{
+ await expect(invoke('application:emoji','file.open')).rejects.toThrow('Datos de operación no válidos.')
+ expect(await invoke('application:emoji')).toBeUndefined()
+})

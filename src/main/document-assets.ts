@@ -214,6 +214,13 @@ export function hasImageReference(source:string,url:string):boolean {
  return!(/^[a-z][a-z0-9+.-]*:/i.test(url)||url.startsWith('//'))&&images(source).some(reference=>sameImageURL(reference.url,url))
 }
 
+export async function selectedMarkdownImage(selected:string):Promise<{mime:string;data:Buffer}>{
+ if(!isAbsolute(selected)||!imageExtensions.has(extname(selected).toLowerCase()))throw new Error(t('image.insert.type'))
+ const data=await imageBytes(dirname(selected),selected),extension=extname(selected).toLowerCase()
+ const mime=extension==='.svg'?'image/svg+xml':extension==='.jpg'||extension==='.jpeg'?'image/jpeg':`image/${extension.slice(1)}`
+ return{mime,data}
+}
+
 export async function locateMarkdownImage(source:string,documentPath:string,url:string,selected:string,assertCurrent:()=>void,validate:(text:string)=>void):Promise<{text:string;assets:DocumentAssets}>{
  const references=images(source).filter(reference=>sameImageURL(reference.url,url))
  if(!references.length||/^[a-z][a-z0-9+.-]*:/i.test(url)||url.startsWith('//'))throw new Error('La referencia de imagen ya no está en el documento. Vuelve a intentarlo.')
