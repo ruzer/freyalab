@@ -14,7 +14,7 @@ export function exportPageMetadata(source:string,name:string,kind:string):Export
  let heading=''
  if(kind==='markdown'&&(typeof title!=='string'||!title.trim())){
   const tree=unified().use(remarkParse).parse(body) as Node
-  const text=(node:Node):string=>node.value??node.children?.map(text).join('')??''
+  const text=(node:Node):string=>node.type==='html'?'':node.value??node.children?.map(text).join('')??''
   // Solo el primer título real del documento: ni código ni etiquetas YAML.
   const first=tree.children?.find(node=>node.type==='heading'&&node.depth===1)
   if(first)heading=text(first)

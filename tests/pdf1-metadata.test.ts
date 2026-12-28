@@ -6,6 +6,7 @@ import {autonomousHTML} from '../src/main/export'
 it.each([
  ['---\ntitle: "Informe <uno> & \\"dos\\""\nlang: en-GB\n---\n# Otro','informe.md','markdown',{title:'Informe <uno> & "dos"',lang:'en-GB'}],
  ['# Primer **título** & `código`\n\n# Segundo','sin-titulo.md','markdown',{title:'Primer título & código',lang:'es'}],
+ ['# Primer <u>título</u> & `código`\n','compatible.md','markdown',{title:'Primer título & código',lang:'es'}],
  ['```md\n# No es título\n```\n\n# Sí, éste','nota.md','markdown',{title:'Sí, éste',lang:'es'}],
  ['# No se interpreta','simple.txt','text',{title:'simple',lang:'es'}],
  ['flowchart LR\nA-->B','diagrama.mmd','mermaid',{title:'diagrama',lang:'es'}],
