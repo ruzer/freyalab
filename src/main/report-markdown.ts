@@ -1,3 +1,4 @@
+import {reportMetadataOf} from '../renderer/lib/report-metadata'
 import remarkExtended,{extendedContext,resolveExtended,remarkExtendedBlocks} from '../renderer/lib/remark-mdr2'
 import {unified} from 'unified'
 import {win32} from 'node:path'
@@ -58,8 +59,7 @@ export async function prepareReport(source:string,resources:{image:(url:string)=
  await resolveExtended(extended)
  if(extended.toc)resolved.push({...extended.toc,insert:''})
  for(const definition of extended.definitions){
-  if(definition.term)resolved.push({from:definition.from,to:definition.from,insert:'**'},{from:definition.to,to:definition.to,insert:'**'})
-  else resolved.push({from:definition.from,to:definition.to,insert:':   '})
+  if(!definition.term)resolved.push({from:definition.from,to:definition.to,insert:':   '})
  }
  const references=[...resolved],scripts:{from:number;to:number;kind:Script}[]=[],citationPositions=new Map(citations.map(citation=>[citation.from,citation]))
  function translate(node:Node,script?:Script){
@@ -143,7 +143,7 @@ export async function prepareReport(source:string,resources:{image:(url:string)=
  }
  result=applyChanges(result,changes)
  const headings=(node:Node):boolean=>node.type==='footnoteDefinition'?false:node.type==='heading'||!!node.children?.some(headings)
- return{markdown:pandocBody(result),toc:!!extended.toc&&headings(tree)}
+ return{markdown:pandocBody(result),toc:(!!extended.toc||reportMetadataOf(frontMatterOf(source).frontMatter??'').get('toc')==='true')&&headings(tree)}
 }
 
 export async function prepareReportMarkdown(source:string,resources:{image:(url:string)=>Promise<string|null>;diagrams:string[]}):Promise<string>{return(await prepareReport(source,resources)).markdown}

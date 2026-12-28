@@ -307,4 +307,17 @@
     <w:name w:val="Table"/>
     <w:tblPr/>
   </w:style>
+  <w:style w:type="paragraph" w:styleId="DefinitionTerm">
+    <w:name w:val="Definition Term"/>
+    <w:basedOn w:val="Normal"/>
+    <w:next w:val="Definition"/>
+    <w:pPr><w:keepNext/><w:keepLines/><w:spacing w:after="0"/></w:pPr>
+    <w:rPr><w:b/></w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Definition">
+    <w:name w:val="Definition"/>
+    <w:basedOn w:val="BodyText"/>
+    <w:next w:val="Definition"/>
+    <w:pPr><w:ind w:left="480"/></w:pPr>
+  </w:style>
 </w:styles>

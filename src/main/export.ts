@@ -94,7 +94,7 @@ async function academicExport(docs:Documents,id:string,request:ExportRequest,des
     const comma=image.indexOf(','),header=image.slice(0,comma),content=image.slice(comma+1)
     return wordImage(window,/;base64$/i.test(header)?Buffer.from(content,'base64').toString('utf8'):decodeURIComponent(content))
    }});validate()
-   word=await pandocToDocx(pandoc.available?pandoc.path:'',resolved,{cover,metadata,toc:values.get('toc')==='true'||toc,lof:values.get('lof')==='true',lot:values.get('lot')==='true',...(library?.ok?{style,bibliography:library.snapshot}:{})},count=>{mathWarnings=count})
+   word=await pandocToDocx(pandoc.available?pandoc.path:'',resolved,{cover,metadata,toc,lof:values.get('lof')==='true',lot:values.get('lot')==='true',...(library?.ok?{style,bibliography:library.snapshot}:{})},count=>{mathWarnings=count})
    if(!word.subarray(0,4).equals(Buffer.from('PK\x03\x04')))throw new Error(t('pandoc.invalidDocx'))
   }else if(pandoc.available&&library?.ok){
    const formatted=await pandocCitationsToHtml(pandoc.path,citationMarkdown(source),{style,bibliography:library.snapshot,metadata:{lang:language}});validate()

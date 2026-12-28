@@ -57,3 +57,8 @@ it('MDR2 a definition may soft-wrap within its single paragraph',async()=>{
  expect(r.html).toContain('continuación <strong>fuerte</strong>')
  expect(r.html.match(/<dd>/g)).toHaveLength(2)
 })
+it('MDR2 heading anchors retain the pre-extension label with scripts and emoji together',async()=>{
+ const r=await markdownHTML('# x^2^ :smile:\n\n[Anterior](#x-2-smile)')
+ expect(r.headings).toEqual([{id:'heading-x-2-smile',text:'x2 😄',level:1}])
+ expect(r.html).toContain('href="#heading-x-2-smile"')
+})

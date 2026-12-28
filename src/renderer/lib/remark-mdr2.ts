@@ -16,6 +16,7 @@ export default function remarkExtended(this:{parse:(source:string)=>ExtendedNode
   const leaf=(from:number,to:number):ExtendedNode=>({type:'text',value:decode(source.slice(from,to)),position:{start:point(from),end:point(to)}})
   function visit(parent:ExtendedNode){
    if(!parent.children||opaque.has(parent.type)||parent.type==='freyaInline'&&!parent.data?.mdr2)return
+   if(parent.type==='heading'&&parent.position?.start.offset!==undefined)context.headingLabels.set(parent.position.start.offset,text(parent))
    const output:ExtendedNode[]=[],stack:{kind:string;open:ExtendedNode;children:ExtendedNode[]}[]=[]
    const add=(node:ExtendedNode)=>(stack.at(-1)?.children??output).push(node)
    let htmlDepth=0
@@ -51,7 +52,6 @@ export default function remarkExtended(this:{parse:(source:string)=>ExtendedNode
    }
    while(stack.length){const frame=stack.pop()!;add(frame.open);for(const child of frame.children)add(child)}
    parent.children=output
-   if(parent.type==='heading'&&parent.position?.start.offset!==undefined)context.headingLabels.set(parent.position.start.offset,text(parent))
   }
   visit(tree)
  }
