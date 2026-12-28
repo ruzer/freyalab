@@ -2,6 +2,8 @@
 
 Issue #264. Rama `codex/cola-mer011`, base FAL-1 `12d20424`. La historia se conserva íntegra en `historia-mer011-cierre-mermaid-diseno-para-codex.md`.
 
+Antes de la validación se incorporó FAL-1 `834e323bf3b34f213b7fb29d12d2f546873829ca` mediante el merge normal `9a46d4cb`, sin conflictos ni reescritura de historia.
+
 El propietario autorizó desarrollar la cola sin esperar a CI: donde la historia exige `main`, se usa `codex/cola`; después de su puerta final continúa el siguiente issue. Esta autorización sustituye el requisito de esperar a FAL-1 en `main`, la base y el DETENTE de la historia. No autoriza fusionar en `main`, publicar ni actualizar la instalación. Las correcciones posteriores de FAL-1 se incorporan mediante un merge normal antes de validar este head.
 
 ## Cambio mínimo completo

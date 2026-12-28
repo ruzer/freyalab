@@ -253,7 +253,7 @@ for(const extension of ['mmd','md'])test(`MER-011: ${extension} señala la apert
    await expect(notice()).toContainText(extension==='md'?'Ubicación: línea 2 del diagrama.':'Ubicación: línea 2.')
    const mark=page.locator('.cm-line.cm-diagram-error')
    await expect(mark).toHaveAttribute('data-diagram-line',extension==='md'?'5':'2');await expect(mark).toContainText(item.text)
-   const detail=await notice().locator('details pre').innerText();expect(detail).toContain('Parse error')
+   await expect(notice().locator('details pre')).toContainText('Parse error')
    if(extension==='mmd'&&newline==='\n'&&header==='flowchart TD'&&item.open==='{'&&process.env.FREYALAB_MER011_EVIDENCE){
     await mkdir(process.env.FREYALAB_MER011_EVIDENCE,{recursive:true})
     await page.screenshot({path:join(process.env.FREYALAB_MER011_EVIDENCE,'cierre-mermaid-1280x720.png'),animations:'disabled'})
