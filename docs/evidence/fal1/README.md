@@ -14,6 +14,7 @@ Mac Apple silicon, Node 24.22.1. Base `a80743b0`; PR #266 hacia `codex/cola`. La
 | Unitarias enfocadas: activos, Documents, IPC/preload e i18n | 115/115, 14,25 s |
 | `npm run build` | Aprobado |
 | E2E de imágenes y pestañas | 15/15, 27,1 s, sin reintentos |
+| CI macOS: comparación del archivo de 8 MiB | Rojo real: heap de 2 GiB agotado; reproducido de forma aislada en 7,69 s. Se conserva la comprobación de longitud y de todos los bytes con `Buffer.equals`, sin enumerar claves. Mismo límite: 28/28 verdes, 0,85 s. Sin cambios en producto, memoria, plazos ni CI |
 | Integral anterior, `b3929f22` | 3.704 unitarias aprobadas (2 omisiones Windows); 992 E2E esperadas, 0 inesperadas/flaky/omitidas, 36 min 26 s. Conserva SEG-S2e como fallo esperado |
 
 Las salidas rojas/verdes se conservan fuera del repositorio, en `recovery/cola-audit/`. La CI del SHA final se registra en el PR; los verdes anteriores no se transfieren. La suite integral de la cola se ejecuta al final, según el objetivo vigente.

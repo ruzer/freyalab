@@ -1,6 +1,7 @@
 import {describe,it,expect} from 'vitest'
 import capture from './fixtures/diagram-errors.json'
 import {explainDiagramError} from '../src/renderer/lib/diagram-errors'
+import {getLanguage,setLanguage} from '../src/shared/i18n'
 
 // Captura real 2026-10-26, Mermaid 12.2.0 del lockfile: cada `source` se guardó
 // como .mmd, se abrió con window.freya.openPaths en Electron sobre main d17c427
@@ -154,4 +155,89 @@ describe('MER-011 · el cierre se escribe donde se abre la etiqueta',()=>{
    })
   })
  }
+})
+
+describe('MER-012 · ubicaciones del texto procesado en la fuente original',()=>{
+ for(const newline of ['\n','\r\n'])it.each([
+  {name:'cabecera',prefix:['---','title: T','---'],line:6},
+  {name:'directiva multilínea',prefix:['%%{init: {',' "theme": "neutral"','}}%%'],line:6},
+ ])('$name con '+JSON.stringify(newline)+' traduce la línea del parser una vez',({prefix,line})=>{
+  const source=[...prefix,'flowchart LR',' A --> B',' C -->> D',' E --> F'].join(newline)
+  const message='Parse error on line 3: got TAGEND',result=explainDiagramError(message,source)
+  expect(result.line).toBe(line);expect(result.hint).toContain(`Revisa la línea ${line}`);expect(result.detail).toBe(message)
+ })
+ for(const newline of ['\n','\r\n']){
+  it('las aperturas MER-011 con cabecera y comentarios no se traducen dos veces: '+JSON.stringify(newline),()=>{
+   const source=['---','title: "Título [literal"','---','%% antes','flowchart TD',' A[Inicio] --> B{Decisión',' B --> C','%% después'].join(newline)
+   const message='Parse error on line 4: got EOF',result=explainDiagramError(message,source)
+   expect(result).toEqual({kind:'sintaxis',title:'Falta cerrar una llave.',hint:'Revisa la línea 6: escribe «}» justo después del texto que empieza con «{».',line:6,detail:message})
+  })
+  it.each([
+   {name:'pie',source:['pie',' "Parte" :'],message:'Parse error on line 2: Expecting token of type NUMBER_PIE',hint:'escribe un número'},
+   {name:'gantt',source:['gantt',' Tarea :2026-14-90, 1d'],message:'Invalid date: 2026-14-90',hint:'Revisa el día, el mes'},
+   {name:'sequence',source:['sequenceDiagram',' A->>'],message:'Parse error on line 2: got ARROW',hint:'A->>B: mensaje'},
+  ])('la pista $name funciona con comentarios iniciales: '+JSON.stringify(newline),({source,message,hint})=>{
+   const result=explainDiagramError(message,['%% primero',...source].join(newline))
+   expect(result.hint).toContain(hint);expect(result.detail).toBe(message)
+  })
+ }
+ it('el tipo desconocido con cabecera señala su definición original',()=>{
+  const result=explainDiagramError('No diagram type detected','---\ntitle: T\n---\n%% nota\nextraño\n A --> B')
+  expect(result.kind).toBe('tipo');expect(result.line).toBe(5)
+ })
+ it.each(['agentflow','eventmodeling'])('%s mantiene las líneas de su parser que preserva comentarios',type=>{
+  const result=explainDiagramError('Parse error on line 3: unexpected token',`%% nota\n${type}\n A --> B\n B -->`)
+  expect(result.line).toBe(3)
+ })
+ it.each(['\n','\r\n'])('end tras punto y coma cierra el subgraph y no culpa al grupo: %j',newline=>{
+  const source=['flowchart LR',' subgraph X; A --> B; end',' B -->'].join(newline)
+  const message='Parse error on line 4: got EOF',result=explainDiagramError(message,source)
+  expect(result.title).toBe('Falta completar el diagrama.');expect(result.hint).not.toContain('subgraph');expect(result.line).toBe(3)
+ })
+ it.each([
+  {locale:'es' as const,title:'El valor de la porción no puede ser negativo.',hint:'Escribe un número igual o mayor que cero después de los dos puntos.'},
+  {locale:'en' as const,title:'A slice value cannot be negative.',hint:'Write a number greater than or equal to zero after the colon.'},
+ ])('el error semántico de pie negativo explica la corrección en $locale sin inventar ubicación',({locale,title,hint})=>{
+  const previous=getLanguage(),message='"Deuda" has invalid value: -2. Negative values are not allowed in pie charts. All slice values must be >= 0.'
+  try{
+   setLanguage(locale)
+   expect(explainDiagramError(message,'%% nota\npie\n "Deuda" : -2')).toEqual({kind:'sintaxis',title,hint,detail:message})
+  }finally{setLanguage(previous)}
+ })
+ for(const newline of ['\n','\r\n']){
+  it('EOF usa el último contenido y omite comentarios/blancos finales: '+JSON.stringify(newline),()=>{
+   const source=['','%% antes','flowchart LR',' A --> B','%% en medio',' B -->','','%% al final',''].join(newline)
+   const message='Parse error on line 4, column 8: got EOF',result=explainDiagramError(message,source)
+   expect(result.line).toBe(6);expect(result.atEnd).toBe(true);expect(result.column).toBeUndefined()
+   expect(result.hint).toContain('después de la línea 6');expect(result.detail).toBe(message)
+  })
+  it('%% y palabras de bloque entre comillas no se borran ni cuentan como instrucciones: '+JSON.stringify(newline),()=>{
+   const source=['%% antes','flowchart LR',' subgraph X; A["100%% subgraph; end"] --> B; end',' B -->'].join(newline)
+   const result=explainDiagramError('Parse error on line 4: got EOF',source)
+   expect(result.title).toBe('Falta completar el diagrama.');expect(result.line).toBe(4);expect(result.atEnd).toBe(true)
+  })
+  it('una llave de bloque conserva final y apertura originales tras cabecera: '+JSON.stringify(newline),()=>{
+   const source=['---','title: T','---','%% antes','classDiagram',' class Animal {',' +int edad','%% después'].join(newline)
+   const result=explainDiagramError('Parse error on line 3: got EOF_IN_STRUCT',source)
+   expect(result.line).toBe(7);expect(result.atEnd).toBe(true);expect(result.hint).toContain('después de la línea 7');expect(result.hint).toContain('empieza en la línea 6')
+  })
+  it('directiva en una línea, comentarios intermedios y blancos iniciales conservan el salto: '+JSON.stringify(newline),()=>{
+   const source=['','%%{init: {"theme":"neutral"}}%%','%% antes','flowchart LR',' A --> B','%% medio',' C -->> D',' E --> F'].join(newline)
+   const result=explainDiagramError('Parse error on line 3: got TAGEND',source)
+   expect(result.line).toBe(7);expect(result.hint).toContain('Revisa la línea 7')
+  })
+ }
+ it('la cabecera con sangría usa su cierre equivalente y conserva la primera línea del tipo',()=>{
+  const source='  ---\n  title: T\n  ---\n\nflowchart LR\n A --> B\n C -->> D\n E --> F'
+  expect(explainDiagramError('Parse error on line 3: got TAGEND',source).line).toBe(7)
+ })
+ it('una directiva incompleta conserva la ausencia de ubicación del error del motor',()=>{
+  const message='No diagram type detected',result=explainDiagramError(message,'%%{init: {\n "theme": "neutral"')
+  expect(result.kind).toBe('tipo');expect(result.line).toBeUndefined();expect(result.detail).toBe(message)
+ })
+ it('no convierte otro error ni otro tipo en un pie negativo',()=>{
+  const message='"Deuda" has invalid value: -2. Negative values are not allowed in pie charts. All slice values must be >= 0.'
+  expect(explainDiagramError(message,'flowchart LR\n A --> B').kind).toBe('otro')
+  expect(explainDiagramError('Syntax error in text','pie\n "Parte" : 0').title).not.toContain('negativo')
+ })
 })

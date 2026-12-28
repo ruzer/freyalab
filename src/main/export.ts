@@ -13,7 +13,7 @@ import {bibliographyPath} from '../shared/bibliography-source'
 import {frontMatterOf} from '../shared/front-matter'
 import {reportMetadataOf,reportTOCTitle,escapeDocumentText,exportPrintCSS} from '../renderer/lib/report-metadata'
 import {exportPageMetadata,plainTextHTML,type ExportPageMetadata} from './export-metadata'
-import {prepareReportMarkdown,citationMarkdown,reportCitationGroups} from './report-markdown'
+import {prepareReport,citationMarkdown,reportCitationGroups} from './report-markdown'
 import {presentCitations} from '../renderer/lib/remark-citations'
 import { atomicWrite,digest } from './files'
 import type { Documents } from './documents'
@@ -98,13 +98,13 @@ async function academicExport(docs:Documents,id:string,request:ExportRequest,des
   if(request.format==='docx'){
    const svgs:string[]=await window.webContents.executeJavaScript(`Array.from(document.querySelectorAll('.mermaid-render svg'),svg=>svg.outerHTML)`),diagrams:string[]=[]
    for(const svg of svgs){diagrams.push(await wordImage(window,svg));validate()}
-   const resolved=await prepareReportMarkdown(source,{diagrams,image:async url=>{
+   const {markdown:resolved,toc}=await prepareReport(source,{diagrams,image:async url=>{
     const image=await docs.image(id,url);validate()
     if(!image?.startsWith('data:image/svg+xml'))return image
     const comma=image.indexOf(','),header=image.slice(0,comma),content=image.slice(comma+1)
     return wordImage(window,/;base64$/i.test(header)?Buffer.from(content,'base64').toString('utf8'):decodeURIComponent(content))
    }});validate()
-   word=await pandocToDocx(pandoc.available?pandoc.path:'',resolved,{cover,metadata,toc:values.get('toc')==='true',lof:values.get('lof')==='true',lot:values.get('lot')==='true',...(library?.ok?{style,bibliography:library.snapshot}:{})},count=>{mathWarnings=count})
+   word=await pandocToDocx(pandoc.available?pandoc.path:'',resolved,{cover,metadata,toc,lof:values.get('lof')==='true',lot:values.get('lot')==='true',...(library?.ok?{style,bibliography:library.snapshot}:{})},count=>{mathWarnings=count})
    if(!word.subarray(0,4).equals(Buffer.from('PK\x03\x04')))throw new Error(t('pandoc.invalidDocx'))
   }else if(pandoc.available&&library?.ok){
    const formatted=await pandocCitationsToHtml(pandoc.path,citationMarkdown(source),{style,bibliography:library.snapshot,metadata:{lang:language}});validate()
