@@ -239,6 +239,31 @@ export async function locateMarkdownImage(source:string,documentPath:string,url:
  }
 }
 
+const xmlIdentifier=/(?:(?:"[^"<]*")|(?:'[^'<]*'))/.source
+const svgDoctype=new RegExp(`^<!DOCTYPE\\s+svg(?:\\s+(?:SYSTEM\\s+${xmlIdentifier}|PUBLIC\\s+${xmlIdentifier}\\s+${xmlIdentifier}))?\\s*>`)
+function hasSvgHeader(source:string):boolean {
+ let remaining=source.trimStart()
+ const declaration=/^<\?xml\s[^?]*\?>/.exec(remaining)
+ if(declaration)remaining=remaining.slice(declaration[0].length).trimStart()
+ const comments=()=>{
+  while(remaining.startsWith('<!--')){
+   const end=remaining.indexOf('-->',4)
+   if(end<0||remaining.indexOf('--',4)!==end)return false
+   remaining=remaining.slice(end+3).trimStart()
+  }
+  return true
+ }
+ if(!comments())return false
+ // Solo se reconoce la declaración; no se analiza el DTD ni se resuelven entidades.
+ if(remaining.startsWith('<!DOCTYPE')){
+  const doctype=svgDoctype.exec(remaining)
+  if(!doctype)return false
+  remaining=remaining.slice(doctype[0].length).trimStart()
+  if(!comments())return false
+ }
+ return /^<svg(?:\s|>)/.test(remaining)
+}
+
 function insertedImageExtension(mime:string,bytes:Buffer):string {
  const ascii=(from:number,to:number)=>bytes.toString('ascii',from,to)
  if(mime==='image/png'&&bytes.length>=45&&bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))&&bytes.readUInt32BE(8)===13&&ascii(12,16)==='IHDR'&&bytes.readUInt32BE(16)>0&&bytes.readUInt32BE(20)>0)return'png'
@@ -246,7 +271,7 @@ function insertedImageExtension(mime:string,bytes:Buffer):string {
  if(mime==='image/gif'&&bytes.length>=13&&['GIF87a','GIF89a'].includes(ascii(0,6))&&bytes.readUInt16LE(6)>0&&bytes.readUInt16LE(8)>0)return'gif'
  if(mime==='image/webp'&&bytes.length>=16&&ascii(0,4)==='RIFF'&&ascii(8,12)==='WEBP'&&['VP8 ','VP8L','VP8X'].includes(ascii(12,16)))return'webp'
  if(mime==='image/svg+xml'){
-  try{const source=new TextDecoder('utf-8',{fatal:true}).decode(bytes);if(/^\s*(?:<\?xml\s[^?]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg(?:\s|>)/.test(source))return'svg'}catch{}
+  try{const source=new TextDecoder('utf-8',{fatal:true}).decode(bytes);if(hasSvgHeader(source))return'svg'}catch{}
  }
  throw new Error(t('image.insert.type'))
 }
@@ -265,7 +290,7 @@ export async function insertMarkdownImage(source:string,documentPath:string,requ
   const prepare=(name:string)=>{const insert=`![](${encoded(basename(root))}/${name})`,changes=[{from:request.from,to:request.to,insert}],text=patchedText(source,changes);validate(text);return{text,assets:{copied:1,warnings:[],changes}}}
   prepare(`${stem}.${extension}`);assertCurrent()
   const alias=(await readdir(parent)).find(name=>folded(name)===folded(basename(root))&&name!==basename(root))
-  if(alias)throw new Error(t('image.insert.folder'))
+  if(alias)throw new Error(t('image.insert.folderCase',{actual:alias,expected:basename(root)}))
   await directory(root,createdDirectories,{symlink:t('image.insert.symlink'),file:t('image.insert.folder')});await noSymlinks(parent,root,t('image.insert.symlink'))
   if(!await contained(parent,root))throw new Error(t('image.insert.folder'))
   const rootBefore=await lstat(root)

@@ -1976,6 +1976,8 @@
  "image.insert.space": "No queda espacio para guardar la imagen.",
  "image.insert.symlink": "La carpeta de activos contiene un enlace simbólico.",
  "image.insert.folder": "La carpeta de activos cambió o no es una carpeta segura. Vuelve a intentarlo.",
+ "image.insert.folderCase": "Ya existe la carpeta «{actual}». Renómbrala a «{expected}» para insertar imágenes.",
+ "image.insert.oneAtATime": "Inserta las imágenes de una en una.",
  "image.insert.failed": "No se pudo guardar la imagen. Vuelve a intentarlo.",
  "image.insert.busy": "Insertando imagen…",
  "image.insert.success": "Imagen insertada. Guarda el documento para conservar la referencia.",
