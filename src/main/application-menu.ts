@@ -100,6 +100,7 @@ function formats(context:ApplicationMenuContext){
  if(!document||document.readonly)return[]
  if(document.kind==='markdown')return['pdf','html',...(context.docxAvailable?['docx']:[])]
  if(document.kind==='mermaid')return['svg','png','pdf']
+ if(document.kind==='text')return['pdf']
  if(document.kind==='csv'&&document.csvView!=='text')return['csv','tsv']
  return[]
 }

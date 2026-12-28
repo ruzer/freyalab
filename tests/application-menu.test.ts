@@ -57,7 +57,7 @@ describe('APP-01 · decisión M6 y estado seguro por contexto',()=>{
   const context={...base,activeId:'a',documents:[{id:'a',name:'archivo',kind,readonly:false,dirty:false}]}
   const menu=flatten(applicationMenu(context,()=>{},'linux')),parent=menu.find(item=>item.id==='file.exports')
   const formats=Array.isArray(parent?.submenu)?parent.submenu.map(item=>item.id):[]
-  expect(formats).toEqual(kind==='markdown'?['export.pdf','export.html']:kind==='mermaid'?['export.svg','export.png','export.pdf']:kind==='csv'?['export.csv','export.tsv']:[])
+  expect(formats).toEqual(kind==='markdown'?['export.pdf','export.html']:kind==='mermaid'?['export.svg','export.png','export.pdf']:kind==='csv'?['export.csv','export.tsv']:['export.pdf'])
  })
  it('no registra Ir a la fila en Markdown ni ofrece edición tabular a CSV Texto',()=>{
   for(const doc of [{id:'a',name:'nota.md',kind:'markdown' as const,readonly:false,dirty:false},{id:'a',name:'tabla.csv',kind:'csv' as const,csvView:'text' as const,readonly:false,dirty:false}]){
@@ -65,7 +65,7 @@ describe('APP-01 · decisión M6 y estado seguro por contexto',()=>{
    expect(menu.find(item=>item.id==='go.row')?.enabled).toBe(false);expect(menu.find(item=>item.id==='go.row')?.accelerator).toBeUndefined()
   }
  })
- it.each([{kind:'text' as const},{kind:'csv' as const,csvView:'text' as const}])('sin formatos disponibles, Exportar está deshabilitado: %j',document=>{
+ it.each([{kind:'csv' as const,csvView:'text' as const}])('sin formatos disponibles, Exportar está deshabilitado: %j',document=>{
   const context={...base,activeId:'a',documents:[{id:'a',name:'documento',readonly:false,dirty:false,...document}]}
   const item=flatten(applicationMenu(context,()=>{},'linux')).find(item=>item.id==='file.exports');expect(item?.submenu).toEqual([]);expect(item?.enabled).toBe(false)
  })

@@ -11,7 +11,7 @@ import katexCSS from 'katex/dist/katex.min.css?inline'
 import remarkDetails from './remark-details'
 import remarkCompatibleHtml from './remark-compatible-html'
 import remarkNumbering,{numberingFor,type NumberedItem} from './remark-numbering'
-import {reportHeader,escapeDocumentText} from './report-metadata'
+import {reportHeader,escapeDocumentText,exportPrintCSS} from './report-metadata'
 import {frontMatterOf} from '../../shared/front-matter'
 import type {TaskReference} from './markdown-tasks'
 import remarkCitations,{citationCSS,type CitationContext,type CitationGroup} from './remark-citations'
@@ -107,7 +107,7 @@ export async function markdownHTML(source:string,options:{bibliography?:readonly
 
 export function standaloneHTML(body:string,title:string):string {
  const safeTitle=escapeDocumentText(title)
- return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${safeTitle}</title><style>${documentCSS}\n${citationCSS}\n${katexCSS}</style></head><body><article>${body}</article></body></html>`
+ return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${safeTitle}</title><style>${documentCSS}\n${exportPrintCSS}\n${citationCSS}\n${katexCSS}</style></head><body><article>${body}</article></body></html>`
 }
 
 let mermaidModule:Promise<typeof import('mermaid')>|undefined

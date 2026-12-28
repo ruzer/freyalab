@@ -56,3 +56,6 @@ export function reportHeader(frontMatter:string|undefined,headings:Heading[],num
  index('toc',toc,'report-toc',headings);index('lof',figures,'report-figures',captions(numbering.figures));index('lot',tables,'report-tables',captions(numbering.tables))
  return html
 }
+
+// Reglas exclusivas de papel: las mismas para PDF, HTML autónomo e impresión.
+export const exportPrintCSS=`@media print{img,svg{max-width:100%;max-height:240mm;width:auto;height:auto;break-inside:avoid}article>svg,.mermaid-render svg{display:block;margin-inline:auto}:is(.export-wide-table,table:has(tr>:nth-child(9))){font-size:9px}:is(.export-wide-table,table:has(tr>:nth-child(9))) :is(td,th){padding:3px 4px}.plain-text-export pre{font:13px/1.6 'JetBrains Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:auto;background:transparent;padding:0}}`
