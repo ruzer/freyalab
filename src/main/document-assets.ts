@@ -8,12 +8,14 @@ import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import remarkDetails from '../renderer/lib/remark-details'
 import {frontMatterOf} from '../shared/front-matter'
+import {MARKDOWN_IMAGE_LIMIT,type InsertImageRequest} from '../shared/types'
+import {t} from '../shared/i18n'
 import {atomicWrite,contained,digest} from './files'
 
 type Node={type:string;url?:string;title?:string|null;identifier?:string;children?:Node[];position?:{start:{offset?:number};end:{offset?:number}}}
 export interface AssetChange {from:number;to:number;insert:string}
 export interface DocumentAssets {copied:number;warnings:string[];changes:AssetChange[]}
-const limit=8*1024*1024
+const limit=MARKDOWN_IMAGE_LIMIT
 const imageExtensions=new Set(['.png','.jpg','.jpeg','.gif','.webp','.svg'])
 const assetDirectory=(document:string)=>join(dirname(document),`${basename(document,extname(document))}.assets`)
 const folded=(name:string)=>name.normalize('NFC').toLowerCase()
@@ -98,12 +100,12 @@ function images(source:string):{url:string;from:number;to:number}[]{
  return result.sort((a,b)=>a.from-b.from)
 }
 export {images as markdownImageReferences}
-async function noSymlinks(root:string,path:string){
+async function noSymlinks(root:string,path:string,message?:string){
  const parts=relative(root,path).split(sep).filter(Boolean);let current=root
  for(const part of ['',...parts]){
   if(part)current=join(current,part)
   const info=await lstat(current)
-  if(info.isSymbolicLink())throw new Error('No se copian enlaces simbólicos de imágenes.')
+  if(info.isSymbolicLink())throw new Error(message??'No se copian enlaces simbólicos de imágenes.')
  }
 }
 async function imageBytes(root:string,path:string):Promise<Buffer>{
@@ -127,9 +129,9 @@ async function collision(parent:string,name:string){
  const existing=(await readdir(parent)).find(entry=>folded(entry)===folded(name))
  if(existing!==undefined)throw new Error(`Ya existe un activo con ese nombre: ${name}. Guarda la copia con otro nombre.`)
 }
-async function directory(path:string,created:string[]){
+async function directory(path:string,created:string[],messages?:{symlink:string;file:string}){
  const info=await lstat(path).catch(error=>{if(error.code!=='ENOENT')throw error;return undefined})
- if(info){if(info.isSymbolicLink())throw new Error('La carpeta de activos es un enlace simbólico.');if(!info.isDirectory())throw new Error('Ya existe un archivo donde debería estar la carpeta de activos.');return}
+ if(info){if(info.isSymbolicLink())throw new Error(messages?.symlink??'La carpeta de activos es un enlace simbólico.');if(!info.isDirectory())throw new Error(messages?.file??'Ya existe un archivo donde debería estar la carpeta de activos.');return}
  await collision(dirname(path),basename(path));await mkdir(path);created.push(path)
 }
 const encoded=(path:string)=>path.split(sep).map(part=>encodeURIComponent(part).replace(/[!'()*]/g,character=>`%${character.charCodeAt(0).toString(16).toUpperCase()}`)).join('/')
@@ -234,5 +236,68 @@ export async function locateMarkdownImage(source:string,documentPath:string,url:
   if(owned)await unlink(owned).catch(()=>{})
   for(const path of createdDirectories.reverse())await rmdir(path).catch(()=>{})
   throw assetError(error)
+ }
+}
+
+function insertedImageExtension(mime:string,bytes:Buffer):string {
+ const ascii=(from:number,to:number)=>bytes.toString('ascii',from,to)
+ if(mime==='image/png'&&bytes.length>=45&&bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))&&bytes.readUInt32BE(8)===13&&ascii(12,16)==='IHDR'&&bytes.readUInt32BE(16)>0&&bytes.readUInt32BE(20)>0)return'png'
+ if(mime==='image/jpeg'&&bytes.length>=4&&bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff)return'jpg'
+ if(mime==='image/gif'&&bytes.length>=13&&['GIF87a','GIF89a'].includes(ascii(0,6))&&bytes.readUInt16LE(6)>0&&bytes.readUInt16LE(8)>0)return'gif'
+ if(mime==='image/webp'&&bytes.length>=16&&ascii(0,4)==='RIFF'&&ascii(8,12)==='WEBP'&&['VP8 ','VP8L','VP8X'].includes(ascii(12,16)))return'webp'
+ if(mime==='image/svg+xml'){
+  try{const source=new TextDecoder('utf-8',{fatal:true}).decode(bytes);if(/^\s*(?:<\?xml\s[^?]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg(?:\s|>)/.test(source))return'svg'}catch{}
+ }
+ throw new Error(t('image.insert.type'))
+}
+
+export async function insertMarkdownImage(source:string,documentPath:string,request:InsertImageRequest,assertCurrent:()=>void,validate:(text:string)=>void,documentRoot:string):Promise<{text:string;assets:DocumentAssets}>{
+ if(!(request.data instanceof Uint8Array))throw new Error(t('image.insert.type'))
+ if(request.data.byteLength>limit)throw new Error(t('image.insert.size'))
+ const bytes=Buffer.from(request.data),extension=insertedImageExtension(request.mime,bytes)
+ const createdDirectories:string[]=[];let owned:{path:string;dev:number;ino:number}|undefined
+ try{
+  assertCurrent()
+  const parent=await realpath(dirname(documentPath)),root=assetDirectory(join(parent,basename(documentPath))),parentBefore=await lstat(parent)
+  if(parent!==documentRoot)throw new Error(t('image.insert.folder'))
+  const date=new Date(),pad=(value:number)=>String(value).padStart(2,'0')
+  const stem=`imagen-${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`
+  const prepare=(name:string)=>{const insert=`![](${encoded(basename(root))}/${name})`,changes=[{from:request.from,to:request.to,insert}],text=patchedText(source,changes);validate(text);return{text,assets:{copied:1,warnings:[],changes}}}
+  prepare(`${stem}.${extension}`);assertCurrent()
+  const alias=(await readdir(parent)).find(name=>folded(name)===folded(basename(root))&&name!==basename(root))
+  if(alias)throw new Error(t('image.insert.folder'))
+  await directory(root,createdDirectories,{symlink:t('image.insert.symlink'),file:t('image.insert.folder')});await noSymlinks(parent,root,t('image.insert.symlink'))
+  if(!await contained(parent,root))throw new Error(t('image.insert.folder'))
+  const rootBefore=await lstat(root)
+  const assertDirectory=async()=>{
+   const [parentNow,rootNow]=await Promise.all([lstat(parent),lstat(root)])
+   if(parentNow.isSymbolicLink()||rootNow.isSymbolicLink())throw new Error(t('image.insert.symlink'))
+   if(!parentNow.isDirectory()||!rootNow.isDirectory()||parentNow.dev!==parentBefore.dev||parentNow.ino!==parentBefore.ino||rootNow.dev!==rootBefore.dev||rootNow.ino!==rootBefore.ino||await realpath(dirname(documentPath))!==parent||await realpath(root)!==root)throw new Error(t('image.insert.folder'))
+   assertCurrent()
+  }
+  for(let suffix=0;;suffix++){
+   const name=`${stem}${suffix?`-${suffix}`:''}.${extension}`
+   if((await readdir(root)).some(entry=>folded(entry)===folded(name)))continue
+   const result=prepare(name),path=join(root,name);await assertDirectory()
+   const handle=await open(path,'wx+',0o600).catch(error=>{if(error.code==='EEXIST')return undefined;throw error})
+   if(!handle)continue
+   try{
+    const info=await handle.stat();owned={path,dev:info.dev,ino:info.ino}
+    await assertDirectory()
+    await handle.writeFile(bytes);await handle.sync()
+    if(await digest(handle)!==createHash('sha256').update(bytes).digest('hex'))throw new Error(t('image.insert.failed'))
+    const written=await handle.stat(),current=await lstat(path)
+    if(current.isSymbolicLink())throw new Error(t('image.insert.symlink'))
+    if(!written.isFile()||!current.isFile()||written.dev!==info.dev||written.ino!==info.ino||current.dev!==info.dev||current.ino!==info.ino||written.size!==bytes.length||current.size!==written.size||await realpath(path)!==path)throw new Error(t('image.insert.failed'))
+    await assertDirectory()
+   }finally{await handle.close()}
+   return result
+  }
+ }catch(error){
+  if(owned){const info=await lstat(owned.path).catch(()=>undefined);if(info&&!info.isSymbolicLink()&&info.dev===owned.dev&&info.ino===owned.ino)await unlink(owned.path).catch(()=>{})}
+  for(const path of createdDirectories.reverse())await rmdir(path).catch(()=>{})
+  const code=(error as NodeJS.ErrnoException)?.code
+  if(code)throw new Error(t(code==='EACCES'||code==='EPERM'?'image.insert.permission':code==='ENOSPC'?'image.insert.space':'image.insert.failed'),{cause:error})
+  throw error
  }
 }

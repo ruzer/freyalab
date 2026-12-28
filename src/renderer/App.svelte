@@ -6,7 +6,7 @@
  import {loadSettings} from './lib/settings-client'
  import {Transaction,StateEffect} from '@codemirror/state'
  import {csvTextStatistics} from '../shared/csv-text'
- import {editorText,editorTextChanged,replaceCsvText} from './lib/csv-text-model'
+ import {editorText,editorTextChanged,replaceCsvText,csvTextRange} from './lib/csv-text-model'
  import {visibleEditError} from '../shared/text-edit-error'
  import {undo as undoText,redo as redoText,undoDepth,redoDepth} from '@codemirror/commands'
  import {EditorView} from '@codemirror/view'
@@ -19,7 +19,7 @@
  import {assetTransaction} from './lib/asset-changes'
  import {createMarkdownSession,taskTransaction,type TaskReference,type MarkdownSession} from './lib/markdown-tasks'
  import appIcon from '../../build/icon.png'
- import {isTableDocument,CSV_TEXT_LIMIT,type CsvView,type CsvViewDecision,type CsvOpenError as CsvOpenIssue,type DocumentInfo,type Kind,type TreeEntry,type RecoveryEntry,type ExportRequest,type AssetChange,type TextEncoding} from '../shared/types'
+ import {isTableDocument,CSV_TEXT_LIMIT,MARKDOWN_IMAGE_LIMIT,type CsvView,type CsvViewDecision,type CsvOpenError as CsvOpenIssue,type DocumentInfo,type Kind,type TreeEntry,type RecoveryEntry,type ExportRequest,type AssetChange,type TextEncoding} from '../shared/types'
  import Editor from './components/Editor.svelte'
  import MarkdownToolbar from './components/MarkdownToolbar.svelte'
  import TextStats from './components/TextStats.svelte'
@@ -39,6 +39,7 @@
  import {workspaceTabs,openAnalysisTab,closeDocumentAnalysis,type AnalysisTab,type AnalysisSection,type AnalysisStatistics,type WorkspaceTab} from './lib/workspace-tabs'
  import CsvFileMenu from './components/CsvFileMenu.svelte'
  import ContextMenu from './components/ContextMenu.svelte'
+ import WorkspaceTabs from './components/WorkspaceTabs.svelte'
  import CsvViewDialog from './components/CsvViewDialog.svelte'
  import CsvOpenError from './components/CsvOpenError.svelte'
  import Tree from './components/Tree.svelte'
@@ -101,6 +102,7 @@
  const tabs=$derived(workspaceTabs(documents,analyses))
  const activeAnalysis=$derived(analyses.find(tab=>tab.id===selectedAnalysisId))
  const selectedTabId=$derived(activeAnalysis?.id??activeId)
+ let workspaceTabBar=$state<WorkspaceTabs>()
  let closedDuringStartup:Set<string>|undefined=new Set()
  let sidebar=$state(initialSettings.barraLateral.visible),sidebarWidth=$state(initialSettings.barraLateral.ancho),split=$state(initialSettings.division),filterFiles=$state('')
  let sidebarTab=$state<SidebarTab>(initialSettings.barraLateral.pestana)
@@ -387,7 +389,7 @@
  function receiveDocumentStatus(value:string,id:string){if(activeId===id&&!csvText){status=value;statusDocumentId=id}}
  function activate(id:string,analysisId=''){
   const generation=++activationGeneration
-  if(activeId===id&&selectedAnalysisId===analysisId)return
+  if(activeId===id&&selectedAnalysisId===analysisId){workspaceTabBar?.revealSelected();return}
   const previous=activeId
   return action(async()=>{
    if(previous&&documents.some(document=>document.id===previous))await prepareDocumentAction(previous)
@@ -426,11 +428,6 @@
   if(documents.find(doc=>doc.id===tab.source.documentId)?.analysisSubset){await close(tab.source.documentId);await returnToProject();return}
   analyses=analyses.filter(value=>value.id!==tab.id)
   if(selectedAnalysisId===tab.id){selectedAnalysisId='';await focusDocumentTab(tab.source.documentId)}
- }
- function workspaceTabKey(event:KeyboardEvent,index:number){
-  const count=tabs.length,next=event.key==='ArrowRight'?(index+1)%count:event.key==='ArrowLeft'?(index+count-1)%count:event.key==='Home'?0:event.key==='End'?count-1:-1
-  if(next<0)return
-  event.preventDefault();document.getElementById('workspace-tab-'+tabs[next].id)?.focus()
  }
  $effect(()=>{
   const tab=effectiveSidebarTab,shown=sidebar
@@ -471,10 +468,10 @@
   receiveText(id)([transaction]);return true
  }
  async function searchText(){if(active?.locked){if(active.kind==='markdown'){preview?.search();return}if(active.kind==='mermaid'){diagram?.search();return}}if(active?.kind==='markdown'&&mode==='preview'){mode='edit';await tick()}editor?.search()}
- function merge(doc:DocumentInfo,focus=false,assetUpdate?:{source:string;changes:AssetChange[];undoable:boolean}){
+ function merge(doc:DocumentInfo,focus=false,assetUpdate?:{source:string;changes:AssetChange[];undoable:boolean;selection?:{anchor:number;head:number}}){
   const old=documents.find(value=>value.id===doc.id);if(old&&old.csvView!==doc.csvView){exportMenu=false;external=external.filter(value=>value!==doc.id);if(doc.id===activeId){status=doc.name;statusDocumentId=doc.id}}
   const fresh=!old,session=textSessions.get(doc.id)
-  if(session&&doc.text!==undefined&&doc.text!==editorText(session.state)){const transaction=assetUpdate?assetTransaction(session.state,assetUpdate.source,assetUpdate.changes,doc.text,assetUpdate.undoable):session.state.update({...replaceCsvText(session.state,0,session.state.doc.length,doc.text),annotations:Transaction.addToHistory.of(false)});if(!transaction)throw new Error('El documento cambió durante la operación. Se conserva tu edición; revisa la copia guardada antes de continuar.');session.state=transaction.state;session.receive?.([transaction])}
+  if(session&&doc.text!==undefined&&doc.text!==editorText(session.state)){const transaction=assetUpdate?assetTransaction(session.state,assetUpdate.source,assetUpdate.changes,doc.text,assetUpdate.undoable,assetUpdate.selection):session.state.update({...replaceCsvText(session.state,0,session.state.doc.length,doc.text),annotations:Transaction.addToHistory.of(false)});if(!transaction)throw new Error('El documento cambió durante la operación. Se conserva tu edición; revisa la copia guardada antes de continuar.');session.state=transaction.state;session.receive?.([transaction])}
   if(opening?.id===doc.id)opening=null;documents=fresh?[...documents,doc]:documents.map(d=>d.id===doc.id?doc:d);if(focus||!activeId)activate(doc.id)}
  async function action<T>(operation:()=>Promise<T>):Promise<T|undefined>{try{return await operation()}catch(e){error(e instanceof Error?e.message:String(e))}}
  async function open(){await action(async()=>{await settingsReady;for(const doc of await window.freya.open())merge(doc,true);recent=await window.freya.recents()})}
@@ -559,6 +556,28 @@
    merge(reopened);if(id===activeId)reopenedText++
    external=external.filter(value=>value!==id);notify(t('textEncoding.reopened'),'info');return true
   }finally{delete assetBusy[id]}
+ }
+ async function insertImage(file:File,selection:TextSelection,snapshot:string){
+  const doc=active
+  if(!doc||doc.kind!=='markdown'||activeAnalysis||editingLocked)return
+  if(compositionActive||editor?.isComposing()){notify(t('image.insert.composing'),'warning');return}
+  if(!doc.path){notify(t('image.insert.unsaved'),'info');return}
+  if(file.size>MARKDOWN_IMAGE_LIMIT){notify(t('image.insert.size'),'warning');return}
+  const id=doc.id,session=textSession(doc),from=selection.from,to=selection.to
+  if(editorText(session.state)!==snapshot||from<0||to<from||to>session.state.doc.length){notify(t('image.insert.range'),'warning');return}
+  const range={from:csvTextRange(session.state,0,from).length,to:csvTextRange(session.state,0,to).length}
+  assetBusy[id]=t('image.insert.busy')
+  try{await action(async()=>{
+   await pending.get(id)
+   const current=documents.find(value=>value.id===id)
+   if(!current||current.text!==snapshot||editorText(session.state)!==snapshot)throw new Error(t('image.insert.changed'))
+   let data:Uint8Array
+   try{data=new Uint8Array(await file.arrayBuffer())}catch{throw new Error(t('image.insert.failed'))}
+   const result=await window.freya.insertImage(id,{revision:current.revision,...range,mime:file.type,data})
+   const {assets,...updated}=result
+   merge(updated,false,assets?{source:snapshot,changes:assets.changes,undoable:true,selection:{anchor:from+2,head:from+2}}:undefined)
+   notify(t('image.insert.success'),'success')
+  })}finally{delete assetBusy[id];if(activeId===id){await tick();editor?.focus()}}
  }
  async function locateImage(id:string,snapshot:string,source:string){
   const doc=documents.find(doc=>doc.id===id)
@@ -805,20 +824,7 @@
   <main class="main-area">
    {#if showRosettaNotice&&runtimeInfo}<RosettaNotice ondownload={()=>void action(()=>window.freya.openLink(releasePageUrl(runtimeInfo!.version)))} ondismiss={()=>void dismissRosettaNotice()}/>{/if}
    {#if csvFailure&&!csvChange}<CsvOpenError issue={csvFailure} saved={csvFailure.saved} textOpen={documents.some(document=>document.path===csvFailure?.path&&document.csvView==='text')} busy={csvOpening} onopen={()=>void openFailedCsv()} onclose={()=>void dismissCsvError()}/>{/if}
-   {#if tabs.length}<div class="tabs" role="tablist" aria-label="Documentos abiertos">
-    {#each tabs as tab,index (tab.id)}
-     {@const doc=documents.find(value=>value.id===(tab.type==='document'?tab.id:tab.source.documentId))}
-     {#if doc}
-      <div class="tab" class:active={selectedTabId===tab.id}>
-       <button id={'workspace-tab-'+tab.id} role="tab" aria-selected={selectedTabId===tab.id} aria-controls={'workspace-panel-'+tab.id} aria-label={tab.type==='analysis'?t('analysis.tab.label',{name:doc.name}):undefined} tabindex={selectedTabId===tab.id?0:-1} oncontextmenu={event=>openTabMenu(event,tab,tab.type==='analysis'?t('analysis.tab.title',{name:doc.name}):doc.name)} onkeydown={event=>{if(event.key==='ContextMenu'||event.key==='F10'&&event.shiftKey)openTabMenu(event,tab,tab.type==='analysis'?t('analysis.tab.title',{name:doc.name}):doc.name);else workspaceTabKey(event,index)}} onclick={()=>void activateTab(tab)} title={tab.type==='analysis'?t('analysis.tab.title',{name:doc.name}):doc.path??doc.name}>
-        {#if tab.type==='analysis'}<span class="tab-icon kind-csv"><Icon name="chart-column" size={14}/></span>{t('analysis.tab.title',{name:doc.name})}
-        {:else}<span class="tab-icon kind-{doc.kind}"><Icon name={kindIcon[doc.kind]} size={14}/></span>{doc.name}{#if doc.dirty}<span class="dirty-dot">●</span>{/if}{/if}
-       </button>
-       <button class="tab-close" title={tab.type==='analysis'?t('analysis.tab.close',{name:doc.name}):'Cerrar '+doc.name} aria-label={tab.type==='analysis'?t('analysis.tab.close',{name:doc.name}):'Cerrar '+doc.name} onclick={()=>tab.type==='analysis'?closeAnalysis(tab):close(doc.id)}><Icon name="x" size={12}/></button>
-      </div>
-     {/if}
-    {/each}
-   </div>{/if}
+   {#if tabs.length}<WorkspaceTabs bind:this={workspaceTabBar} {tabs} {documents} selectedId={selectedTabId} onactivate={activateTab} onclose={tab=>tab.type==='analysis'?closeAnalysis(tab):close(tab.id)} oncontext={openTabMenu}/>{/if}
    {#if active}
     {#if !active.analysisSubset}<div class="document-workspace" id={'workspace-panel-'+active.id} role="tabpanel" aria-labelledby={'workspace-tab-'+active.id} hidden={!!activeAnalysis} inert={readingChanging===active.id} aria-busy={readingChanging===active.id}>
     {#if active.locked}<div class="reading-banner"><span>{t('reading.banner')}</span>{#if !active.readonly}<button onclick={()=>changeReading(false)}>{t('reading.edit')}</button>{/if}</div>{/if}
@@ -835,7 +841,7 @@
       <div class="document-tools" class:markdown-tools={active.kind==='markdown'}><span class="tag subtle">{active.kind==='mermaid'?'DIAGRAMA':active.kind==='text'?'TEXTO':'DOCUMENTO'}</span><div class="mode-switch" role="group" aria-label="Modo de edición"><button class:active={effectiveMode==='edit'} disabled={active.locked} title={active.locked?t('reading.viewHint'):undefined} onclick={()=>mode='edit'}>Editar</button>{#if active.kind!=='text'}<button class:active={effectiveMode==='split'} disabled={active.locked} title={active.locked?t('reading.viewHint'):undefined} onclick={()=>mode='split'}>Dividido</button><button class:active={effectiveMode==='preview'} disabled={active.locked} title={active.locked?t('reading.viewHint'):undefined} onclick={()=>mode='preview'}>Vista previa</button>{/if}</div>{#if active.kind==='markdown'&&effectiveMode!=='preview'}<MarkdownToolbar readonly={editingLocked} formatState={markdownState} onformat={(action,language)=>editor?.format(action,language)} onsearch={searchText} onindex={toggleIndex} {indexVisible}/>{:else}<span class="spacer"></span><button class="text-button" onclick={searchText}><Icon name="search" size={14}/> Buscar</button>{#if active.kind==='markdown'}<button class="text-button" class:active={indexVisible} aria-pressed={indexVisible} onclick={toggleIndex}><Icon name="table-of-contents" size={14}/> Índice</button>{/if}{/if}</div>
       {#if active.warning}<div class="warning-banner"><span role={active.encodingPending?'status':undefined}>{active.warning}</span>{#if active.encodingPending} <button type="button" onclick={()=>encodingControl?.open()}>{t('textEncoding.confirm')}</button>{/if}</div>{/if}
       <div class="document-panes">
-       {#if active.kind!=='markdown'||effectiveMode!=='preview'}<div class:hidden={effectiveMode==='preview'&&active.kind!=='text'} class="editor-pane" style:width={effectiveMode==='split'&&active.kind!=='text'?`${split}%`:'100%'}><div class="pane-caption">{active.kind==='mermaid'?'DEFINICIÓN MERMAID':active.kind==='text'?'TEXTO':'MARKDOWN'}{#if assetBusy[active.id]}<span role="status">{assetBusy[active.id]}</span>{:else if active.readonly}<span>Solo lectura</span>{/if}</div><Editor bind:this={editor} editing={preferencesState.values.editor} session={active.kind==='markdown'?textSession(active):undefined} ontransactions={active.kind==='markdown'?receiveText(active.id):undefined} text={active.text??''} readonly={editingLocked} kind={active.kind} showStatus={active.kind==='text'||effectiveMode!=='preview'} onformatstate={state=>markdownState=state} onselection={selection=>textSelection=selection} onchange={text=>updateText(active!.id,text)} onscroll={ratio=>{if(effectiveMode==='split')preview?.scrollRatio(ratio)}} outlineEnabled={active.kind==='markdown'&&effectiveMode==='edit'&&indexVisible} onoutline={receiveEditorHeadings(active.id)} oncurrentline={receiveEditorLine(active.id)} onblocks={active.kind==='markdown'?receiveBlocks(active.id):undefined}/></div>{/if}
+       {#if active.kind!=='markdown'||effectiveMode!=='preview'}<div class:hidden={effectiveMode==='preview'&&active.kind!=='text'} class="editor-pane" style:width={effectiveMode==='split'&&active.kind!=='text'?`${split}%`:'100%'}><div class="pane-caption">{active.kind==='mermaid'?'DEFINICIÓN MERMAID':active.kind==='text'?'TEXTO':'MARKDOWN'}{#if assetBusy[active.id]}<span role="status">{assetBusy[active.id]}</span>{:else if active.readonly}<span>Solo lectura</span>{/if}</div><Editor bind:this={editor} editing={preferencesState.values.editor} session={active.kind==='markdown'?textSession(active):undefined} ontransactions={active.kind==='markdown'?receiveText(active.id):undefined} text={active.text??''} readonly={editingLocked} kind={active.kind} showStatus={active.kind==='text'||effectiveMode!=='preview'} onformatstate={state=>markdownState=state} onselection={selection=>textSelection=selection} onimage={(file,selection,source)=>void insertImage(file,selection,source)} onchange={text=>updateText(active!.id,text)} onscroll={ratio=>{if(effectiveMode==='split')preview?.scrollRatio(ratio)}} outlineEnabled={active.kind==='markdown'&&effectiveMode==='edit'&&indexVisible} onoutline={receiveEditorHeadings(active.id)} oncurrentline={receiveEditorLine(active.id)} onblocks={active.kind==='markdown'?receiveBlocks(active.id):undefined}/></div>{/if}
        {#if active.kind!=='text'}<button class:hidden={effectiveMode!=='split'} class="resize-handle split-handle" aria-valuenow={split} aria-valuemin="20" aria-valuemax="80" role="slider" aria-label="Ancho del editor" aria-orientation="vertical" tabindex="0" onpointerdown={resizeSplit} onkeydown={e=>{if(e.key==='ArrowRight')split=Math.min(80,split+2);if(e.key==='ArrowLeft')split=Math.max(20,split-2);if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();remember({division:split})}}}></button><div class:hidden={effectiveMode==='edit'} class="preview-pane"><div class="pane-caption">VISTA PREVIA <span>{active.kind==='mermaid'?'SVG':'Renderizado local'}</span></div>{#if active.kind==='mermaid'}<Diagram bind:this={diagram} text={active.text??''} {dark} onerror={error} ondiagnostics={receiveDiagnostics(active.id)}/>{:else}<Preview bind:this={preview} text={active.text??''} id={active.id} path={active.path} renderEnabled={effectiveMode!=='edit'||indexVisible} candidates={diagramCandidates?.id===active.id?diagramCandidates:undefined} ondiagnostics={receiveDiagnostics(active.id)} {dark} readonly={editingLocked} ontask={toggleTask} onheadings={receiveHeadings(active.id)} oncurrent={receiveCurrent(active.id)} onfiltertag={filterByTag} onlocateimage={locateImage} onerror={error}/>{/if}</div>{/if}
       </div>
      {/if}
