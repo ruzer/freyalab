@@ -21,7 +21,7 @@ export type CsvViewDecision='save'|'discard'
 export interface CsvOpenError {path:string;name:string;message:string;reportedLine?:number;byteLength:number;textAllowed:boolean}
 export const CSV_TEXT_LIMIT=10*1024*1024
 export function isTableDocument(document:Pick<DocumentInfo,'kind'|'csvView'>){return document.kind==='csv'&&document.csvView!=='text'}
-export interface DocumentInfo { analysisSubset?:RecipeAnalysisContext; projectResult?:ProjectResultView&{projectId:string}; projectSource?:'protected'|'closed'; id:string; name:string; path:string|null; kind:Kind; csvView?:CsvView;byteLength?:number;text?:string; dirty:boolean; readonly:boolean; locked:boolean; warning?:string; revision:number; encoding:TextEncoding; bom?:boolean; encodingPending?:boolean; delimiter:string; headers?:string[]; hasHeader?:boolean; rowCount?:number; large?:boolean; extract?:ExtractOrigin }
+export interface DocumentInfo { quickView?:boolean;quickViewError?:string;analysisSubset?:RecipeAnalysisContext; projectResult?:ProjectResultView&{projectId:string}; projectSource?:'protected'|'closed'; id:string; name:string; path:string|null; kind:Kind; csvView?:CsvView;byteLength?:number;text?:string; dirty:boolean; readonly:boolean; locked:boolean; warning?:string; revision:number; encoding:TextEncoding; bom?:boolean; encodingPending?:boolean; delimiter:string; headers?:string[]; hasHeader?:boolean; rowCount?:number; large?:boolean; extract?:ExtractOrigin }
 export type AssetChange={from:number;to:number;insert:string}
 export type SaveOutcome=DocumentInfo&{assets?:{copied:number;warnings:string[];changes:AssetChange[]}}
 export const MARKDOWN_IMAGE_LIMIT=8*1024*1024
@@ -91,6 +91,7 @@ export interface FreyaAPI {
  pandocStatus():Promise<import('./pandoc').PandocStatus>;pandocChoose():Promise<import('./pandoc').PandocStatus>;pandocTest():Promise<{ok:true;bytes:number}>;
  bibliography(id:string,source:string):Promise<import('./bibliography').DocumentBibliography>;
  language():Promise<LanguageState>;setLanguage(preference:LanguagePreference):Promise<LanguageState>;
+ quickView(path:string):Promise<DocumentInfo|null>;promoteQuickView(id:string,edit:boolean):Promise<DocumentInfo>;closeQuickView():Promise<void>;
  open():Promise<DocumentInfo[]>; openPaths(paths:string[]):Promise<DocumentInfo[]>; newDocument(kind:Kind):Promise<DocumentInfo>; folder():Promise<string|null>; tree(path:string):Promise<TreeEntry[]>; findFiles(root:string,query:string):Promise<{entries:TreeEntry[];limited:boolean}>; cancelFileSearch():Promise<void>; listTags(root:string):Promise<{tags:{tag:string;count:number}[];limited:boolean}>; cancelTagList():Promise<void>;
  csvOpen(path:string,view:CsvView):Promise<DocumentInfo>;csvView(id:string,view:CsvView,decision?:CsvViewDecision):Promise<DocumentInfo>;csvViewInfo(path:string):Promise<{byteLength:number;textAllowed:boolean;id?:string;projectSource?:DocumentInfo['projectSource']}>;
  documentShow(id:string):Promise<void>;fileShow(path:string):Promise<void>;

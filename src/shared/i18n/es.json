@@ -1981,5 +1981,6 @@
  "image.insert.failed": "No se pudo guardar la imagen. Vuelve a intentarlo.",
  "image.insert.busy": "Insertando imagen…",
  "image.insert.success": "Imagen insertada. Guarda el documento para conservar la referencia.",
- "image.insert.composing": "Termina de escribir antes de insertar la imagen."
+ "image.insert.composing": "Termina de escribir antes de insertar la imagen.",
+ "quickView.openFromExplorer": "Abre la vista rápida desde un archivo del explorador."
 }
