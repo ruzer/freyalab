@@ -76,6 +76,41 @@
       "id": "espacios",
       "source": " \n\t ",
       "message": "No diagram type detected matching given configuration for text: "
+    },
+    {
+      "id": "pie-etiquetas",
+      "source": "pie title Ventas\n A : 10\n B : 20",
+      "message": "Parsing failed: Lexer error on line 2, column 2: unexpected character: ->A<- at offset: 18, skipped 1 characters.\nLexer error on line 3, column 2: unexpected character: ->B<- at offset: 26, skipped 1 characters. Parse error on line 2, column 4: Expecting token of type 'EOF' but found `:`.\nParse error on line 3, column 4: Expecting token of type 'EOF' but found `:`.",
+      "line": 2
+    },
+    {
+      "id": "pie-sin-valor",
+      "source": "pie\n \"Parte\" :",
+      "message": "Parsing failed:  Parse error on line 2, column 11: Expecting token of type 'NUMBER_PIE' but found `\n`.",
+      "line": 2
+    },
+    {
+      "id": "flowchart-decision",
+      "source": "flowchart TD\n A[Inicio] --> B{Decisión\n B --> C",
+      "message": "Parse error on line 4:\n...B{Decisión B --> C\n---------------------^\nExpecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got '1'",
+      "line": 4
+    },
+    {
+      "id": "class-animal",
+      "source": "classDiagram\n class Animal {\n +int edad\n",
+      "message": "Parse error on line 3:\n...nimal { +int edad\n--------------------^\nExpecting 'STRUCT_STOP', 'MEMBER', got 'EOF_IN_STRUCT'",
+      "line": 3
+    },
+    {
+      "id": "flowchart-subgraph",
+      "source": "flowchart LR\n subgraph Equipo\n A --> B",
+      "message": "Parse error on line 4:\n...aph Equipo A --> B\n---------------------^\nExpecting 'SEMI', 'NEWLINE', 'SPACE', 'EOF', 'subgraph', 'end', 'acc_title', 'acc_descr', 'acc_descr_multiline_value', 'AMP', 'COLON', 'STYLE', 'LINKSTYLE', 'CLASSDEF', 'CLASS', 'CLICK', 'DOWN', 'DEFAULT', 'NUM', 'COMMA', 'NODE_STRING', 'BRKT', 'MINUS', 'MULT', 'UNICODE_TEXT', 'direction_tb', 'direction_bt', 'direction_rl', 'direction_lr', 'direction_td', got '1'",
+      "line": 4
+    },
+    {
+      "id": "gantt-fecha",
+      "source": "gantt\n dateFormat YYYY-MM-DD\n Tarea :2026-14-90, 2d",
+      "message": "Invalid date:2026-14-90"
     }
   ]
 }

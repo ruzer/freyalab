@@ -19,7 +19,7 @@ describe('explicaciones de errores reales de Mermaid 12.2.0',()=>{
   expect(result.title.length).toBeGreaterThan(10);expect(result.hint.length).toBeGreaterThan(15)
   expect(result.title+' '+result.hint).not.toMatch(/Parse error|Expecting|got |No diagram type|Lexer error|Parsing failed|EOF_IN_STRUCT|unexpected character/i)
   expect(result.hint).toMatch(/revisa|cierra|añade|completa|escribe|empieza|prueba|indica/i)
-  if(typeof fixture.line==='number')expect(result.line).toBe(Math.min(fixture.line,fixture.source.split(/\r?\n/).length))
+  if(typeof fixture.line==='number')expect(result.line).toBe(Math.min(fixture.line,fixture.source.trimEnd().split(/\r?\n/).length))
  })
  it('un corchete abierto obtiene una pista concreta',()=>{
   const f=capture.fixtures.find(item=>item.id==='flowchart-corchete')!,r=explainDiagramError(f.message,f.source)
@@ -79,11 +79,34 @@ describe('explicaciones de errores reales de Mermaid 12.2.0',()=>{
  it.each([
   {label:'LF',source:'flowchart LR\n  A --> B\n  B -->',reported:4,last:3},
   {label:'CRLF',source:'flowchart LR\r\n  A --> B\r\n  B -->',reported:4,last:3},
-  {label:'LF final',source:'flowchart LR\n  A --> B\n  B -->\n',reported:5,last:4},
-  {label:'CRLF final',source:'flowchart LR\r\n  A --> B\r\n  B -->\r\n',reported:5,last:4}
+  {label:'LF final',source:'flowchart LR\n  A --> B\n  B -->\n',reported:4,last:3},
+  {label:'CRLF final',source:'flowchart LR\r\n  A --> B\r\n  B -->\r\n',reported:4,last:3}
  ])('EOF con $label señala la última línea y conserva el detalle original',({source,reported,last})=>{
   const message=`Parse error on line ${reported}, column 7: got EOF`,r=explainDiagramError(message,source)
-  expect(r.line).toBe(last);expect(r.column).toBeUndefined();expect(r.hint).toContain(`Revisa la línea ${last}`);expect(r.detail).toBe(message)
+  expect(r.line).toBe(last);expect(r.column).toBeUndefined();expect(r.hint).toContain(`al final del diagrama (después de la línea ${last})`);expect(r.detail).toBe(message)
+ })
+ it.each([['flowchart-corchete',2],['flowchart-decision',3],['class-animal',3]] as const)('%s distingue el final de la última línea con contenido',(id,last)=>{
+  const f=capture.fixtures.find(item=>item.id===id)!,r=explainDiagramError(f.message,f.source)
+  expect(r.line).toBe(last);expect(r.column).toBeUndefined()
+  expect(r.hint).toContain(`al final del diagrama (después de la línea ${last})`)
+  expect(r.detail).toBe(f.message)
+ })
+ it('pie distingue las etiquetas sin comillas de un valor ausente',()=>{
+  const hint=(id:string)=>{const f=capture.fixtures.find(item=>item.id===id)!;return explainDiagramError(f.message,f.source).hint}
+  expect(hint('pie-etiquetas')).toContain('entre comillas')
+  expect(hint('pie-etiquetas')).toContain('"Parte" : 10')
+  expect(hint('pie-etiquetas')).not.toMatch(/número/)
+  expect(hint('pie-sin-valor')).toMatch(/número/)
+  expect(explainDiagramError('Parse error on line 2: unexpected token','pie\\n A').hint).not.toMatch(/número/)
+ })
+ it('gantt señala la fecha no válida y conserva el detalle técnico',()=>{
+  const f=capture.fixtures.find(item=>item.id==='gantt-fecha')!
+  expect(explainDiagramError(f.message,f.source).title).toContain('Fecha no válida: 2026-14-90')
+ })
+ it('detecta un subgraph abierto sin contar etiquetas o comentarios como bloques',()=>{
+  const f=capture.fixtures.find(item=>item.id==='flowchart-subgraph')!
+  expect(explainDiagramError(f.message,f.source).title).toContain('Falta cerrar el subgraph con «end»')
+  expect(explainDiagramError(f.message,'flowchart LR\\n %% subgraph Falso\\n A["subgraph"] -->').title).not.toMatch(/subgraph/)
  })
  it('una línea y columna existentes conservan la ubicación del motor',()=>{
   const r=explainDiagramError('Parse error on line 2, column 3: got EOF','flowchart LR\n  A --> B\n  B -->')

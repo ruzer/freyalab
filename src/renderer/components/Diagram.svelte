@@ -66,7 +66,7 @@
  <PreviewSearch bind:this={searchControl} target={searchTarget} onclose={()=>host?.focus({preventScroll:true})}/>
  <div class="diagram-view">
   <div class="diagram-feedback" class:diagram-notice={!!failure} class:diagram-error={!!failure&&failure.kind!=='vacio'} class:diagram-empty={failure?.kind==='vacio'}>
-   <div role="status" aria-live="polite" aria-atomic="true">{#if failure}{#if svg}<p>Mostrando la última versión válida.</p>{/if}<strong>{failure.title}</strong><p>{failure.hint}</p>{#if failure.line}<p>Ubicación: línea {failure.line}{failure.column?`, columna ${failure.column}`:''}.</p>{/if}{/if}</div>
+   <div role="status" aria-live="polite" aria-atomic="true">{#if failure}{#if svg}<p>Mostrando la última versión válida.</p>{/if}<strong>{failure.title}</strong><p>{failure.hint}</p>{#if failure.line&&!failure.atEnd}<p>Ubicación: línea {failure.line}{failure.column?`, columna ${failure.column}`:''}.</p>{/if}{/if}</div>
    {#if failure}
     {#if failure.kind!=='vacio'}<details><summary>Ver detalle técnico</summary><pre>{failure.detail}</pre></details>{/if}
     {#if !svg}<label class="diagram-example">Ejemplo mínimo para copiar<textarea aria-label="Ejemplo mínimo Mermaid" readonly rows="2" value={'flowchart LR\n  A --> B'}></textarea></label>{/if}
