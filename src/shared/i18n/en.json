@@ -2030,5 +2030,7 @@
  "menu.insert.alertCaution": "Caution",
  "shortcuts.markdown": "Markdown",
  "markdown.template.summary": "Summary",
- "markdown.template.content": "Content"
+ "markdown.template.content": "Content",
+ "diagram.error.pieNegative.title": "A slice value cannot be negative.",
+ "diagram.error.pieNegative.hint": "Write a number greater than or equal to zero after the colon."
 }

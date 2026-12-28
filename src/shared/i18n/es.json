@@ -2030,5 +2030,7 @@
  "menu.insert.alertCaution": "Precaución",
  "shortcuts.markdown": "Markdown",
  "markdown.template.summary": "Resumen",
- "markdown.template.content": "Contenido"
+ "markdown.template.content": "Contenido",
+ "diagram.error.pieNegative.title": "El valor de la porción no puede ser negativo.",
+ "diagram.error.pieNegative.hint": "Escribe un número igual o mayor que cero después de los dos puntos."
 }

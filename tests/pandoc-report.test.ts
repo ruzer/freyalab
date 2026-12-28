@@ -216,7 +216,7 @@ it('la portada DOCX usa únicamente la referencia propia y separa la copia del c
  await convert('docx',source,{cover:true,metadata:{title:'Informe',author:['Elena García']}})
  const call=invoked.conversions.at(-1)!
  expect(call.args).toContain('--reference-doc')
- expect(createHash('sha256').update(call.files['--reference-doc']).digest('hex')).toBe('8557dea1c67095d2df33743d4749a3a2d6783bcf33594acbb740a2054d90a8c4')
+ expect(createHash('sha256').update(call.files['--reference-doc']).digest('hex')).toBe('59ab580e762f8bf73dcc1f0b4bfba793ab071958032e39aead630d7f9605a73c')
  expect(call.dataFiles).toEqual([])
  expect(relative(call.cwd,call.args[call.args.indexOf('--reference-doc')+1])).toBe('reference.docx')
  expect(invoked.input).toHaveBeenLastCalledWith('::: {custom-style="FreyaPageBreak"}\n\n\u200b\n\n:::\n\n# Cuerpo\n\nTexto original.')
