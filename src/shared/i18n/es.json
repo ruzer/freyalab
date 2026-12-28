@@ -1981,5 +1981,7 @@
  "image.insert.failed": "No se pudo guardar la imagen. Vuelve a intentarlo.",
  "image.insert.busy": "Insertando imagen…",
  "image.insert.success": "Imagen insertada. Guarda el documento para conservar la referencia.",
- "image.insert.composing": "Termina de escribir antes de insertar la imagen."
+ "image.insert.composing": "Termina de escribir antes de insertar la imagen.",
+ "diagram.error.pieNegative.title": "El valor de la porción no puede ser negativo.",
+ "diagram.error.pieNegative.hint": "Escribe un número igual o mayor que cero después de los dos puntos."
 }

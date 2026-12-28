@@ -1981,5 +1981,7 @@
  "image.insert.failed": "The image could not be saved. Try again.",
  "image.insert.busy": "Inserting image…",
  "image.insert.success": "Image inserted. Save the document to keep the reference.",
- "image.insert.composing": "Finish typing before inserting the image."
+ "image.insert.composing": "Finish typing before inserting the image.",
+ "diagram.error.pieNegative.title": "A slice value cannot be negative.",
+ "diagram.error.pieNegative.hint": "Write a number greater than or equal to zero after the colon."
 }
