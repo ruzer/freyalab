@@ -160,7 +160,8 @@
  }
  function drop(event:DragEvent,view:EditorView){
   const files=Array.from(event.dataTransfer?.files??[]),file=files.length===1?files[0]:undefined
-  if(kind!=='markdown'||!onimage||!file?.type.startsWith('image/'))return false
+  if(!files.length)return false
+  if(kind!=='markdown'||!onimage||!file?.type.startsWith('image/')){event.preventDefault();return true}
   event.preventDefault();event.stopPropagation()
   if(!readonly&&!view.state.readOnly&&!isComposing()){
    const from=view.posAtCoords({x:event.clientX,y:event.clientY})??view.state.selection.main.from

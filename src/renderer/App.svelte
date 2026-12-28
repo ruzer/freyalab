@@ -737,7 +737,11 @@
   })
  }
  function themeChange(value:string){if(value==='system'||value==='light'||value==='dark'){theme=value;remember({tema:value})}}
- function drop(event:DragEvent){event.preventDefault();const files=Array.from(event.dataTransfer?.files??[]);if(files.length)void action(async()=>{for(const doc of await window.freya.openPaths(window.freya.droppedPaths(files)))merge(doc,true)})}
+ function drop(event:DragEvent){
+  event.preventDefault();const files=Array.from(event.dataTransfer?.files??[])
+  if(active?.kind==='markdown'&&event.target instanceof Element&&event.target.closest('.editor-pane')&&files.filter(file=>file.type.startsWith('image/')).length>1){notify(t('image.insert.oneAtATime'),'info');return}
+  if(files.length)void action(async()=>{for(const doc of await window.freya.openPaths(window.freya.droppedPaths(files)))merge(doc,true)})
+ }
  function resizeSidebar(event:PointerEvent){const start=event.clientX,width=sidebarWidth;const move=(e:PointerEvent)=>sidebarWidth=Math.min(420,Math.max(180,width+e.clientX-start));const stop=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',stop);remember({barraLateral:{ancho:sidebarWidth}})};window.addEventListener('pointermove',move);window.addEventListener('pointerup',stop)}
  function resizeSplit(event:PointerEvent){const pane=(event.currentTarget as Element).parentElement!;const rect=pane.getBoundingClientRect();const move=(e:PointerEvent)=>split=Math.max(20,Math.min(80,(e.clientX-rect.left)/rect.width*100));const stop=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',stop);remember({division:split})};window.addEventListener('pointermove',move);window.addEventListener('pointerup',stop)}
  onMount(()=>{

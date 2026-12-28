@@ -1976,6 +1976,8 @@
  "image.insert.space": "There is no space left to save the image.",
  "image.insert.symlink": "The assets folder contains a symbolic link.",
  "image.insert.folder": "The assets folder changed or is not a safe folder. Try again.",
+ "image.insert.folderCase": "The folder “{actual}” already exists. Rename it to “{expected}” to insert images.",
+ "image.insert.oneAtATime": "Insert images one at a time.",
  "image.insert.failed": "The image could not be saved. Try again.",
  "image.insert.busy": "Inserting image…",
  "image.insert.success": "Image inserted. Save the document to keep the reference.",

@@ -32,13 +32,21 @@ async function pasteImage(text?:string){
   const event=new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true,composed:true});node.dispatchEvent(event);return event.defaultPrevented
  },{bytes,text})
 }
-async function dropFile(file:string){
+async function dropFile(file:string|string[]){
  // setInputFiles proporciona un File real de disco que webUtils.getPathForFile reconoce.
- await page.evaluate(()=>{const input=document.createElement('input');input.type='file';input.id='fal1-drop-file';input.hidden=true;document.body.append(input)})
+ await page.evaluate(()=>{const input=document.createElement('input');input.type='file';input.multiple=true;input.id='fal1-drop-file';input.hidden=true;document.body.append(input)})
  await page.locator('#fal1-drop-file').setInputFiles(file)
- await content().evaluate(node=>{
-  const input=document.querySelector<HTMLInputElement>('#fal1-drop-file')!,data=new DataTransfer();data.items.add(input.files![0]);const box=node.getBoundingClientRect()
-  node.dispatchEvent(new DragEvent('drop',{dataTransfer:data,bubbles:true,cancelable:true,clientX:box.left+40,clientY:box.top+15}));input.remove()
+ return content().evaluate(async node=>{
+  const input=document.querySelector<HTMLInputElement>('#fal1-drop-file')!,data=new DataTransfer();for(const file of input.files!)data.items.add(file);const box=node.getBoundingClientRect()
+  // Esperar la lectura nativa hace visible una inserción tardía de CodeMirror.
+  const read=FileReader.prototype.readAsText,reads:Promise<void>[]=[];let bubbled=false
+  const observed=()=>{bubbled=true};window.addEventListener('drop',observed)
+  FileReader.prototype.readAsText=function(...args:Parameters<FileReader['readAsText']>){reads.push(new Promise(resolve=>this.addEventListener('loadend',()=>resolve(),{once:true})));return read.apply(this,args)}
+  try{
+   const event=new DragEvent('drop',{dataTransfer:data,bubbles:true,cancelable:true,clientX:box.left+40,clientY:box.top+15});node.dispatchEvent(event)
+   await Promise.all(reads);await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))
+   return{prevented:event.defaultPrevented,bubbled,textReads:reads.length}
+  }finally{FileReader.prototype.readAsText=read;window.removeEventListener('drop',observed);input.remove()}
  })
 }
 
@@ -67,6 +75,39 @@ test('FAL-1: soltar una imagen real la inserta; soltar un documento conserva la 
  await expect.poll(source).toContain('![](');expect(await assets()).toHaveLength(1)
  const other=join(directory,'otro.md');await writeFile(other,'# Otro documento\n');await dropFile(other)
  await expect.poll(()=>page.evaluate(()=>window.freya.documents())).toEqual(expect.arrayContaining([expect.objectContaining({name:'otro.md',text:'# Otro documento\n'})]))
+ expect(await readFile(path,'utf8')).toBe(original)
+})
+
+test('FAL-1 revisión: soltar un Markdown abierto no inserta su contenido en el editor',async()=>{
+ const observed=await dropFile(path)
+ expect(observed).toMatchObject({prevented:true,bubbled:true})
+ expect(await source()).toBe(original)
+ await expect(content()).toHaveText(original.trim())
+ expect(await readFile(path,'utf8')).toBe(original)
+ expect(await page.evaluate(()=>window.freya.documents())).toEqual([expect.objectContaining({id,text:original})])
+})
+
+test('FAL-1 revisión: dos SVG no pegan texto y explican que se insertan de una en una',async()=>{
+ const files=[join(directory,'primera.svg'),join(directory,'segunda.svg')]
+ await Promise.all(files.map((file,index)=>writeFile(file,`<svg xmlns="http://www.w3.org/2000/svg"><text>${index+1}</text></svg>`)))
+ for(const language of ['es','en','en-XA'] as const){
+  if(language==='en-XA'){await closeElectron(app);await launch(language)}
+  else await page.evaluate(language=>window.freya.setLanguage(language),language)
+  expect(await dropFile(files)).toMatchObject({prevented:true,bubbled:true})
+  await expect(page.getByRole('status').filter({hasText:t('image.insert.oneAtATime',{},language)})).toBeVisible()
+  expect(await source()).toBe(original);expect(await assets()).toEqual([])
+  expect(await page.evaluate(()=>window.freya.documents())).toEqual([expect.objectContaining({id,text:original})])
+ }
+ expect(await readFile(path,'utf8')).toBe(original)
+})
+
+test('FAL-1 revisión: un SVG real con DOCTYPE se conserva y aparece en la vista previa',async()=>{
+ const file=join(directory,'con-doctype.svg'),svg='<?xml version="1.0"?>\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">\n<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="blue"/></svg>'
+ await writeFile(file,svg);await dropFile(file)
+ await expect.poll(assets).toHaveLength(1)
+ const [name]=await assets();expect(await readFile(join(assetFolder(),name),'utf8')).toBe(svg)
+ const preview=page.locator('.markdown-body img');await expect(preview).toBeVisible()
+ await expect.poll(()=>preview.evaluate((node:HTMLImageElement)=>({width:node.naturalWidth,height:node.naturalHeight}))).toEqual({width:40,height:20})
  expect(await readFile(path,'utf8')).toBe(original)
 })
 

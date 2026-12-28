@@ -22,11 +22,12 @@ vi.mock('node:fs/promises',async original=>{
  }}
 })
 import {Documents} from '../src/main/documents'
+import {setLanguage} from '../src/shared/i18n'
 
 const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==','base64')
 let docs:Documents
 beforeEach(async()=>{state.folder=await realpath(await mkdtemp(join(tmpdir(),'freya-image-insert-')));docs=new Documents(()=>{})})
-afterEach(async()=>{state.denyAssets=false;state.assetOpenHook=undefined;state.assetWriteHook=undefined;await docs.shutdown();await rm(state.folder,{recursive:true,force:true});vi.useRealTimers()})
+afterEach(async()=>{state.denyAssets=false;state.assetOpenHook=undefined;state.assetWriteHook=undefined;await docs.shutdown();await rm(state.folder,{recursive:true,force:true});vi.useRealTimers();setLanguage('es')})
 async function document(source='Antes y después',name='Guía (uno).md'){
  const path=join(state.folder,name);await mkdir(dirname(path),{recursive:true});await writeFile(path,source)
  return{path,source,document:await docs.open(path)}
@@ -76,6 +77,34 @@ it.each([
  expect(await docs.image(doc.id,inserted.assets!.changes[0].insert.slice(4,-1))).toBe(`data:${mime};base64,${data.toString('base64')}`)
 })
 
+it.each([
+ {name:'simple',declaration:'<!DOCTYPE svg>'},
+ {name:'SYSTEM',declaration:"<!DOCTYPE svg SYSTEM 'https://example.invalid/no-cargar.dtd'>"},
+ {name:'PUBLIC',declaration:'<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "https://example.invalid/no-cargar.dtd">'}
+])('un SVG con DOCTYPE $name conserva la declaración y los bytes sin resolver recursos',async({declaration})=>{
+ const {document:doc}=await document('','nota.md'),data=Buffer.from(`<?xml version="1.0" encoding="UTF-8"?>\n${declaration}\n<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><text>&entidadExterna;</text></svg>`)
+ const fetch=vi.spyOn(globalThis,'fetch').mockRejectedValue(new Error('La inserción no debe cargar recursos remotos.'))
+ try{
+  const inserted=await docs.insertImage(doc.id,{revision:0,from:0,to:0,mime:'image/svg+xml',data})
+  const [name]=await readdir(join(state.folder,'nota.assets'))
+  expect(name).toMatch(/^imagen-.*\.svg$/)
+  expect(await readFile(join(state.folder,'nota.assets',name))).toEqual(data)
+  expect(await docs.image(doc.id,inserted.assets!.changes[0].insert.slice(4,-1))).toBe(`data:image/svg+xml;base64,${data.toString('base64')}`)
+  expect(fetch).not.toHaveBeenCalled()
+ }finally{fetch.mockRestore()}
+})
+
+it.each([
+ '<!DOCTYPE html>',
+ '<!DOCTYPE svg [<!ENTITY externa SYSTEM "https://example.invalid/no-cargar.ent">]>',
+ '<!DOCTYPE svg [<!ENTITY local SYSTEM "file:///no-leer.ent">]>'
+])('un DOCTYPE ajeno o con entidades internas no queda oculto entre comentarios: %s',async declaration=>{
+ const {document:doc}=await document('texto','nota.md'),data=Buffer.from(`<!-- antes -->\n${declaration}\n<!-- después -->\n<svg xmlns="http://www.w3.org/2000/svg"/>`)
+ await expect(docs.insertImage(doc.id,{revision:0,from:0,to:0,mime:'image/svg+xml',data})).rejects.toThrow('La imagen no es un PNG, JPEG, GIF, WebP o SVG válido.')
+ expect(docs.info(doc.id)).toMatchObject({text:'texto',revision:0,dirty:false})
+ expect(await readdir(state.folder)).toEqual(['nota.md','recents.json'])
+})
+
 it('rechaza un PNG falso aunque lleve la firma y no crea activos',async()=>{
  const {document:doc}=await document('texto','nota.md')
  await expect(docs.insertImage(doc.id,{revision:0,from:0,to:0,mime:'image/png',data:Buffer.concat([PNG.subarray(0,8),Buffer.from('no es una imagen')])})).rejects.toThrow('La imagen no es un PNG, JPEG, GIF, WebP o SVG válido.')
@@ -89,6 +118,19 @@ it('un permiso denegado produce un aviso traducido y conserva el documento',asyn
  expect(docs.info(doc.id)).toMatchObject({text:source,revision:0,dirty:false})
  expect(await readFile(path,'utf8')).toBe(source)
  expect(await readdir(state.folder)).toEqual(['nota.md','recents.json'])
+})
+
+it.each([
+ {language:'es' as const,message:'Ya existe la carpeta «Nota.assets». Renómbrala a «nota.assets» para insertar imágenes.'},
+ {language:'en' as const,message:'The folder “Nota.assets” already exists. Rename it to “nota.assets” to insert images.'}
+])('una carpeta con mayúsculas distintas explica qué renombrar en $language',async({language,message})=>{
+ const {path,source,document:doc}=await document('texto','nota.md'),alias=join(state.folder,'Nota.assets')
+ await mkdir(alias);await writeFile(join(alias,'reserva.png'),PNG);setLanguage(language)
+ await expect(docs.insertImage(doc.id,{revision:0,from:0,to:0,mime:'image/png',data:PNG})).rejects.toThrow(message)
+ expect(await readdir(alias)).toEqual(['reserva.png'])
+ expect(await readFile(join(alias,'reserva.png'))).toEqual(PNG)
+ expect(await readFile(path,'utf8')).toBe(source)
+ expect(docs.info(doc.id)).toMatchObject({text:source,revision:0,dirty:false})
 })
 
 it.skipIf(process.platform==='win32')('rechaza .assets simbólico sin escribir en su destino',async()=>{

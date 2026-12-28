@@ -27,3 +27,7 @@ Al tocar archivos compartidos, al cierre se ejecutan check, unitarias completas,
 ## Límites
 
 Solo FAL-1. No se fusiona, publica ni actualiza la app instalada. No se añaden dependencias, no se cambia el contenido de Privacidad mediante un comportamiento nuevo de red y no se modifica el archivo fuente de una imagen. PNG conserva el nombre solicitado `imagen-AAAA-MM-DD-HHMMSS.png`; los demás tipos admitidos conservan su extensión correspondiente y sus bytes, sin convertir ni comprimir imágenes. Un sufijo evita sobrescribir cuando el segundo o el nombre coinciden.
+
+## Objetivo posterior de la cola
+
+El propietario sustituyó el flujo de entrega: este PR apunta a `codex/cola`, donde se autoriza integrarlo con commit de merge tras validar su CI; nunca se fusiona `main`. Las correcciones de revisión bloquean la inserción de texto por caídas de archivos que no son una imagen insertable, explican el nombre de carpeta que debe corregirse, admiten DOCTYPE SVG sin resolver recursos y avisan ante varias imágenes. Se continúa la siguiente historia desde la punta anterior mientras se valida. Solo el PR final cola→main permanece como entrega conjunta en borrador; el objetivo no termina con FAL-1.
