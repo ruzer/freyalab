@@ -182,6 +182,7 @@ export class Documents {
  }
 
  async open(path:string,view?:CsvView,lockedFromSystem=false):Promise<DocumentInfo>{
+  this.quickGeneration++
   return this.serial(`open:${resolve(path)}`,()=>this.openAuthorized(path,view,lockedFromSystem))
  }
  private async openAuthorized(path:string,view?:CsvView,lockedFromSystem=false):Promise<DocumentInfo>{

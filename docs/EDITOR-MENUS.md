@@ -32,6 +32,16 @@ El aviso **Modo lectura. Los cambios están bloqueados.** incluye **Editar** par
 
 En **Ajustes → Archivos**, **Al abrir un archivo desde fuera de FreyaLab** permite elegir **Editar** o **Leer**. Solo afecta a la apertura desde el sistema; **Abrir…**, recientes, explorador, proyectos, arrastrar archivos y recuperación conservan la apertura editable.
 
+## Vista rápida del explorador
+
+**Espacio**, **Ver → Vista rápida** o **Vista rápida** en el menú contextual muestran el archivo seleccionado en una única pestaña transitoria, con ojo, nombre en cursiva y nombre accesible «Vista rápida: archivo». Markdown y Mermaid usan la vista previa; texto usa el editor bloqueado y CSV/TSV, la tabla. Permite buscar, seleccionar, copiar, exportar y analizar sin modificar el original. La vista rápida no añade recientes ni recuperación, y se cierra sin pregunta.
+
+El explorador tiene una sola parada de Tab. **↑/↓** recorren los archivos y actualizan la vista rápida visible; al repetir esperan 150 ms y descartan respuestas antiguas. **→/←** despliegan o pliegan carpetas, y **←** desde un hijo vuelve a su carpeta. **Inicio/Fin** van al primer o último elemento. **Espacio** también pliega una carpeta y vuelve a cerrar la vista del mismo archivo; **Esc** cierra la vista rápida y conserva el foco en el archivo. El mismo recorrido funciona con el filtro y los resultados. Las teclas se muestran en **Ayuda → Atajos de teclado → Explorador**.
+
+**Editar** en la franja de lectura, **Intro** en el explorador o doble clic en la pestaña convierten la vista en una pestaña editable, con la misma identidad, contenido y posición. **Analizar** un CSV la fija y mantiene el modo lectura. Si el archivo ya estaba abierto, se activa esa pestaña con su borrador y bloqueo actuales. Un fallo de lectura se explica dentro de la pestaña y permite continuar con las flechas.
+
+El clic normal sigue abriendo para editar. Mientras la vista rápida es la pestaña visible, un clic muestra allí el archivo y un doble clic lo abre para editar. El menú contextual ofrece **Vista rápida (Espacio)** y **Abrir para editar (Intro)** antes de las acciones CSV existentes. **Ver → Vista rápida** necesita un archivo seleccionado; no asigna Espacio como acelerador global.
+
 ## Barra de estado del editor de texto
 
 Markdown, texto plano, Mermaid y CSV en modo Texto muestran la línea física y columna visible del cursor, la extensión de la selección y la sangría de Ajustes. En una selección, un salto CRLF cuenta como un carácter y una letra combinada o emoji se cuenta como una unidad visual.

@@ -3,6 +3,9 @@
 // Cuadrícula de 24 px; Icon.svelte fija el trazo (1,75), el color (currentColor) y el tamaño.
 // filter: Feather v4.29.2, MIT; https://github.com/feathericons/feather/blob/v4.29.2/icons/filter.svg
 export const icons={
+ // https://github.com/lucide-icons/lucide/blob/1.61.0/icons/eye.svg · licencia ISC del registro.
+ 'eye':'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/> <circle cx="12" cy="12" r="3"/>',
+
  // https://github.com/lucide-icons/lucide/blob/1.61.0/icons/hash.svg · misma licencia ISC del registro.
  'hash':'<line x1="4" x2="20" y1="9" y2="9"/> <line x1="4" x2="20" y1="15" y2="15"/> <line x1="10" x2="8" y1="3" y2="21"/> <line x1="16" x2="14" y1="3" y2="21"/>',
  'filter':'<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
