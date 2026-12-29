@@ -6,13 +6,15 @@ import {join,resolve} from 'node:path'
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import {closeElectron} from './close-electron'
+import {traceElectronFailure} from './electron-trace'
 import {runApplicationMenu} from './application-menu'
 import {t,type Language} from '../../src/shared/i18n'
-let app:ElectronApplication,page:Page,folder:string,files:string[]
+let app:ElectronApplication,page:Page,folder:string,files:string[],stopTrace=async()=>{},diagnostics:string[]=[]
 const source=(index:number)=>index===4?'ID,Valor\r\n001,9\r\n002,18\r\n':index%5===0||index%5===4?'# Archivo '+index+'\n\nTexto **visible**.\n':index%5===1?'Texto '+index+'\r\nSegunda línea\r\n':index%5===2?'flowchart LR\n A[Inicio] --> B[Fin]\n':'ID,Valor\r\n001,9\r\n002,18\r\n'
 const entry=(name:string)=>page.getByRole('treeitem',{name,exact:true})
 const tabs=()=>page.locator('.tabs [role="tab"]')
 test.beforeEach(async({},info)=>{
+ stopTrace=async()=>{};diagnostics=[]
  const locale:Language=info.title.endsWith('[en-XA]')?'en-XA':info.title.endsWith('[en]')?'en':'es'
  folder=await mkdtemp(join(tmpdir(),'freya-vis1-'));await mkdir(join(folder,'files'))
  const extensions=['md','txt','mmd','csv','tsv','md','txt','mmd','csv','md']
@@ -21,10 +23,11 @@ test.beforeEach(async({},info)=>{
  await mkdir(join(folder,'files','00-carpeta'));await mkdir(join(folder,'files','00-carpeta','01-subcarpeta'));await writeFile(join(folder,'files','00-carpeta','02-hijo.md'),'# Hijo\n');await writeFile(join(folder,'files','00-carpeta','01-subcarpeta','nieto.txt'),'Nieto\n')
  const {ELECTRON_RUN_AS_NODE:_,...env}=process.env
  app=await electron.launch({chromiumSandbox:true,executablePath:process.env.FREYALAB_EXECUTABLE||electronPath as unknown as string,args:process.env.FREYALAB_EXECUTABLE?[]:[resolve('out/main/index.js')],env:{...env as Record<string,string>,FREYALAB_TEST:'1',FREYALAB_LANG:locale,FREYALAB_USER_DATA:join(folder,'profile'),FREYALAB_TEST_FOLDER:join(folder,'files')}})
- page=await app.firstWindow();await page.waitForFunction(()=>!!window.freya);await page.setViewportSize({width:1280,height:720})
- await page.locator('.toolbar-left').getByRole('button',{name:'Abrir carpeta',exact:true}).click()
+ const child=app.process();child.on('exit',(code,signal)=>diagnostics.push(`exit pid=${child.pid} code=${code} signal=${signal}`));child.stderr?.on('data',chunk=>{diagnostics.push(String(chunk));if(diagnostics.length>100)diagnostics.shift()})
+ page=await app.firstWindow();page.on('crash',()=>diagnostics.push('renderer-crash'));page.on('pageerror',error=>diagnostics.push(error.stack??error.message));page.on('close',()=>diagnostics.push('window-close'));stopTrace=await traceElectronFailure(page.context(),info);await page.waitForFunction(()=>!!window.freya);await page.setViewportSize({width:1280,height:720})
+ await page.locator('.toolbar-left').getByRole('button',{name:'Abrir carpeta',exact:true}).click();await expect(entry('01-archivo.md')).toBeVisible()
 })
-test.afterEach(async()=>{await closeElectron(app);await rm(folder,{recursive:true,force:true,maxRetries:5,retryDelay:200})})
+test.afterEach(async({},info)=>{try{await stopTrace();if(info.status!==info.expectedStatus)await info.attach('electron-lifecycle',{body:diagnostics.join('\n'),contentType:'text/plain'})}finally{await closeElectron(app);await rm(folder,{recursive:true,force:true,maxRetries:5,retryDelay:200})}})
 test('VIS-1: Espacio y flechas recorren diez archivos en una pestaña sin cambios ni recientes',async()=>{
  await expect(page.getByRole('tree',{name:'Archivos',exact:true})).toBeVisible()
  const first=entry('01-archivo.md');await first.focus();await first.press('Space')
@@ -100,7 +103,7 @@ test('VIS-1: activar un archivo ya abierto conserva su borrador y su identidad',
  expect(await readFile(files[0],'utf8')).toBe(source(0))
 })
 test('VIS-1: un error de lectura queda en la pestaña y las flechas permiten seguir',async()=>{
- await rm(files[0]);await entry('01-archivo.md').focus();await page.keyboard.press('Space')
+ await entry('01-archivo.md').focus();await rm(files[0]);await page.keyboard.press('Space')
  await expect(page.locator('.quick-view-error')).toBeVisible();await expect(page.getByRole('dialog')).toHaveCount(0);await expect(entry('01-archivo.md')).toBeFocused()
  await page.keyboard.press('ArrowDown');await expect(tabs().first()).toHaveAccessibleName('Vista rápida: 02-archivo.txt');await expect(page.locator('.quick-view-error')).toHaveCount(0);await expect(entry('02-archivo.txt')).toBeFocused();expect(await page.evaluate(()=>window.freya.recents())).toEqual([])
 })
@@ -154,6 +157,7 @@ for(const locale of ['es','en','en-XA'] as const)test(`VIS-1: idiomas y Ayuda de
 
 for(const theme of ['light','dark'] as const)test(`VIS-1: cuatro formatos y accesos visibles en tema ${theme}`,async()=>{
  await runApplicationMenu(app,`view.theme.${theme}`)
+ await expect.poll(()=>page.locator('html').evaluate(element=>element.classList.contains('dark'))).toBe(theme==='dark');await expect.poll(()=>page.evaluate(()=>({width:innerWidth,height:innerHeight}))).toEqual({width:1280,height:720});await page.evaluate(async()=>{await document.fonts.ready;await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))})
  const evidence=process.env.FREYALAB_VIS1_EVIDENCE
  if(evidence)await mkdir(evidence,{recursive:true})
  for(const [name,kind] of [['01-archivo.md','markdown'],['02-archivo.txt','texto'],['03-archivo.mmd','mermaid'],['04-archivo.csv','csv']] as const){
@@ -181,4 +185,19 @@ test('VIS-1: doble clic en otro archivo del árbol lo fija para editar',async()=
  await entry('02-archivo.txt').dblclick();await expect(tabs()).toHaveCount(1);await expect(tabs().first()).toHaveAccessibleName('02-archivo.txt');await expect(page.locator('.reading-banner')).toHaveCount(0);await expect(page.locator('.cm-content')).toHaveAttribute('contenteditable','true')
  const docs=await page.evaluate(()=>window.freya.documents());expect(docs).toHaveLength(1);expect(docs[0]).toMatchObject({name:'02-archivo.txt',text:source(1),locked:false,dirty:false});expect(docs[0].quickView).toBeUndefined()
  await page.locator('.cm-content').focus();await page.keyboard.press('ControlOrMeta+End');await page.keyboard.insertText('Editado');await expect.poll(async()=>(await page.evaluate(()=>window.freya.documents()))[0].dirty).toBe(true);expect(await readFile(files[1],'utf8')).toBe(source(1))
+})
+
+test('VIS-1: cerrar la pestaña durante una lectura pendiente cancela también la respuesta tardía',async()=>{
+ await entry('01-archivo.md').focus();await page.keyboard.press('Space');await expect(page.locator('.reading-banner')).toBeVisible()
+ await app.evaluate(({ipcMain},target)=>{
+  type Handler=(event:Electron.IpcMainInvokeEvent,operation:string,...args:unknown[])=>Promise<unknown>
+  const handlers=(ipcMain as Electron.IpcMain&{_invokeHandlers:Map<string,Handler>})._invokeHandlers,original=handlers.get('freya')!
+  let release!:()=>void;const held=new Promise<void>(resolve=>release=resolve),state={original,release,csvRead:false};Reflect.set(globalThis,'visHeldClose',state)
+  handlers.set('freya',async(event,operation,...args)=>{const result=await original(event,operation,...args);if(operation==='quickView'&&args[0]===target){state.csvRead=true;await held}return result})
+ },files[3])
+ try{
+  await entry('04-archivo.csv').focus();await page.keyboard.press('Space');await expect.poll(()=>app.evaluate(()=>Reflect.get(globalThis,'visHeldClose').csvRead)).toBe(true)
+  await page.getByRole('button',{name:'Cerrar 01-archivo.md',exact:true}).click();await expect(tabs()).toHaveCount(0);await expect(entry('04-archivo.csv')).toBeFocused();expect(await page.evaluate(()=>window.freya.documents())).toEqual([])
+  await app.evaluate(()=>Reflect.get(globalThis,'visHeldClose').release());expect(await page.evaluate(()=>window.freya.documents())).toEqual([]);await expect(tabs()).toHaveCount(0);await expect(page.getByRole('dialog')).toHaveCount(0);expect(await page.evaluate(()=>window.freya.recents())).toEqual([])
+ }finally{await app.evaluate(({ipcMain})=>{const state=Reflect.get(globalThis,'visHeldClose');state.release();(ipcMain as Electron.IpcMain&{_invokeHandlers:Map<string,unknown>})._invokeHandlers.set('freya',state.original);Reflect.deleteProperty(globalThis,'visHeldClose')})}
 })

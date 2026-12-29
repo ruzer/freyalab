@@ -143,7 +143,7 @@ test('SIM-1h Mostrar usa el objeto elegido y Abrir de Archivos reutiliza los doc
  await file.click();await expect(page.locator('.editor-pane .cm-content')).toHaveText('Hola mundo')
  const md=(await documents()).find(doc=>doc.name==='apuntes.md')!;expect(md).toBeDefined();expect(md.id).not.toBe(csvDoc.id)
  await tab(csvDoc.id).click();await file.click({button:'right'});await expect(menu('apuntes.md')).toBeVisible()
- await menu('apuntes.md').getByRole('menuitem',{name:'Abrir para editar',exact:true}).click();await expect(tab(md.id)).toHaveAttribute('aria-selected','true')
+ await menu('apuntes.md').getByRole('menuitem',{name:'Abrir para editar Intro',exact:true}).click();await expect(tab(md.id)).toHaveAttribute('aria-selected','true')
  expect((await documents()).filter(doc=>doc.name==='apuntes.md').map(doc=>doc.id)).toEqual([md.id]);expect((await document(md.id)).text).toBe(text)
  await tab(csvDoc.id).click();await tab(md.id).click({button:'right'})
  await menu('apuntes.md').getByRole('menuitem',{name:'Mostrar en la carpeta',exact:true}).click()
