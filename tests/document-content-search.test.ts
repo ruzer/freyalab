@@ -7,7 +7,7 @@ import type {DocumentInfo} from '../src/shared/types'
 const io=vi.hoisted(()=>({folder:'',reads:0,handles:0,closed:0,fail:new Set<string>(),failDirectories:new Set<string>(),serialized:Buffer.from(''),tableCalls:[] as unknown[][],onRead:undefined as undefined|((path:string)=>Promise<void>)}))
 vi.mock('electron',()=>({app:{getPath:()=>io.folder},dialog:{},BrowserWindow:{getFocusedWindow:()=>undefined,getAllWindows:()=>[]}}))
 vi.mock('chokidar',()=>({watch:()=>{const watcher={on:()=>watcher,close:async()=>{}};return watcher}}))
-vi.mock('../src/main/table-client',()=>({TableClient:class{stop(){}async call(...args:unknown[]){io.tableCalls.push(args);if(args[0]==='serialize')return io.serialized}}}))
+vi.mock('../src/main/table-client',()=>({TableClient:class{stop(){}async call(...args:unknown[]){io.tableCalls.push(args);if(args[0]==='contentSnapshot')return io.serialized.byteLength>10_000_000?{tooLarge:true}:{bytes:io.serialized}}}}))
 vi.mock('node:fs/promises',async original=>{
  const actual=await original<typeof import('node:fs/promises')>()
  return{...actual,readdir:async(...args:Parameters<typeof actual.readdir>)=>{if(io.failDirectories.has(String(args[0])))throw Object.assign(new Error('denied'),{code:'EACCES'});return Reflect.apply(actual.readdir,actual,args)},open:async(path:Parameters<typeof actual.open>[0],flags:Parameters<typeof actual.open>[1])=>{
@@ -79,7 +79,7 @@ it.each(['markdown','text','mermaid'] as const)('BUS-1: busca el borrador %s y c
 })
 it('BUS-1: CSV Tabla busca la serialización completa del worker sin pasar filtros ni selección',async()=>{
  const path=await file('datos.csv','id,valor\n1,viejo\n'),record=opened(path,'csv','', 'table');io.serialized=Buffer.from('id,valor\n1,"unicornio\ndentro"\n')
- const result=await docs.findContent(request('unicornio'));expect(result.total).toBe(1);expect(result.files[0].matches[0].line).toBe(2);expect(io.tableCalls).toEqual([['serialize',record.info.id]])
+ const result=await docs.findContent(request('unicornio'));expect(result.total).toBe(1);expect(result.files[0].matches[0].line).toBe(2);expect(io.tableCalls).toEqual([['contentSnapshot',record.info.id]])
  expect(await readFile(path,'utf8')).toContain('viejo');expect(record.info).toMatchObject({dirty:true,revision:7})
 })
 it('BUS-1: CSV Texto busca su borrador sin arrancar una serialización de tabla',async()=>{
@@ -125,4 +125,15 @@ it('BUS-1: sustituir la raíz retira todos los resultados asociados a esa ruta',
  io.onRead=async path=>{if(!replaced&&basename(path)==='beta.md'){replaced=true;await rename(root,join(io.folder,'original'));await symlink(outside,root,process.platform==='win32'?'junction':'dir')}}
  const result=await docs.findContent(request('unicornio'));expect(result.files).toEqual([]);expect(result.total).toBe(0);expect(result.cancelled).toBe(true);expect(result.limited).toBe(true);expect(io.handles).toBe(0)
  expect(JSON.stringify(events)).not.toContain('SECRETO_EXTERIOR')
+})
+it('BUS-1: acepta exactamente diez MB sin ampliar la lectura y rechaza una raíz no autorizada',async()=>{
+ const bytes=Buffer.alloc(10_000_000,120);Buffer.from('unicornio\n'.repeat(1000)).copy(bytes);await file('limite.txt',bytes)
+ const result=await docs.findContent(request('unicornio'));expect(result.omittedSize).toBe(0);expect(result.total).toBe(1000);expect(io.handles).toBe(0)
+ const outside=join(io.folder,'outside');await mkdir(outside);await writeFile(join(outside,'secreto.txt'),'unicornio');const reads=io.reads
+ await expect(docs.findContent({...request('unicornio'),root:outside})).rejects.toThrow(/autorizada|authorized/);expect(io.reads).toBe(reads)
+})
+it('BUS-1: conserva el tope de mil carpetas de scanFiles sin declarar completa la lista',async()=>{
+ await file('raiz.md','unicornio')
+ for(let i=0;i<1001;i++)await file(`carpeta${String(i).padStart(4,'0')}/dato.txt`,'sin coincidencia')
+ const result=await docs.findContent(request('unicornio'));expect(result.total).toBe(1);expect(result.limited).toBe(true);expect(result.scanned).toBe(1000);expect(result.omittedDirectories).toBe(0);expect(io.handles).toBe(0)
 })

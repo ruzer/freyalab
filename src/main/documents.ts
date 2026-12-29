@@ -10,7 +10,7 @@ import {bibliographyPath} from '../shared/bibliography-source'
 import {loadBibliography} from './bibliography'
 import type {DocumentBibliography} from '../shared/bibliography'
 import {tokensFileQuery} from '../shared/tag-query'
-import {CONTENT_SEARCH_BYTES,CONTENT_SEARCH_MATCHES,type ContentSearchRequest,type ContentSearchUpdate,type ContentSearchFile} from '../shared/content-search'
+import {CONTENT_SEARCH_BYTES,CONTENT_SEARCH_MATCHES,type ContentSearchRequest,type ContentSearchUpdate,type ContentSearchFile,type ContentTableSnapshot} from '../shared/content-search'
 import {contentMatches} from './content-search'
 import { watch, type FSWatcher } from 'chokidar'
 import iconv from 'iconv-lite'
@@ -531,14 +531,17 @@ export class Documents {
       if(!await this.allowed(entry.path)||!await contained(root,entry.path))throw new Error()
       check();const before=await lstat(entry.path);check();if(before.isSymbolicLink()||!before.isFile())throw new Error()
       const canonical=await realpath(entry.path);check()
+      const pendingRecord=[...this.records.values()].find(record=>record.info.path===canonical)
+      if(pendingRecord){await this.operations.get(pendingRecord.info.id);check()}
       const record=[...this.records.values()].find(record=>record.info.path===canonical),revision=record?.info.revision
       const currentRecord=()=>{check();if(record&&(this.records.get(record.info.id)!==record||record.info.revision!==revision||record.info.path!==canonical))throw new Error()}
       let text:string
       if(record?.info.dirty){
-       await this.operations.get(record.info.id);currentRecord();await checkRoot()
+       currentRecord();await checkRoot()
        if(isTableDocument(record.info)){
-        const bytes=Buffer.from(await this.table.call<Uint8Array>('serialize',record.info.id));currentRecord()
-        if(bytes.byteLength>CONTENT_SEARCH_BYTES){omittedSize++;continue}
+        const snapshot=await this.table.call<ContentTableSnapshot>('contentSnapshot',record.info.id);currentRecord()
+        if('tooLarge'in snapshot||snapshot.bytes.byteLength>CONTENT_SEARCH_BYTES){omittedSize++;continue}
+        const bytes=Buffer.from(snapshot.bytes)
         const decoded=decodeCsvText(bytes);if(decoded.readonly)throw new Error();text=decoded.text
        }else{
         const format=record.textFormat??defaultTextFormat,length=format.encoding==='utf16le'||format.encoding==='utf16be'?record.text.length*2+(format.bom?2:0):format.encoding==='utf8'?Buffer.byteLength(record.text)+(format.bom?3:0):record.text.length
