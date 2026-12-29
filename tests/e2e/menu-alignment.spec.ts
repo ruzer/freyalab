@@ -16,7 +16,7 @@ test.beforeEach(async({},info)=>{
  app=await electron.launch({chromiumSandbox:true,executablePath:process.env.FREYALAB_EXECUTABLE||electronPath as unknown as string,args:process.env.FREYALAB_EXECUTABLE?[]:[resolve('out/main/index.js')],env:{...environment as Record<string,string>,FREYALAB_TEST:'1',FREYALAB_LANG:language,FREYALAB_USER_DATA:join(folder,'profile'),FREYALAB_TEST_FOLDER:files}})
  page=await app.firstWindow();errors=[];page.on('pageerror',error=>errors.push(error.message));await page.waitForFunction(()=>!!window.freya)
  await page.locator('.toolbar-left').getByRole('button',{name:t('dialog.folder.title',{},language),exact:true}).press('Enter')
- await expect(page.locator('.tree-scroll').getByRole('button',{name:'encuesta.csv',exact:true})).toBeVisible()
+ await expect(page.locator('.tree-scroll').getByRole('treeitem',{name:'encuesta.csv',exact:true})).toBeVisible()
  await page.evaluate(path=>window.freya.openPaths([path]),path)
  await expect(page.getByRole('gridcell',{name:'Fila 1, ID',exact:true})).toBeVisible()
 })
@@ -40,7 +40,7 @@ async function fitsViewport(menu:Locator){
 for(const locale of ['es','en-XA'] as const)test(`SIM-1g: Nuevo, columna y Archivos alinean su contenido y conservan el teclado [${locale}]`,async({},info)=>{
  const newButton=page.getByRole('button',{name:'Nuevo',exact:true}),newMenu=page.locator('.toolbar-left .dropdown')
  const columnButton=page.getByRole('button',{name:t('csv.columnMenu.open',{column:'Valor'},language),exact:true}),columnMenu=page.getByRole('menu',{name:t('csv.columnMenu.label',{},language),exact:true})
- const fileButton=page.locator('.tree-scroll').getByRole('button',{name:'encuesta.csv',exact:true})
+ const fileButton=page.locator('.tree-scroll').getByRole('treeitem',{name:'encuesta.csv',exact:true})
  const measurements:{view:string;menu:string;items:Awaited<ReturnType<typeof contentOffsets>>}[]=[]
  for(const [width,height] of [[1440,900],[1280,720]])for(const theme of ['light','dark'] as const){
   await page.setViewportSize({width,height})
@@ -65,7 +65,7 @@ for(const locale of ['es','en-XA'] as const)test(`SIM-1g: Nuevo, columna y Archi
   await newButton.press('Enter');await expect(newMenu).toHaveCount(0)
   await fileButton.press('Shift+F10')
   const fileMenu=page.getByRole('menu',{name:t('csvText.menu',{},language),exact:true}),items=fileMenu.getByRole('menuitem')
-  await expect(fileMenu).toBeVisible();await expect(items).toHaveCount(3)
+  await expect(fileMenu).toBeVisible();await expect(items).toHaveCount(5)
   await expect(fileMenu.getByRole('menuitem',{name:t('csvText.openText',{},language),exact:true})).toBeEnabled();await expect(items.last()).toBeEnabled();await expect(items.first()).toBeFocused();await fitsViewport(fileMenu)
   const offsets=await contentOffsets(items);measurements.push({view:`${locale}/${theme}/${width}x${height}`,menu:'Archivos (ContextMenu)',items:offsets})
   expect.soft(offsets.filter(item=>item.width<=0||item.height<=0||item.offset<0||item.offset>12),'ContextMenu conserva la alineación heredada').toEqual([])

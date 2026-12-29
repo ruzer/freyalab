@@ -328,6 +328,9 @@ async function handle(operation:string,args:unknown[]){
  case'cancelFileSearch':return docs.cancelFileSearch()
  case'listTags':return docs.listTags(path.parse(a))
  case'cancelTagList':return docs.cancelTagList()
+ case'quickView':{const[target]=z.tuple([path]).parse(args),before=[...docs.records.keys()];const result=await docs.quickView(target);for(const key of before)if(!docs.records.has(key))analytics.forget(key);return result}
+ case'promoteQuickView':{const[key,edit]=z.tuple([id,z.boolean()]).parse(args);return docs.promoteQuickView(key,edit)}
+ case'closeQuickView':{z.tuple([]).parse(args);const before=[...docs.records.keys()];await docs.closeQuickView();for(const key of before)if(!docs.records.has(key))analytics.forget(key);return}
  case'documents':return[...docs.records.keys()].map(key=>docs.info(key))
  case'bibliography':return docs.bibliography(id.parse(a),text.parse(b))
  case'setLocked':{const[documentId,locked]=z.tuple([id,z.boolean()]).parse(args);return docs.setLocked(documentId,locked)}
@@ -411,7 +414,7 @@ app.whenReady().then(async()=>{
  const analysisTimings:SqlTiming[]|undefined=process.env.FREYALAB_TEST==='1'&&process.env.FREYALAB_TEST_ANALYSIS_PROFILE==='1'?[]:undefined
  if(analysisTimings)Reflect.set(globalThis,'freyaSQLTimings',analysisTimings)
  analytics=new SqlService(docs,progress=>window?.webContents.send('freya:event',{type:'analysis',progress}),analysisTimings?value=>{analysisTimings.push(value);if(analysisTimings.length>100)analysisTimings.shift()}:undefined)
- ipcMain.handle('freya',async(event,operation,...args)=>{assertSender(event);try{const result=await handle(z.string().max(100).parse(operation),args);if(['open','openPaths','save','saveTextEncoding','recover','recents:clear'].includes(operation)){await refreshMenuRecents();if(projects.active&&projects.results.length)await publishProject();if(operation==='recents:clear')window?.webContents.send('freya:event',{type:'recents'})}else if(['new','close','reload','reopenTextEncoding'].includes(operation))refreshApplicationMenu();return result}catch(e){throw new Error(e instanceof z.ZodError?t('error.invalidOperation'):(e as Error).message)}})
+ ipcMain.handle('freya',async(event,operation,...args)=>{assertSender(event);try{const result=await handle(z.string().max(100).parse(operation),args);if(['open','openPaths','save','saveTextEncoding','recover','recents:clear','promoteQuickView','setLocked'].includes(operation)){await refreshMenuRecents();if(projects.active&&projects.results.length)await publishProject();if(operation==='recents:clear')window?.webContents.send('freya:event',{type:'recents'})}else if(['new','close','reload','reopenTextEncoding','quickView','closeQuickView'].includes(operation))refreshApplicationMenu();return result}catch(e){throw new Error(e instanceof z.ZodError?t('error.invalidOperation'):(e as Error).message)}})
  ipcMain.on('freya:drop',(event,paths)=>{assertSender(event);for(const p of z.array(path).max(100).parse(paths))docs.grants.add(resolve(p))})
  ipcMain.on('freya:paste-plain',event=>{
   try{assertSender(event);if(!event.sender.isDestroyed())event.sender.pasteAndMatchStyle()}

@@ -4,12 +4,12 @@ import {t} from '../shared/i18n'
 import type {ProjectRecent} from '../shared/project'
 
 type Group='app'|'file'|'edit'|'search'|'view'|'mode'|'theme'|'go'|'window'|'help'|'export'|'dynamic'|'format'|'insert'|'alert'
-type Requirement='always'|'document'|'editable'|'save'|'content'|'markdownView'|'saveAs'|'projectCsv'|'editing'|'textEditing'|'selection'|'markdown'|'csv'|'csvPalette'|'undo'|'redo'|'tabs'|'updates'|'recents'|'markdownEditing'
+type Requirement='always'|'explorerFile'|'document'|'editable'|'save'|'content'|'markdownView'|'saveAs'|'projectCsv'|'editing'|'textEditing'|'selection'|'markdown'|'csv'|'csvPalette'|'undo'|'redo'|'tabs'|'updates'|'recents'|'markdownEditing'
 type Focus='none'|'editor'|'field'|'grid'|'cell'|'sql'
 export interface ApplicationMenuContext {
  documents:readonly {id:string;name:string;kind:'markdown'|'mermaid'|'csv'|'text';readonly:boolean;locked?:boolean;dirty:boolean;projectSource?:'protected'|'closed';csvView?:'table'|'text'}[]
  recents:readonly string[];projectRecents?:readonly ProjectRecent[];projectActive?:boolean;activeId:string|null;mode:'edit'|'split'|'preview';theme:'system'|'light'|'dark';sidebar:boolean;focus:Focus;locked:boolean;development:boolean
- canUndo?:boolean;canRedo?:boolean;canEdit?:boolean;hasSelection?:boolean;inCodeMirror?:boolean;modal?:boolean;showDevTools?:boolean;updatesReady?:boolean;docxAvailable?:boolean;emojiSupported?:boolean;analysis?:'open'|'active'
+ explorerFile?:boolean;canUndo?:boolean;canRedo?:boolean;canEdit?:boolean;hasSelection?:boolean;inCodeMirror?:boolean;modal?:boolean;showDevTools?:boolean;updatesReady?:boolean;docxAvailable?:boolean;emojiSupported?:boolean;analysis?:'open'|'active'
 }
 interface Command {
  id:string;labelKey:string;group:Group;accelerator?:string;requires:Requirement;separator?:boolean;macOnly?:boolean
@@ -80,6 +80,7 @@ export const applicationCommands:readonly Command[]=[
  command('insert.emoji','insert',undefined,'markdownEditing',{emoji:true}),
  command('insert.date','insert',undefined,'markdownEditing',{markdown:'date'}),
  command('insert.datetime','insert',undefined,'markdownEditing',{markdown:'datetime'}),
+ command('view.quickView','view',undefined,'explorerFile'),
  command('view.reading','view','CommandOrControl+Shift+R','document'),
  command('view.mode','view',undefined,'markdownView',{submenu:'mode'}),
  command('view.mode.edit','mode',undefined,'markdownView'),command('view.mode.split','mode',undefined,'markdownView'),command('view.mode.preview','mode',undefined,'markdownView'),
@@ -105,6 +106,7 @@ function enabled(requirement:Requirement,context:ApplicationMenuContext):boolean
  const document=active(context),editing=context.focus!=='none'
  if(context.locked)return false
  switch(requirement){
+  case'explorerFile':return context.explorerFile===true
   case'document':return !!document
   case'editable':return context.analysis!=='active'&&!!document&&!document.readonly
   case'save':return enabled('editable',context)&&(!document?.locked||!!document.dirty)

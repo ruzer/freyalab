@@ -263,8 +263,16 @@ test('APP-01 M5: campos nativos y celda CSV editan su campo, la rejilla usa el h
  await clickApplicationMenu('edit.redo');await expect(firstCell).toHaveText('FreyaXX')
  expect(await readFile(path,'utf8')).toBe('id,nombre\n00123,Freya\n00234,Luna\n')
  // Sólo intercepta escritura; nunca lee ni modifica el portapapeles de la laptop.
- await app.evaluate(({clipboard})=>{const target=globalThis as unknown as {menuClipboard:string[]};target.menuClipboard=[];Object.defineProperty(clipboard,'writeText',{configurable:true,value:async(value:string)=>{target.menuClipboard.push(value)}})})
- await grid.focus();await clickApplicationMenu('edit.selectAll');await clickApplicationMenu('edit.copy')
+ await app.evaluate(({clipboard,BrowserWindow})=>{
+  const target=globalThis as unknown as {menuClipboard:string[]};target.menuClipboard=[];Object.defineProperty(clipboard,'writeText',{configurable:true,value:async(value:string)=>{target.menuClipboard.push(value)}})
+  // Entrega tardía controlada: el menú devuelve antes de que el renderer seleccione.
+  const contents=BrowserWindow.getAllWindows()[0].webContents,send=contents.send.bind(contents)
+  contents.send=(channel:string,...args:unknown[])=>{if(channel==='freya:command'&&(args[0]as{id?:string})?.id==='edit.selectAll'){setTimeout(()=>send(channel,...args),200);return}send(channel,...args)}
+ })
+ await grid.focus();await clickApplicationMenu('edit.selectAll')
+ await expect(grid.getByRole('gridcell',{selected:true})).toHaveCount(4)
+ await expect(page.getByRole('button',{name:'Copiar rango',exact:true,includeHidden:true})).toBeEnabled()
+ await clickApplicationMenu('edit.copy')
  await expect.poll(()=>app.evaluate(()=>{return (globalThis as unknown as {menuClipboard:string[]}).menuClipboard[0]})).toBe('00123\tFreyaXX\n00234\tLuna\n')
 })
 

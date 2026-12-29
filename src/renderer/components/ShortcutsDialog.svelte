@@ -1,4 +1,5 @@
 <script lang="ts">
+ import {explorerShortcuts} from '../lib/explorer-navigation'
  import {csvShortcuts,formatCsvShortcut} from '../../shared/csv-shortcuts'
  import {onMount} from 'svelte'
  import {t,getUILanguage} from '../lib/i18n.svelte'
@@ -22,6 +23,7 @@
    <table><thead><tr><th scope="col">{t('shortcuts.action')}</th><th scope="col">{t('shortcuts.shortcut')}</th></tr></thead><tbody>{#each generalCommands as command (command.id)}<tr><td>{command.label}</td><td><kbd>{formatApplicationShortcut(command.accelerator!,data.platform)}</kbd></td></tr>{/each}</tbody></table>
    {#if markdownCommands.length}<h3 id="markdown-shortcuts-title">{t('shortcuts.markdown')}</h3><table aria-labelledby="markdown-shortcuts-title"><thead><tr><th scope="col">{t('shortcuts.action')}</th><th scope="col">{t('shortcuts.shortcut')}</th></tr></thead><tbody>{#each markdownCommands as command (command.id)}<tr><td>{command.label}</td><td><kbd>{formatApplicationShortcut(command.accelerator!,data.platform)}</kbd></td></tr>{/each}</tbody></table>{/if}
    {#if tableCommands.length}<h3 id="csv-shortcuts-title">{t('csv.shortcut.section')}</h3><table aria-labelledby="csv-shortcuts-title"><thead><tr><th scope="col">{t('shortcuts.action')}</th><th scope="col">{t('shortcuts.shortcut')}</th></tr></thead><tbody>{#each tableCommands as command (command.action)}<tr><td>{t(command.labelKey)}</td><td><kbd>{formatCsvShortcut(command.action,data.platform,getUILanguage())}</kbd></td></tr>{/each}</tbody></table>{/if}
+   <h3 id="explorer-shortcuts-title">{t('explorer.shortcuts')}</h3><table aria-labelledby="explorer-shortcuts-title"><thead><tr><th scope="col">{t('shortcuts.action')}</th><th scope="col">{t('shortcuts.shortcut')}</th></tr></thead><tbody>{#each explorerShortcuts as shortcut}<tr><td>{t(shortcut.labelKey)}</td><td><kbd>{t(shortcut.keys)}</kbd></td></tr>{/each}</tbody></table>
    {#if !commands.length&&!tableCommands.length}<p>{t('shortcuts.empty')}</p>{/if}
   {/if}
  </div>
