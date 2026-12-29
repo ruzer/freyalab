@@ -11,6 +11,7 @@ import type {UpdateResult} from './updates'
 import type {ExtractOrigin,OperationRequest,OperationOutcome} from './operations'
 import type {CalculateColumnEdit,CalculatedColumnPreview} from './calculated-column'
 import type {StatisticsResultRequest} from './statistics-result'
+import type {SessionStartup,SessionView,RestoredSessionDocument} from './session'
 export type {StatisticsResultRequest} from './statistics-result'
 export type {CalculatedColumnPreview} from './calculated-column'
 export type Kind = 'markdown' | 'text' | 'mermaid' | 'csv'
@@ -78,7 +79,7 @@ export type ExportOutcome=string|null|{path:string;mathWarnings:number}
 export interface ChartResultRequest {requestId:string;revision:number;configuration:ChartConfiguration;format:'csv'|'json'|'md';protectFormulas:boolean}
 export interface GraphicExportRequest {format:'svg'|'png'|'pdf';svg:string;revision:number}
 export interface RecoveryEntry { id:string; name:string; savedAt:string }
-export interface AppEvent { type:'project'|'project-source-progress'|'project-recipe-progress'|'opened'|'changed'|'external'|'error'|'analysis'|'language'|'csv-open-error'|'settings'|'recents'|'updates'|'close-status';update?:UpdateResult;project?:ProjectInfo|null;projectRecents?:ProjectRecent[];projectSources?:ProjectSourceView[];projectRecipes?:ProjectRecipeView[];projectResults?:ProjectResultView[];recipeProgress?:(RecipeOperationProgress&{requestId:string});sourceProgress?:{requestId:string;bytes:number;total:number};closingKind?:'error'|'notice';csvOpenError?:CsvOpenError;settings?:SettingsState;language?:LanguageState;progress?:SqlProgress; document?:DocumentInfo; id?:string; message?:string }
+export interface AppEvent { type:'content-search'|'session'|'project'|'project-source-progress'|'project-recipe-progress'|'opened'|'changed'|'external'|'error'|'analysis'|'language'|'csv-open-error'|'settings'|'recents'|'updates'|'close-status';contentSearch?:import('./content-search').ContentSearchUpdate;closedTabs?:number;update?:UpdateResult;project?:ProjectInfo|null;projectRecents?:ProjectRecent[];projectSources?:ProjectSourceView[];projectRecipes?:ProjectRecipeView[];projectResults?:ProjectResultView[];recipeProgress?:(RecipeOperationProgress&{requestId:string});sourceProgress?:{requestId:string;bytes:number;total:number};closingKind?:'error'|'notice';csvOpenError?:CsvOpenError;settings?:SettingsState;language?:LanguageState;progress?:SqlProgress; document?:DocumentInfo; id?:string; message?:string }
 export interface FreyaAPI {
  setApplicationState(state:ApplicationUiState):Promise<void>;applicationShortcuts():Promise<ApplicationShortcuts>;showEmojiPanel():Promise<void>;
  contextEdit(id:ContextEditCommand,state:ApplicationUiState):Promise<void>;
@@ -88,11 +89,12 @@ export interface FreyaAPI {
  checkUpdates():Promise<UpdateResult>;cancelUpdates():Promise<void>;skipUpdate(version:string):Promise<SettingsState>;remindUpdate():Promise<SettingsState>;openUpdate(url:string):Promise<void>;
  settings():Promise<SettingsState>;setSettings(patch:SettingsPatch):Promise<SettingsState>;migrateSettings(values:LegacySettings):Promise<SettingsState>;
  resetSettings():Promise<SettingsState|null>;clearRecents():Promise<boolean>;showDataFolder():Promise<void>;
+ sessionInitial():Promise<SessionStartup>;sessionRestore(index:number):Promise<RestoredSessionDocument>;sessionReady():Promise<void>;sessionUpdate(view:SessionView):Promise<void>;sessionFlush():Promise<void>;reopenClosed():Promise<RestoredSessionDocument|null>;
  pandocStatus():Promise<import('./pandoc').PandocStatus>;pandocChoose():Promise<import('./pandoc').PandocStatus>;pandocTest():Promise<{ok:true;bytes:number}>;
  bibliography(id:string,source:string):Promise<import('./bibliography').DocumentBibliography>;
  language():Promise<LanguageState>;setLanguage(preference:LanguagePreference):Promise<LanguageState>;
  quickView(path:string):Promise<DocumentInfo|null>;promoteQuickView(id:string,edit:boolean):Promise<DocumentInfo>;closeQuickView():Promise<void>;
- open():Promise<DocumentInfo[]>; openPaths(paths:string[]):Promise<DocumentInfo[]>; newDocument(kind:Kind):Promise<DocumentInfo>; folder():Promise<string|null>; tree(path:string):Promise<TreeEntry[]>; findFiles(root:string,query:string):Promise<{entries:TreeEntry[];limited:boolean}>; cancelFileSearch():Promise<void>; listTags(root:string):Promise<{tags:{tag:string;count:number}[];limited:boolean}>; cancelTagList():Promise<void>;
+ open():Promise<DocumentInfo[]>; openPaths(paths:string[]):Promise<DocumentInfo[]>; newDocument(kind:Kind):Promise<DocumentInfo>; folder():Promise<string|null>; tree(path:string):Promise<TreeEntry[]>; findFiles(root:string,query:string):Promise<{entries:TreeEntry[];limited:boolean}>; cancelFileSearch():Promise<void>; findContent(request:import('./content-search').ContentSearchRequest):Promise<import('./content-search').ContentSearchUpdate>; cancelContentSearch():Promise<void>; listTags(root:string):Promise<{tags:{tag:string;count:number}[];limited:boolean}>; cancelTagList():Promise<void>;
  csvOpen(path:string,view:CsvView):Promise<DocumentInfo>;csvView(id:string,view:CsvView,decision?:CsvViewDecision):Promise<DocumentInfo>;csvViewInfo(path:string):Promise<{byteLength:number;textAllowed:boolean;id?:string;projectSource?:DocumentInfo['projectSource']}>;
  documentShow(id:string):Promise<void>;fileShow(path:string):Promise<void>;
  setLocked(id:string,locked:boolean):Promise<DocumentInfo>;

@@ -1,6 +1,6 @@
 import { app, dialog, BrowserWindow } from 'electron'
 import { readFile, open as openFile, mkdir, readdir, unlink, stat, lstat, realpath } from 'node:fs/promises'
-import { basename, dirname, extname, join, resolve } from 'node:path'
+import { basename, dirname, extname, join, resolve, relative } from 'node:path'
 import { randomUUID, createHash } from 'node:crypto'
 import {constants} from 'node:fs'
 import {frontMatterOf,parseTags,normalizeTag} from '../shared/front-matter'
@@ -10,6 +10,8 @@ import {bibliographyPath} from '../shared/bibliography-source'
 import {loadBibliography} from './bibliography'
 import type {DocumentBibliography} from '../shared/bibliography'
 import {tokensFileQuery} from '../shared/tag-query'
+import {CONTENT_SEARCH_BYTES,CONTENT_SEARCH_MATCHES,type ContentSearchRequest,type ContentSearchUpdate,type ContentSearchFile,type ContentTableSnapshot} from '../shared/content-search'
+import {contentMatches} from './content-search'
 import { watch, type FSWatcher } from 'chokidar'
 import iconv from 'iconv-lite'
 import { atomicWrite, contained, digest } from './files'
@@ -60,6 +62,7 @@ export class Documents {
  pandocPath?:string
  records=new Map<string,RecordDoc>(); roots=new Set<string>(); grants=new Set<string>(); table=new TableClient(progress=>this.emit({type:'analysis',progress}))
  private fileSearch=0
+ private contentSearch=0
  private tagList=0
  private tagReaders=0
  private tagReadQueue:{check:()=>void;resolve:()=>void;reject:(error:unknown)=>void}[]=[]
@@ -185,6 +188,14 @@ export class Documents {
   this.quickGeneration++
   return this.serial(`open:${resolve(path)}`,()=>this.openAuthorized(path,view,lockedFromSystem))
  }
+ async restoreSession(path:string,view:CsvView|undefined,locked:boolean,readonly:boolean):Promise<DocumentInfo>{
+  return this.serial(`open:${resolve(path)}`,async()=>{
+   const canonical=await this.authorize(path)
+   const existing=[...this.records.values()].find(record=>record.info.path===canonical)
+   if(existing)return this.info(existing.info.id)
+   return this.openNew(canonical,view,undefined,false,undefined,{locked,readonly})
+  })
+ }
  private async openAuthorized(path:string,view?:CsvView,lockedFromSystem=false):Promise<DocumentInfo>{
   const canonical=await this.authorize(path)
   if(view&&extensions[extname(canonical).toLowerCase()]!=='csv')throw new Error(t('csvText.chooseFileForView'))
@@ -193,7 +204,7 @@ export class Documents {
   const task=this.openNew(canonical,view,undefined,lockedFromSystem).finally(()=>this.opening.delete(canonical));this.opening.set(canonical,task);return task
  }
  // `records` es lo que ve la interfaz (`documents`, `existing`): un documento entra solo cuando su tabla o su texto ya están listos.
- private async openNew(canonical:string,requested?:CsvView,previous?:RecordDoc,lockedFromSystem=false,quick?:{token:number}):Promise<DocumentInfo>{
+ private async openNew(canonical:string,requested?:CsvView,previous?:RecordDoc,lockedFromSystem=false,quick?:{token:number},restoring?:{locked:boolean;readonly:boolean}):Promise<DocumentInfo>{
   const kind=extensions[extname(canonical).toLowerCase()];if(!kind)throw new Error('Tipo de archivo no compatible. Usa Markdown, texto, Mermaid, CSV o TSV.')
   const size=(await stat(canonical)).size;if(!(await stat(canonical)).isFile())throw new Error('Selecciona un archivo.')
   const projectSource=this.projectSources.get(canonical)
@@ -201,7 +212,7 @@ export class Documents {
   const transient=!!quick||!!previous?.info.quickView
   const view=kind==='csv'?(transient||projectSource?'table':requested??await this.csvViews.get(canonical)):undefined
   if(view==='text'&&size>CSV_TEXT_LIMIT)throw new Error(t('csvText.limit'))
-  const locked=transient||(previous?.info.locked??(lockedFromSystem&&!await this.hasPendingRecovery(canonical)))
+  const locked=transient||(restoring?.locked??previous?.info.locked??(lockedFromSystem&&!await this.hasPendingRecovery(canonical)))
   const id=previous?.info.id??randomUUID();const record:RecordDoc={info:{id,name:basename(canonical),path:canonical,kind,csvView:view,byteLength:kind==='csv'?size:undefined,extract:previous?.info.extract,dirty:false,readonly:false,locked,...(transient?{quickView:true}:{}),revision:previous?previous.info.revision+1:0,encoding:'utf8',delimiter:kind==='csv'&&extname(canonical)==='.tsv'?'\t':','},text:'',undo:[],redo:[],root:dirname(canonical),saving:false}
   try {
    if(isTableDocument(record.info)){const before=size<=50*1024*1024?await digest(canonical):undefined;await this.table.call('open',id,canonical,projectSource?.format??{delimiter:extname(canonical)==='.tsv'?'\t':undefined});Object.assign(record.info,await this.table.call('info',id));if(!record.info.readonly){const after=await digest(canonical);if(before!==after)throw new Error('El archivo cambió durante la apertura. Vuelve a abrirlo.');record.hash=after}}
@@ -215,10 +226,11 @@ export class Documents {
     Object.assign(record.info,{encoding:decoded.format.encoding,readonly:decoded.readonly,warning:decoded.warning,byteLength:bytes.length,delimiter,hasHeader:previous?.info.hasHeader??true})
    }
    else installText(record,await readDocumentText(canonical))
+   if(restoring?.readonly)record.info.readonly=true
    if(quick&&(quick.token!==this.quickGeneration||this.applicationClose))throw new Error('Vista rápida sustituida.')
    record.watcher=watch(canonical,{ignoreInitial:true,awaitWriteFinish:{stabilityThreshold:150,pollInterval:50}}).on('change',()=>{if(!record.saving)this.emit({type:'external',id})}).on('unlink',()=>this.emit({type:'external',id}))
    // La lista de recientes es auxiliar: su fallo no invalida el documento ya leído.
-   if(!transient){await this.addRecent(canonical).catch(()=>this.emit({type:'error',message:t('documents.recentsUnavailable')}));if(requested)await this.csvViews.remember(canonical,requested)}
+   if(!transient&&!restoring){await this.addRecent(canonical).catch(()=>this.emit({type:'error',message:t('documents.recentsUnavailable')}));if(requested)await this.csvViews.remember(canonical,requested)}
    if(previous){await previous.watcher?.close();if(isTableDocument(previous.info)&&!isTableDocument(record.info))await this.table.call('close',id)}
    this.records.set(id,record);return this.info(id)
   }catch(e){await record.watcher?.close();if(!previous)this.records.delete(id);if(isTableDocument(record.info)&&(!previous||!isTableDocument(previous.info)))await this.table.call('close',id).catch(()=>{});const failure=isTableDocument(record.info)?csvOpenError(canonical,size,e):undefined;if(failure&&!transient)this.emit({type:'csv-open-error',csvOpenError:failure});throw e}
@@ -504,6 +516,88 @@ export class Documents {
   }
   check();return{entries,limited}
  }
+ cancelContentSearch(){this.contentSearch++}
+ findContent(request:ContentSearchRequest):Promise<ContentSearchUpdate>{
+  const token=++this.contentSearch
+  return this.serial('content-search',()=>this.findContentNow(request,token))
+ }
+ private async findContentNow(request:ContentSearchRequest,token:number):Promise<ContentSearchUpdate>{
+  const cancelled=Symbol(),rootChanged=Symbol(),files:ContentSearchFile[]=[]
+  let total=0,scanned=0,omittedSize=0,omittedRead=0,omittedDirectories=0,limited=false
+  const check=()=>{if(token!==this.contentSearch||this.applicationClose)throw cancelled}
+  const state=(done:boolean,stopped=false,delta=files):ContentSearchUpdate=>({generation:request.generation,root:request.root,files:delta,total,scanned,omittedSize,omittedRead,omittedDirectories,limited,done,cancelled:stopped})
+  const emit=(delta:ContentSearchFile[],removed?:string[])=>{check();this.emit({type:'content-search',contentSearch:{...state(false,false,delta),...(removed?{removed}:{})}})}
+  try{
+   check();if(!request.query)return state(true)
+   const authorized=await this.allowed(request.root);check();if(!authorized)throw new Error(t('contentSearch.error.root'))
+   const initial=await lstat(request.root);check();if(initial.isSymbolicLink()||!initial.isDirectory())throw new Error(t('contentSearch.error.root'))
+   const root=await realpath(request.root);check()
+   const checkRoot=async()=>{
+    check()
+    try{const current=await lstat(request.root);check();const canonical=await realpath(request.root);check();const authorized=await this.allowed(request.root);check();if(!authorized||current.isSymbolicLink()||!current.isDirectory()||current.dev!==initial.dev||current.ino!==initial.ino||canonical!==root)throw rootChanged}catch(error){check();if(error===rootChanged)throw error;throw rootChanged}
+   }
+   const pruned=await this.scanFiles(request.root,check,async batch=>{
+    await checkRoot()
+    for(const entry of batch){
+     check();scanned++
+     let handle:Awaited<ReturnType<typeof openFile>>|undefined,partial:ContentSearchFile|undefined
+     try{
+      if(!await this.allowed(entry.path)||!await contained(root,entry.path))throw new Error()
+      check();const before=await lstat(entry.path);check();if(before.isSymbolicLink()||!before.isFile())throw new Error()
+      const canonical=await realpath(entry.path);check()
+      const pendingRecord=[...this.records.values()].find(record=>record.info.path===canonical)
+      if(pendingRecord){await this.operations.get(pendingRecord.info.id);check()}
+      const record=[...this.records.values()].find(record=>record.info.path===canonical),revision=record?.info.revision
+      const currentRecord=()=>{check();if(record&&(this.records.get(record.info.id)!==record||record.info.revision!==revision||record.info.path!==canonical))throw new Error()}
+      let text:string
+      if(record?.info.dirty){
+       currentRecord();await checkRoot()
+       if(isTableDocument(record.info)){
+        const snapshot=await this.table.call<ContentTableSnapshot>('contentSnapshot',record.info.id);currentRecord()
+        if('tooLarge'in snapshot||snapshot.bytes.byteLength>CONTENT_SEARCH_BYTES){omittedSize++;continue}
+        const bytes=Buffer.from(snapshot.bytes)
+        const decoded=decodeCsvText(bytes);if(decoded.readonly)throw new Error();text=decoded.text
+       }else{
+        const format=record.textFormat??defaultTextFormat,length=format.encoding==='utf16le'||format.encoding==='utf16be'?record.text.length*2+(format.bom?2:0):format.encoding==='utf8'?Buffer.byteLength(record.text)+(format.bom?3:0):record.text.length
+        if(length>CONTENT_SEARCH_BYTES){omittedSize++;continue}
+        text=record.text
+       }
+      }else{
+       if(before.size>CONTENT_SEARCH_BYTES){omittedSize++;continue}
+       handle=await openFile(entry.path,constants.O_RDONLY|(constants.O_NOFOLLOW??0)|(constants.O_NONBLOCK??0));check()
+       const info=await handle.stat(),current=await lstat(entry.path);check()
+       if(!info.isFile()||current.isSymbolicLink()||!current.isFile()||info.dev!==before.dev||info.ino!==before.ino||current.dev!==info.dev||current.ino!==info.ino||info.size!==before.size||current.size!==info.size)throw new Error()
+       if(await realpath(entry.path)!==canonical||!await contained(root,canonical)||!await this.allowed(canonical))throw new Error()
+       await checkRoot()
+       const bytes=Buffer.alloc(info.size);let offset=0
+       while(offset<bytes.length){check();const read=await handle.read(bytes,offset,Math.min(65536,bytes.length-offset),offset);check();if(!read.bytesRead)break;offset+=read.bytesRead}
+       const after=await handle.stat(),now=await lstat(entry.path);check()
+       if(offset!==bytes.length||after.size!==info.size||after.mtimeMs!==info.mtimeMs||now.isSymbolicLink()||now.dev!==info.dev||now.ino!==info.ino||now.size!==info.size||now.mtimeMs!==info.mtimeMs||await realpath(entry.path)!==canonical)throw new Error()
+       await checkRoot();currentRecord()
+       const decoded=extensions[extname(entry.name).toLowerCase()]==='csv'?decodeCsvText(bytes):decodeTextDocument(bytes,record?.encodingOverride)
+       if(decoded.readonly&&!('pending'in decoded&&decoded.pending))throw new Error()
+       // Confirmar lectura sin pérdidas no confirma ni guarda la codificación del documento.
+       if('pending'in decoded&&decoded.pending)decodeTextDocument(bytes,decoded.format.encoding)
+       text=decoded.text
+      }
+      if(text.includes('\0'))throw new Error()
+      const result:ContentSearchFile={path:canonical,name:entry.name,relativePath:relative(root,canonical),kind:extensions[extname(entry.name).toLowerCase()],matches:[]},delta:typeof result.matches=[];partial=result
+      for await(const match of contentMatches(text,request.query,request.exact,{limit:CONTENT_SEARCH_MATCHES-total,check:currentRecord})){
+       currentRecord();if(!result.matches.length)files.push(result)
+       result.matches.push(match);delta.push(match);total++
+       if(result.matches.length===1||delta.length===16){await checkRoot();currentRecord();emit([{...result,matches:delta.splice(0)}])}
+      }
+      if(delta.length){await checkRoot();currentRecord();emit([{...result,matches:delta}])}
+      if(total===CONTENT_SEARCH_MATCHES)return true
+     }catch(error){check();if(error===rootChanged)throw error;omittedRead++;if(partial){const index=files.indexOf(partial);if(index!==-1){files.splice(index,1);total-=partial.matches.length;emit([],[partial.path])}}}
+     finally{await handle?.close().catch(()=>{})}
+    }
+    return false
+   },()=>{omittedDirectories++})
+   limited=pruned||omittedDirectories>0
+   await checkRoot();check();return state(true)
+  }catch(error){if(error===cancelled)return state(true,true);if(error===rootChanged){files.length=0;total=0;omittedDirectories++;limited=true;return state(true,true)}throw error}
+ }
  cancelTagList(){this.tagList++;this.cancelQueuedTagReads()}
  async listTags(root:string){
   const token=++this.tagList,check=()=>{if(token!==this.tagList)throw new Error('Lectura de etiquetas cancelada.')}
@@ -525,12 +619,12 @@ export class Documents {
   }).sort((a,b)=>normalizeTag(a.tag).localeCompare(normalizeTag(b.tag),'es'))
   return{tags,limited:limited||overflow}
  }
- private async scanFiles(root:string,check:()=>void,visit:(batch:TreeEntry[])=>Promise<boolean>):Promise<boolean>{
+ private async scanFiles(root:string,check:()=>void,visit:(batch:TreeEntry[])=>Promise<boolean>,skipped?:()=>void):Promise<boolean>{
   check();const authorized=await this.allowed(root);check();if(!authorized)throw new Error('Carpeta no autorizada.')
   const queue=[root],batch:TreeEntry[]=[];let cursor=0,pruned=false
   while(cursor<queue.length){
    check();const directory=queue[cursor++];let children:TreeEntry[]
-   try{const info=await lstat(directory);check();if(info.isSymbolicLink()||!info.isDirectory())continue;children=await this.tree(directory)}catch{check();continue}
+   try{const info=await lstat(directory);check();if(info.isSymbolicLink()||!info.isDirectory()){skipped?.();continue};children=await this.tree(directory)}catch{check();skipped?.();continue}
    check()
    for(const entry of children){
     check()
@@ -629,5 +723,5 @@ export class Documents {
   }catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')this.emit({type:'error',message:t('csvText.recoveryCleanup')})}
  }
  async image(id:string,source:string){if(this.get(id).info.analysisSubset)return null;if(source.startsWith('data:image/')&&source.length<16*1024*1024)return source;if(/^[a-z]+:/i.test(source)||source.startsWith('//'))return null;const r=this.get(id);try{const file=resolve(r.root,decodeURIComponent(source.split(/[?#]/)[0]));if(!await contained(r.root,file))return null;const mime:Record<string,string>={'.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.gif':'image/gif','.webp':'image/webp','.svg':'image/svg+xml'};const type=mime[extname(file).toLowerCase()];if(!type||(await stat(file)).size>8*1024*1024)return null;return `data:${type};base64,${(await readFile(file)).toString('base64')}`}catch{return null}}
- async shutdown(){for(const [id,r] of this.records){clearTimeout(r.timer);await this.checkpoint(id);await r.watcher?.close()}this.table.stop()}
+ async shutdown(){this.cancelContentSearch();await this.operations.get('content-search');for(const [id,r] of this.records){clearTimeout(r.timer);await this.checkpoint(id);await r.watcher?.close()}this.table.stop()}
 }

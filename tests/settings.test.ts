@@ -71,6 +71,19 @@ describe('APP-03 · modelo y persistencia de ajustes',()=>{
   await store.set({editor:{indent:4}});await store.set({tema:'dark'})
   expect((await new SettingsStore(path).get()).values.editor).toMatchObject({indent:4,csvColumnColors:false})
  })
+ it('BUS-1 · perfiles v1 anteriores empiezan por Nombre sin modificar sus bytes',async()=>{
+  const values=defaultSettings(),previous={...values,barraLateral:{visible:false,ancho:300,pestana:'files'}},content=JSON.stringify(previous,null,2)+'\n'
+  await writeFile(path,content);const restored=await store.get()
+  expect(restored).toMatchObject({readonly:false,migrationPending:false,values:{barraLateral:{visible:false,ancho:300,busqueda:'nombre'}}})
+  expect(restored.notice).toBeUndefined();expect(await readFile(path,'utf8')).toBe(content);expect(await readdir(folder)).toEqual(['settings.json'])
+ })
+ it('BUS-1 · recuerda Contenido al reabrir y conserva otros ajustes del explorador',async()=>{
+  await store.migrate({});await store.set({barraLateral:{busqueda:'contenido'}});await store.set({barraLateral:{visible:false,ancho:320}});await store.set({tema:'dark'})
+  expect((await new SettingsStore(path).get()).values).toMatchObject({tema:'dark',barraLateral:{visible:false,ancho:320,pestana:'files',busqueda:'contenido'}})
+  const before=await readFile(path)
+  for(const barraLateral of [{busqueda:'regex'},{busqueda:true},{query:'CANARIO'},{root:'/AJENO'}])await expect(store.set({barraLateral})).rejects.toThrow(/ajustes|settings/i)
+  expect((await readFile(path)).equals(before)).toBe(true);expect((await store.get()).values.barraLateral.busqueda).toBe('contenido')
+ })
  it.each([undefined,null,{},'localStorage bloqueado'])('S4 · %j usa defaults y finaliza la migración sin inventar preferencias',async value=>{
   const state=await store.migrate(value);expect(state.values).toEqual(defaultSettings());expect(state.migrationPending).toBe(false);expect(await disk()).toEqual(defaultSettings())
  })

@@ -8,6 +8,8 @@
  import {searchKeymap,highlightSelectionMatches,openSearchPanel,gotoLine} from '@codemirror/search'
  import {csvTextDocument,csvLineEndings,csvTextRange,replaceCsvText,insertCsvText,editorText,editorTextChanged,editorLineEnding,convertLineEndings} from '../lib/csv-text-model'
  import {editorPosition} from '../lib/editor-status'
+ import {contentMatchSelection} from '../lib/content-search-navigation'
+ import type {ContentMatch} from '../../shared/content-search'
  import {csvColumnExtensions,type CsvColumnPosition} from '../lib/csv-column-colors'
  import EditorStatus from './EditorStatus.svelte'
  import {t,getUILanguage} from '../lib/i18n.svelte'
@@ -22,10 +24,28 @@
  import {markdownFormatChange} from '../lib/markdown-editing'
  import {editorEditingExtensions,editorIndentation} from '../lib/editor-editing'
  import type {Settings} from '../../shared/settings'
- let {commands=[],oncommand,text='',readonly=false,kind='markdown',label='Editor de texto',showStatus=true,wrapLines=true,showWhitespace=false,csvDelimiter=',',csvHeader=true,csvColors=true,editing,onchange,onscroll,onformatstate,onselection,onimage,session,ontransactions,outlineEnabled=false,onoutline,oncurrentline,onblocks}: {commands?:readonly ApplicationShortcut[];oncommand?:(id:string)=>void;onblocks?:(blocks:DiagramBlock[],source:string,complete:boolean)=>void;outlineEnabled?:boolean;onoutline?:(headings:EditorHeading[],source:string)=>void;oncurrentline?:(from:number)=>void;session?:MarkdownSession;ontransactions?:(transactions:readonly Transaction[])=>void;text:string;label?:string;readonly?:boolean;kind?:string;showStatus?:boolean;wrapLines?:boolean;showWhitespace?:boolean;csvDelimiter?:string;csvHeader?:boolean;csvColors?:boolean;editing?:Settings['editor'];onchange:(text:string)=>void;onscroll?:(ratio:number)=>void;onformatstate?:(state:ReturnType<typeof lineFormatState>)=>void;onselection?:(selection:TextSelection|null)=>void;onimage?:(file:File,selection:TextSelection,source:string)=>void}=$props()
+ import type {SessionDocument} from '../../shared/session'
+ type SavedEditorPosition=Pick<SessionDocument,'selection'|'scroll'>
+ let {commands=[],oncommand,text='',readonly=false,kind='markdown',label='Editor de texto',showStatus=true,wrapLines=true,showWhitespace=false,csvDelimiter=',',csvHeader=true,csvColors=true,editing,onchange,onscroll,onformatstate,onselection,onimage,session,ontransactions,initialPosition,onsession,outlineEnabled=false,onoutline,oncurrentline,onblocks}: {initialPosition?:SavedEditorPosition;onsession?:(position:SavedEditorPosition)=>void;commands?:readonly ApplicationShortcut[];oncommand?:(id:string)=>void;onblocks?:(blocks:DiagramBlock[],source:string,complete:boolean)=>void;outlineEnabled?:boolean;onoutline?:(headings:EditorHeading[],source:string)=>void;oncurrentline?:(from:number)=>void;session?:MarkdownSession;ontransactions?:(transactions:readonly Transaction[])=>void;text:string;label?:string;readonly?:boolean;kind?:string;showStatus?:boolean;wrapLines?:boolean;showWhitespace?:boolean;csvDelimiter?:string;csvHeader?:boolean;csvColors?:boolean;editing?:Settings['editor'];onchange:(text:string)=>void;onscroll?:(ratio:number)=>void;onformatstate?:(state:ReturnType<typeof lineFormatState>)=>void;onselection?:(selection:TextSelection|null)=>void;onimage?:(file:File,selection:TextSelection,source:string)=>void}=$props()
  let host:HTMLDivElement
  let view:EditorView|undefined
  let mountedSession:MarkdownSession|undefined
+ let pendingPosition:SavedEditorPosition|undefined
+ const sessionMeasureKey={}
+ export function sessionPosition():SavedEditorPosition|undefined{
+  if(!view)return
+  const {anchor,head}=view.state.selection.main,{scrollTop:top,scrollLeft:left}=view.scrollDOM
+  return{selection:{anchor,head},scroll:{top:Math.max(0,top),left:Math.max(0,left)}}
+ }
+ function publishSession(){if(!pendingPosition){const value=sessionPosition();if(value)onsession?.(value)}}
+ function restoreSessionPosition(){
+  const owner=view,saved=pendingPosition;if(!owner||!saved)return
+  owner.requestMeasure({key:sessionMeasureKey,read:()=>owner.scrollDOM.clientHeight,write:height=>{
+   if(!height||view!==owner||pendingPosition!==saved)return
+   owner.scrollDOM.scrollTo({top:saved.scroll?.top??0,left:saved.scroll?.left??0})
+   pendingPosition=undefined;publishSession()
+  }})
+ }
  let applying=false
  let plainPaste=false,diagnosticSummary=$state(''),generalDiagramError=$state(false)
  const permission=new Compartment()
@@ -144,6 +164,12 @@
   const position=view.state.doc.line(line).from
   view.dispatch({selection:EditorSelection.cursor(position),effects:EditorView.scrollIntoView(position,{y:'center'}),annotations:Transaction.addToHistory.of(false)});view.focus();return true
  }
+ export function goToContentMatch(match:ContentMatch){
+  if(!view||isComposing())return false
+  const selection=contentMatchSelection(editorText(view.state),match)
+  if(!selection)return false
+  view.dispatch({selection:EditorSelection.range(selection.anchor,selection.head),effects:EditorView.scrollIntoView(selection.anchor,{y:'center'}),annotations:Transaction.addToHistory.of(false)});view.focus();return true
+ }
  function clipboard(event:ClipboardEvent,cut=false){
   if(!view||!view.state.field(csvLineEndings,false)||!event.clipboardData)return false
   const state=view.state,ranges=state.selection.ranges.filter(range=>!range.empty)
@@ -195,17 +221,27 @@
    const changed=update.transactions.some(editorTextChanged)
    if(changed){diagnosticSummary='';generalDiagramError=false;cancelOutline();if(!update.docChanged)lastOutlineDoc=undefined;if(!applying&&!sessionAtMount)onchange(editorText(update.state))}
    publishFormat(update.state)
-   if(changed||update.selectionSet)publishSelection(update.state)
+   if(changed||update.selectionSet){publishSelection(update.state);publishSession()}
    if(changed||update.selectionSet||update.startState.field(csvLineEndings,false)!==update.state.field(csvLineEndings,false))publishStatus(update.state)
    if(changed||syntaxTree(update.startState)!==syntaxTree(update.state))publishOutline()
-   if(update.geometryChanged||update.viewportChanged)publishVisibleLine()
-  }),EditorView.domEventHandlers({paste,drop,copy:event=>clipboard(event),cut:event=>clipboard(event,true),keydown:()=>{plainPaste=false},blur:()=>{plainPaste=false},scroll:()=>{const el=view!.scrollDOM;onscroll?.(el.scrollTop/Math.max(1,el.scrollHeight-el.clientHeight));publishVisibleLine()},compositionstart:()=>{cancelOutline()},compositionend:()=>{queueMicrotask(publishOutline)}})]
+   if(update.geometryChanged||update.viewportChanged){publishVisibleLine();restoreSessionPosition()}
+  }),EditorView.domEventHandlers({paste,drop,copy:event=>clipboard(event),cut:event=>clipboard(event,true),keydown:()=>{plainPaste=false},blur:()=>{plainPaste=false},scroll:()=>{const el=view!.scrollDOM;onscroll?.(el.scrollTop/Math.max(1,el.scrollHeight-el.clientHeight));publishVisibleLine();publishSession()},compositionstart:()=>{cancelOutline()},compositionend:()=>{queueMicrotask(publishOutline)}})]
   if(sessionAtMount&&dispatch)dispatch([sessionAtMount.state.update({effects:sessionAtMount.ui.reconfigure(extensions)})])
   view=new EditorView({parent:host,state:sessionAtMount?.state??EditorState.create({doc:textDocument?.doc??text,extensions}),...(sessionAtMount&&dispatch?{dispatchTransactions:dispatch}:{})})
   if(sessionAtMount)sessionAtMount.receive=transactions=>view?.update(transactions)
+  pendingPosition=initialPosition
+  if(pendingPosition?.selection){
+   const clamp=(value:number)=>{
+    const doc=view!.state.doc;let offset=Math.max(0,Math.min(value,doc.length))
+    if(offset>0&&offset<doc.length&&/[\uD800-\uDBFF]/.test(doc.sliceString(offset-1,offset))&&/[\uDC00-\uDFFF]/.test(doc.sliceString(offset,offset+1)))offset--
+    return offset
+   }
+   view.dispatch({selection:EditorSelection.range(clamp(pendingPosition.selection.anchor),clamp(pendingPosition.selection.head)),annotations:Transaction.addToHistory.of(false)})
+  }
+  restoreSessionPosition()
   const plain=()=>{plainPaste=!!view?.hasFocus}
   window.addEventListener('freya-paste-plain',plain)
-  publishFormat(view.state);publishSelection(view.state);publishStatus(view.state);publishOutline();publishVisibleLine()
+  publishFormat(view.state);publishSelection(view.state);publishStatus(view.state);publishOutline();publishVisibleLine();publishSession()
   return()=>{cancelOutline();window.removeEventListener('freya-paste-plain',plain);if(sessionAtMount){sessionAtMount.receive=undefined;dispatch?.([sessionAtMount.state.update({effects:sessionAtMount.ui.reconfigure([])})])}view?.destroy();view=undefined}
  })
  $effect(()=>{commands;if(view)view.dispatch({effects:applicationKeys.reconfigure(applicationKeymap())})})

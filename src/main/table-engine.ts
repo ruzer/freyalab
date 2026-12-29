@@ -21,6 +21,7 @@ import {analyzeColumn,numeric,descriptive} from './table-analysis'
 import type {CalculatedColumnPreview,ColumnAnalysisRequest,ColumnAnalysis,ColumnProfileRequest,ColumnProfileHint,TableTransformEdit,TableTransformPreview,TableEmptyEdit,TableEmptyPreview,SqlProgress} from '../shared/types'
 import {CalculationError,readCalculationError,type CalculateColumnEdit,type CalculatedValue} from '../shared/calculated-column'
 import {t} from '../shared/i18n'
+import {CONTENT_SEARCH_BYTES,type ContentTableSnapshot} from '../shared/content-search'
 import {RecipeOperationError,type RecipeOperationResult,type RecipeOperationSource} from '../shared/recipe-operation'
 import type { Encoding, TableEdit, TableExport, TableOptions, TablePage, TableQuery, TableConditionGroup, TableRow, TableStats, TableRange, TableRangeEdit, TableRangePreview,TableStatsOptions,LargeViewRequest } from '../shared/types'
 
@@ -733,6 +734,7 @@ export class TableEngine {
   if(used)parts.push(chunk.subarray(0,used))
   return Buffer.concat(parts,length)
  }
+ async contentSnapshot(id:string):Promise<ContentTableSnapshot>{const bytes=await this.serialize(id);return bytes.byteLength>CONTENT_SEARCH_BYTES?{tooLarge:true}:{bytes}}
  async serialize(id:string,options?:TableExport):Promise<Buffer>{const s=this.editable(id),revision=s.revision;if(!options&&this.lossless.has(s))return this.serializeCalculated(id,s,revision);let records:string[][];if(options){const selection=await this.selected(id,options);records=s.header?[selection.headers,...selection.rows]:selection.rows}else records=s.header?[s.headers.slice(0,s.headerWidth),...s.rows.map(row=>row.cells)]:s.rows.map(row=>row.cells)
   if(this.states.get(id)!==s||s.revision!==revision)throw new Error('La tabla cambió durante la exportación.');
   const text=stringify(records,{delimiter:validDelimiter(options?.delimiter??s.delimiter),record_delimiter:s.eol,eof:options?true:s.finalEol,quoted_match:/[\r\n]/})
