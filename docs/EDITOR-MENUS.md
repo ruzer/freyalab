@@ -266,3 +266,25 @@ La barra de estado muestra la codificación y, cuando existe, la firma BOM. UTF-
 **Guardar** conserva la codificación actual. En el diálogo, **Guardar con codificación…** escribe el documento en la codificación que elegiste. Las conversiones a UTF-16 incluyen BOM para que se detecte al abrir. Si el original tiene BOM, elige una codificación Unicode para conservarlo. Si algún carácter no se puede representar o el resultado supera 10 MiB, se rechaza el guardado antes de escribir. Los saltos de línea del texto guardado se conservan en una conversión de codificación.
 
 Windows-1252 y Latin-1 pueden representar los mismos bytes con caracteres distintos. Confirma cómo leer el archivo la próxima vez que abras uno sin BOM cuando la detección no pueda resolverlo.
+
+## Qué Markdown entiende FreyaLab
+
+| Forma | FreyaLab (vista previa, HTML, PDF y Word) | GitHub |
+| --- | --- | --- |
+| Títulos, énfasis, listas, citas, código y enlaces | Sí | Sí |
+| Tablas, tareas, tachado `~texto~`/`~~texto~~`, notas al pie | Sí | Sí |
+| Fórmulas `$…$` y `$$…$$` | Sí | Sí |
+| Nombres gemoji `:smile:` | Unicode local; desconocidos y `:octocat:` siguen literales | Sí; sus emojis propios pueden usar imágenes |
+| `[TOC]` como párrafo | Primer marcador: índice en ese lugar; segunda marca literal; no duplica `toc: true` | No genera un índice con esta marca |
+| `Término` seguido inmediatamente por `: Definición` | Lista de definiciones; término en negrita, definición de un párrafo con sangría | No |
+| `==resaltado==` | Resaltado | No |
+| `x^2^` | Superíndice, sin espacio interior junto a las marcas | No |
+| `<sub>`, `<sup>`, `<mark>`, `<kbd>`, `<ins>`, `<u>`, `<br>`, `<img>` | Lista HTML restringida; sin eventos ni estilos del documento | Admite parte de este HTML; su filtrado puede diferir |
+| Figuras/tablas numeradas, citas bibliográficas y YAML de reporte | Formato académico de FreyaLab | No aplica esas reglas académicas |
+| `[[wiki]]`, abreviaturas y bloques `:::` | No se convierten | No son formas GFM generales |
+
+Las formas nuevas no se interpretan dentro de código, fórmulas, destinos de enlaces, HTML ni YAML. El formato de la etiqueta Markdown de un enlace sí puede mostrarse. `a == b == c`, `a ^ b ^ c`, las notas `[^1]`, las horas y los nombres emoji desconocidos conservan su significado. El subíndice se escribe con `<sub>`; un solo `~` continúa siendo tachado.
+
+El índice Word es el índice nativo de Pandoc y se coloca al principio, incluso cuando la marca `[TOC]` aparece en otra posición. Word puede actualizar sus campos al abrirlo. Una definición `[TOC]: dirección` es un enlace, no una orden de índice. Mostrar o exportar nunca reescribe el Markdown original.
+
+Los nombres emoji provienen de github/gemoji, revisión `fadaeaf1f1a9be82b321316a6c5502e43138b2f6`, MIT. Sólo se incluyen alias y caracteres; el catálogo se carga cuando aparece un candidato y no se consulta la red.
