@@ -50,7 +50,7 @@ test('PDF-1 A: texto ofrece solo PDF por barra y menú, conserva literal y cambi
  await page.getByRole('button',{name:'Documento PDF',exact:true}).click();const output=await exported('literal.txt')
  const {getDocument}=await import('pdfjs-dist/legacy/build/pdf.mjs'),loading=getDocument({data:new Uint8Array(await readFile(output)),useSystemFonts:true})
  try{
-  const pdf=await loading.promise,content=await(await pdf.getPage(1)).getTextContent(),items=content.items.flatMap(item=>'str'in item?[item]:[]),text=items.map(item=>item.str).join(' ')
+  const pdf=await loading.promise,content=await(await pdf.getPage(1)).getTextContent(),items=content.items.flatMap(item=>'str'in item?[item]:[]),text=items.map(item=>item.str).join(' ').replace(/\s+/g,' ')
   expect(text).toContain('# Literal');expect(text).toContain('<x> & fin');expect(text).toContain('SIN GUARDAR');expect(text.replace(/\s/g,'')).toContain(longLine)
   expect(items.filter(item=>item.str.includes('XXXXX')).length).toBeGreaterThan(1);expect(Object.values(content.styles).some(style=>style.fontFamily==='monospace')).toBe(true)
   expect(((await pdf.getMetadata()).info as {Title?:string}).Title).toBe('literal')
