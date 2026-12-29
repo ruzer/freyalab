@@ -11,7 +11,7 @@ Capturas originales en español, a 1280×720, con perfiles y documentos sintéti
 | Menú contextual | [PNG](light-contexto.png) | [PNG](dark-contexto.png) |
 | Menú Ver | [PNG](light-ver.png) | [PNG](dark-ver.png) |
 
-Validación local: tipos 0/0, build, 214unitarias enfocadas y 18E2E (16 VIS, menú del explorador y conservación del panel lateral), sin reintentos. Los 11consumidores del cambio a `treeitem` también aprobaron; se conservaron sus aserciones. Español, inglés y en-XA verificados.
+Validación local: tipos 0/0, build, 214 unitarias enfocadas y 18 E2E (16 VIS, menú del explorador y conservación del panel lateral), sin reintentos. Los 11 consumidores del cambio a `treeitem` también aprobaron; se conservaron sus aserciones. Español, inglés y en-XA verificados.
 
 Medición fuera de CI: Markdown de 8192 bytes, diez recorridos desde `keyup` hasta dos fotogramas después del contenido visible. Descontando 150 ms del explorador: mediana 172,05 ms y máximo 179 ms; totales 320,9–329 ms. macOS 27.0.1, M2 Max, 32 GiB, arm64, Node 24.22.1. Este dato corresponde al equipo medido; no añade un presupuesto de CI.
 
