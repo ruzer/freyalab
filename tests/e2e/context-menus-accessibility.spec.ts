@@ -161,7 +161,7 @@ for(const locale of ['es','en-XA'] as const)for(const theme of ['light','dark'] 
   await text.press('Escape');await expect(editor).toBeFocused()
 
   const tab=page.getByRole('tab',{name:'encuesta.csv',exact:true})
-  await captureFamily(info,'tab',tab,['encuesta.csv',label('context.close'),'|',label('project.showFolder')],referenceHeight,measurements)
+  await captureFamily(info,'tab',tab,['encuesta.csv',label('menu.file.reopenClosed'),label('context.close'),'|',label('project.showFolder')],referenceHeight,measurements)
 
   const file=page.locator('.tree-scroll').getByRole('treeitem',{name:'encuesta.csv',exact:true})
   // captureFamily espera la disponibilidad de Texto antes de recorrer cada apertura.

@@ -1,5 +1,7 @@
 import {normalizeSession,sessionViewSchema,type SessionDocument,type SessionState} from '../shared/session'
 import type {DocumentInfo} from '../shared/types'
+import {t} from '../shared/i18n'
+export class SessionReferenceError extends Error {readonly code='SESSION_REFERENCE';constructor(){super(t('session.reference'))}}
 
 interface Store {
  read(enabled:boolean):Promise<SessionState|null>
@@ -30,7 +32,6 @@ export class SessionController {
  update(input:unknown){
   const view=sessionViewSchema.parse(input)
   if(!this.accepting)return
-  if(!this.deps.enabled()){this.deps.store.update({version:1,documents:[],activePath:null},false);return}
   const available=new Map(this.deps.documents().map(document=>[document.id,document])),documents:SessionDocument[]=[]
   this.views.clear()
   for(const item of view.documents){
@@ -41,6 +42,7 @@ export class SessionController {
     ...(document.readonly?{readonly:true}:{}),...(document.kind==='csv'?{view:document.csvView??'table'}:{})}
    documents.push(saved);this.views.set(id,saved)
   }
+  if(!this.deps.enabled()){this.deps.store.update({version:1,documents:[],activePath:null},false);return}
   const active=view.activeId?this.views.get(view.activeId)?.path:null
   const state=normalizeSession({version:1,documents,activePath:active??null,
    ...(view.folder&&this.deps.folderAllowed(view.folder)?{folder:view.folder}:{}),
@@ -48,9 +50,9 @@ export class SessionController {
   this.deps.store.update(state,true)
  }
  async restore(index:number){
-  if(!Number.isInteger(index)||index<0||!this.deps.enabled())throw new Error('SESSION_REFERENCE')
+  if(!Number.isInteger(index)||index<0||!this.deps.enabled())throw new SessionReferenceError()
   const state=this.plan?.documents[index]
-  if(!state)throw new Error('SESSION_REFERENCE')
+  if(!state)throw new SessionReferenceError()
   const document=await this.deps.restore(state)
   return{document,state}
  }

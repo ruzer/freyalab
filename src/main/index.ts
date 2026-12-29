@@ -22,7 +22,7 @@ import {t,formatList} from '../shared/i18n'
 import {applicationInfo,copyApplicationInfo,thirdPartyNotices} from './app-info'
 import {SettingsStore} from './settings'
 import {SessionStore} from './session-store'
-import {SessionController} from './session-controller'
+import {SessionController,SessionReferenceError} from './session-controller'
 import {sessionViewSchema,type SessionStartup} from '../shared/session'
 import {UpdatesService,releaseUrl} from './updates'
 import {resetSettings,clearRecents,showDataFolder} from './settings-actions'
@@ -255,7 +255,7 @@ async function handle(operation:string,args:unknown[]){
  case'updates:remind':z.tuple([]).parse(args);return changedSettings(await updates.remind())
  case'updates:open':{const[url]=z.tuple([z.string().max(2048)]).parse(args);if(!releaseUrl(url))throw new Error(t('updates.error.invalid'));await shell.openExternal(url);return}
  case'settings:get':{z.tuple([]).parse(args);const state=await settings.get();return changedSettings(settingsStartupNotice&&!state.notice?{...state,notice:settingsStartupNotice}:state)}
- case'settings:set':{const [patch]=z.tuple([z.unknown()]).parse(args),state=await settings.set(patch);settingsStartupNotice=undefined;return changedSettings(state,typeof patch==='object'&&patch!==null&&Object.hasOwn(patch,'idioma'))}
+ case'settings:set':{const [patch]=z.tuple([z.unknown()]).parse(args),state=await settings.set(patch);settingsStartupNotice=undefined;const result=changedSettings(state,typeof patch==='object'&&patch!==null&&Object.hasOwn(patch,'idioma'));if(!state.values.reabrirUltimo)await session.flush();return result}
  case'settings:migrate':{const [previous]=z.tuple([legacySettingsInputSchema]).parse(args);return changedSettings(await settings.migrate(previous))}
  case'settings:reset':{z.tuple([]).parse(args);const state=await resetSettings(settings,window);if(!state)return null;settingsStartupNotice=undefined;return changedSettings(state,true)}
  case'recents:clear':{z.tuple([]).parse(args);const cleared=await clearRecents(window);if(cleared){await session.clear();sessionStartup=Promise.resolve({session:null,systemOpening:false,failures:[],closedCount:0});sessionChanged()}return cleared}
@@ -445,7 +445,7 @@ app.whenReady().then(async()=>{
  const analysisTimings:SqlTiming[]|undefined=process.env.FREYALAB_TEST==='1'&&process.env.FREYALAB_TEST_ANALYSIS_PROFILE==='1'?[]:undefined
  if(analysisTimings)Reflect.set(globalThis,'freyaSQLTimings',analysisTimings)
  analytics=new SqlService(docs,progress=>window?.webContents.send('freya:event',{type:'analysis',progress}),analysisTimings?value=>{analysisTimings.push(value);if(analysisTimings.length>100)analysisTimings.shift()}:undefined)
- ipcMain.handle('freya',async(event,operation,...args)=>{assertSender(event);try{const result=await handle(z.string().max(100).parse(operation),args);if(['open','openPaths','save','saveTextEncoding','recover','recents:clear','promoteQuickView','setLocked'].includes(operation)){await refreshMenuRecents();if(projects.active&&projects.results.length)await publishProject();if(operation==='recents:clear')window?.webContents.send('freya:event',{type:'recents'})}else if(['new','close','reload','reopenTextEncoding','quickView','closeQuickView'].includes(operation))refreshApplicationMenu();return result}catch(e){throw new Error(e instanceof z.ZodError?t('error.invalidOperation'):(e as Error).message==='SESSION_REFERENCE'?t('session.reference'):(e as Error).message)}})
+ ipcMain.handle('freya',async(event,operation,...args)=>{assertSender(event);try{const result=await handle(z.string().max(100).parse(operation),args);if(['open','openPaths','save','saveTextEncoding','recover','recents:clear','promoteQuickView','setLocked'].includes(operation)){await refreshMenuRecents();if(projects.active&&projects.results.length)await publishProject();if(operation==='recents:clear')window?.webContents.send('freya:event',{type:'recents'})}else if(['new','close','reload','reopenTextEncoding','quickView','closeQuickView'].includes(operation))refreshApplicationMenu();return result}catch(e){throw new Error(e instanceof z.ZodError?t('error.invalidOperation'):e instanceof SessionReferenceError?e.message:(e as Error).message)}})
  ipcMain.on('freya:drop',(event,paths)=>{assertSender(event);for(const p of z.array(path).max(100).parse(paths))docs.grants.add(resolve(p))})
  ipcMain.on('freya:paste-plain',event=>{
   try{assertSender(event);if(!event.sender.isDestroyed())event.sender.pasteAndMatchStyle()}

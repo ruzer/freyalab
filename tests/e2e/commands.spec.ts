@@ -404,7 +404,7 @@ test('APP-03: Archivos y Avanzado confirman sus acciones y conservan los documen
  })
  await clickApplicationMenu('app.settings');const dialog=page.getByRole('dialog',{name:'Ajustes',exact:true})
  await expect.poll(async()=>(await applicationMenuItem('file.close'))?.enabled).toBe(false)
- await dialog.getByRole('tab',{name:'Archivos',exact:true}).click();const clear=dialog.getByRole('button',{name:'Borrar lista de archivos recientes',exact:true})
+ await dialog.getByRole('tab',{name:'Archivos',exact:true}).click();const clear=dialog.getByRole('button',{name:es['settings.clearRecents'],exact:true})
  await clear.click();await expect(dialog).toHaveAttribute('aria-busy','false');expect(await page.evaluate(()=>window.freya.recents())).toEqual(before)
  await clear.click();await expect.poll(()=>page.evaluate(()=>window.freya.recents())).toEqual([])
  await dialog.getByRole('tab',{name:'Avanzado',exact:true}).click();await dialog.getByRole('checkbox',{name:'Mostrar herramientas de desarrollo',exact:true}).check()
