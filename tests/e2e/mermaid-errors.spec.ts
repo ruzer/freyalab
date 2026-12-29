@@ -34,6 +34,26 @@ async function spanishError(){
  await expect(notice().locator('details')).not.toHaveAttribute('open','')
 }
 
+test('MER-012 · subgraph cerrado en la misma línea no sustituye el aviso de la flecha final',async()=>{
+ const text='%% antes\nflowchart LR\n subgraph X; A --> B; end\n B -->\n%% después\n', {path}=await open(text)
+ await spanishError();await expect(status()).toContainText('Falta completar el diagrama.')
+ await expect(status()).toContainText('después de la línea 4');await expect(status()).not.toContainText('Falta cerrar el subgraph')
+ await expect(page.locator('.cm-line.cm-diagram-error')).toHaveAttribute('data-diagram-line','4')
+ expect(await source()).toBe(text);expect(await readFile(path,'utf8')).toBe(text)
+})
+for(const scenario of [
+ {locale:'es' as const,title:'El valor de la porción no puede ser negativo.',hint:'Escribe un número igual o mayor que cero después de los dos puntos.'},
+ {locale:'en' as const,title:'A slice value cannot be negative.',hint:'Write a number greater than or equal to zero after the colon.'},
+])test(`MER-012 · pie negativo muestra un aviso accionable en ${scenario.locale} sin ubicación inventada`,async()=>{
+ await page.evaluate(locale=>window.freya.setLanguage(locale),scenario.locale)
+ const text='%% antes\npie\n "Deuda" : -2\n', {path}=await open(text)
+ await expect(status()).toContainText(scenario.title);await expect(status()).toContainText(scenario.hint)
+ await expect(status()).not.toContainText('Ubicación:');await expect(page.locator('.cm-line.cm-diagram-error')).toHaveCount(0)
+ expect(await notice().locator('details pre').textContent()).toContain('Negative values are not allowed in pie charts.')
+ expect(await source()).toBe(text);expect(await readFile(path,'utf8')).toBe(text)
+ await replace('pie\n "Deuda" : 2\n');await expect(notice()).toHaveCount(0);await expect(drawing().locator('svg')).toContainText('Deuda')
+})
+
 // Se usa el renderizador real, sin simular Mermaid ni retrasar artificialmente sus respuestas.
 test('último dibujo válido: romper y corregir conserva SVG atenuado, aviso español y selección de fuente',async()=>{
  await open();await expect(drawing().locator('svg')).toBeVisible();await settled()
