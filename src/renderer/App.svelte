@@ -3,6 +3,7 @@
  import {controlHint,controlReasons} from './lib/control-hint'
  import {t,plural,formatNumber,setUILanguage,getUILanguage} from './lib/i18n.svelte'
  import {defaultSettings,type Settings,type SettingsPatch,type SettingsState} from '../shared/settings'
+ import type {SessionDocument,SessionView,SessionStartup} from '../shared/session'
  import {loadSettings} from './lib/settings-client'
  import {Transaction,StateEffect} from '@codemirror/state'
  import {csvTextStatistics} from '../shared/csv-text'
@@ -76,9 +77,7 @@
  type WorkspaceSidebarTab=SidebarTab|'project'
  const initialSettings=defaultSettings()
  let preferencesState=$state<SettingsState>({values:initialSettings,readonly:false,migrationPending:true});let settingsReady:Promise<void>|undefined,settingsNotice:string|undefined,settingsWrites=0
- let nextMarkdownMode:Settings['markdown']['modoInicial']|undefined=initialSettings.markdown.modoInicial
  function applySettings(state:SettingsState){
-  if(state.values.markdown.modoInicial!==preferencesState.values.markdown.modoInicial)nextMarkdownMode=state.values.markdown.modoInicial
   preferencesState=state;if(!settingsWrites){theme=state.values.tema;sidebar=state.values.barraLateral.visible;sidebarWidth=state.values.barraLateral.ancho;sidebarTab=state.values.barraLateral.pestana;split=state.values.division}
   if(state.notice!==settingsNotice){settingsNotice=state.notice;if(state.notice)notify(state.notice,'info')}
  }
@@ -95,7 +94,7 @@
  }
 
  async function resetPreferences(){const state=await window.freya.resetSettings();if(!state)return false;applySettings(state);return true}
- async function clearRecentList(){const cleared=await window.freya.clearRecents();if(cleared)recent=[];return cleared}
+ async function clearRecentList(){await persistSessionView();const cleared=await window.freya.clearRecents();if(cleared){recent=[];sessionEpoch++;sessionSavingAllowed=false;closedTabs=0}return cleared}
  let external=$state<string[]>([])
  let documents=$state<DocumentInfo[]>([]),activeId=$state(''),folderPath=$state(''),entries=$state<TreeEntry[]>([]),recent=$state<string[]>([]),recoveries=$state<RecoveryEntry[]>([])
  let analyses=$state<AnalysisTab[]>([]),selectedAnalysisId=$state('')
@@ -104,6 +103,75 @@
  const selectedTabId=$derived(activeAnalysis?.id??activeId)
  let workspaceTabBar=$state<WorkspaceTabs>()
  let closedDuringStartup:Set<string>|undefined=new Set()
+ type SessionPosition=Omit<SessionView['documents'][number],'id'>
+ const sessionPositions=new Map<string,SessionPosition>()
+ let sessionLoaded=$state(false),sessionRestoring=$state(false),closedTabs=$state(0),sessionMissing=$state<string[]>([])
+ let sessionEpoch=0,sessionInteraction=0,sessionSavingAllowed=true,sessionQueued=false,sessionWrite=Promise.resolve(),sessionWriteFailed=false
+ const sessionName=(path:string)=>path.split(/[\\/]/).at(-1)??path
+ function savedPosition(id:string):SessionPosition{
+  const previous=sessionPositions.get(id)
+  if(previous)return previous
+  const doc=documents.find(value=>value.id===id),position:SessionPosition={mode:doc?.kind==='markdown'||doc?.kind==='mermaid'?preferencesState.values.markdown.modoInicial:'edit',lastUsed:Date.now()}
+  sessionPositions.set(id,position);return position
+ }
+ function restoredPosition({mode,lastUsed,selection,scroll,previewScroll}:SessionDocument):SessionPosition{return{mode,lastUsed,...(selection?{selection}:{}),...(scroll?{scroll}:{}),...(previewScroll!==undefined?{previewScroll}:{})}}
+ function captureActivePosition(){
+  const doc=documents.find(value=>value.id===activeId)
+  if(!doc||selectedAnalysisId||doc.quickView||doc.analysisSubset)return
+  const position=savedPosition(doc.id),textPosition=doc.kind==='csv'&&doc.csvView!=='text'?csv?.sessionPosition():editor?.sessionPosition()
+  sessionPositions.set(doc.id,{...position,...textPosition,mode,...(doc.kind==='markdown'&&effectiveMode!=='edit'?{previewScroll:preview?.sessionPosition()??position.previewScroll}:{} )})
+ }
+ function sessionView():SessionView{
+  return{documents:documents.filter(doc=>doc.path&&!doc.quickView&&!doc.analysisSubset).map(doc=>({id:doc.id,...savedPosition(doc.id),...(doc.id===activeId?{mode}:{} )})),activeId:activeId||null,...(folderPath?{folder:folderPath}:{}),...(activeProject?{project:activeProject.path}:{})}
+ }
+ function queueSessionSave(){
+  if(!sessionLoaded||!sessionSavingAllowed||!preferencesState.values.reabrirUltimo||sessionQueued)return
+  sessionQueued=true
+  queueMicrotask(()=>{
+   sessionQueued=false
+   if(!sessionLoaded||!sessionSavingAllowed||!preferencesState.values.reabrirUltimo)return
+   const value=sessionView()
+   sessionWrite=sessionWrite.catch(()=>{}).then(()=>window.freya.sessionUpdate(value)).then(()=>{sessionWriteFailed=false},()=>{if(!sessionWriteFailed)notify(t('session.saveFailed'),'warning');sessionWriteFailed=true})
+  })
+ }
+ function receiveSessionPosition(id:string){return(position:Pick<SessionDocument,'selection'|'scroll'>)=>{
+  const previous=savedPosition(id)
+  if(JSON.stringify([previous.selection,previous.scroll])===JSON.stringify([position.selection,position.scroll]))return
+  sessionPositions.set(id,{...previous,...position});if(sessionLoaded&&document.activeElement?.closest('.cm-content,.csv-scroll'))sessionSavingAllowed=true;queueSessionSave()
+ }}
+ function receivePreviewPosition(id:string){return(previewScroll:number)=>{const previous=savedPosition(id);if(previous.previewScroll!==previewScroll){sessionPositions.set(id,{...previous,previewScroll});queueSessionSave()}}}
+ async function persistSessionView(){captureActivePosition();if(sessionLoaded&&!preferencesState.values.reabrirUltimo){await window.freya.sessionUpdate(sessionView());return}queueSessionSave();await Promise.resolve();await sessionWrite}
+ async function reopenClosed(){await action(async()=>{
+  captureActivePosition();const restored=await window.freya.reopenClosed();if(!restored)return
+  sessionPositions.set(restored.document.id,restoredPosition(restored.state));merge(restored.document);await activate(restored.document.id);await tick()
+  if(restored.document.locked&&restored.document.kind==='markdown')preview?.focus();else if(restored.document.kind==='csv'&&restored.document.csvView!=='text')csv?.focusDocument();else editor?.focus()
+ })}
+ async function restoreSession(startup:SessionStartup){
+  closedTabs=startup.closedCount;const missing=[...startup.failures]
+  const plan=startup.session,epoch=sessionEpoch
+  sessionRestoring=!!plan?.documents.length
+  try{
+   if(plan?.folder&&!folderPath&&!sessionInteraction){folderPath=plan.folder;const tree=await window.freya.tree(plan.folder);if(folderPath===plan.folder)entries=tree}
+   if(plan){
+    const indexes=plan.documents.map((_,index)=>index),activeIndex=plan.documents.findIndex(value=>value.path===plan.activePath)
+    if(activeIndex>=0)indexes.splice(0,0,...indexes.splice(activeIndex,1))
+    for(const index of indexes){
+     if(epoch!==sessionEpoch)break
+     const state=plan.documents[index]
+     try{
+      const restored=await window.freya.sessionRestore(index)
+      if(epoch!==sessionEpoch)break
+      if(!documents.some(value=>value.id===restored.document.id)){
+       sessionPositions.set(restored.document.id,restoredPosition(restored.state));documents=[...documents,restored.document]
+       const order=new Map(plan.documents.map((value,index)=>[value.path,index]));documents=[...documents].sort((a,b)=>(order.get(a.path??'')??Infinity)-(order.get(b.path??'')??Infinity))
+      }
+      if(!startup.systemOpening&&!activeId&&!sessionInteraction)await activate(restored.document.id,'',true)
+      await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
+     }catch{missing.push(sessionName(state.path))}
+    }
+   }
+  }finally{if(epoch===sessionEpoch)sessionMissing=missing;sessionRestoring=false;await window.freya.sessionReady();sessionLoaded=true;queueSessionSave()}
+ }
  let sidebar=$state(initialSettings.barraLateral.visible),sidebarWidth=$state(initialSettings.barraLateral.ancho),split=$state(initialSettings.division),filterFiles=$state('')
  let sidebarTab=$state<SidebarTab>(initialSettings.barraLateral.pestana)
  let activeProject=$state<ProjectInfo|null>(null),projectRecents=$state<ProjectRecent[]>([]),showProject=$state(false),projectDialog=$state(false),projectGeneration=0
@@ -432,16 +500,18 @@
   parent.appendChild(node);return{destroy:()=>node.remove()}
  }
  function receiveDocumentStatus(value:string,id:string){if(activeId===id&&!csvText){status=value;statusDocumentId=id}}
- function activate(id:string,analysisId=''){
+ function activate(id:string,analysisId='',restoring=false){
   const generation=++activationGeneration
   if(activeId===id&&selectedAnalysisId===analysisId){workspaceTabBar?.revealSelected();return}
   const previous=activeId
+  captureActivePosition()
+  if(!restoring)sessionSavingAllowed=true
   return action(async()=>{
    if(previous&&documents.some(document=>document.id===previous))await prepareDocumentAction(previous)
    if(generation!==activationGeneration||activeId!==previous||id&&!documents.some(document=>document.id===id))return
    selectedAnalysisId=analysisId;exportMenu=false
    if(activeId===id)return
-   activeId=id;if(documents.find(document=>document.id===id)?.kind==='markdown'&&nextMarkdownMode!==undefined){mode=nextMarkdownMode;nextMarkdownMode=undefined}diagramCandidates=undefined;diagnostics=undefined;headings=[];headingDocument='';previewHeading=undefined;headingsSource='';editorSource='';editorHeadings=[];editorLine=0;editorDocument=''
+   activeId=id;if(id){const position=savedPosition(id);mode=position.mode;if(!restoring)sessionPositions.set(id,{...position,lastUsed:Date.now()})}queueSessionSave();diagramCandidates=undefined;diagnostics=undefined;headings=[];headingDocument='';previewHeading=undefined;headingsSource='';editorSource='';editorHeadings=[];editorLine=0;editorDocument=''
   })
  }
  async function openAnalysis(documentId:string,section:AnalysisSection='info',statistics?:AnalysisStatistics){await action(async()=>{
@@ -515,7 +585,7 @@
  }
  async function searchText(){if(active?.locked){if(active.kind==='markdown'){preview?.search();return}if(active.kind==='mermaid'){diagram?.search();return}}if(active?.kind==='markdown'&&mode==='preview'){mode='edit';await tick()}editor?.search()}
  function merge(doc:DocumentInfo,focus=false,assetUpdate?:{source:string;changes:AssetChange[];undoable:boolean;selection?:{anchor:number;head:number}}){
-  const old=documents.find(value=>value.id===doc.id);if(old&&old.csvView!==doc.csvView){exportMenu=false;external=external.filter(value=>value!==doc.id);if(doc.id===activeId){status=doc.name;statusDocumentId=doc.id}}
+  const old=documents.find(value=>value.id===doc.id);if(old&&old.csvView!==doc.csvView){sessionPositions.set(doc.id,{mode:'edit',lastUsed:Date.now()});exportMenu=false;external=external.filter(value=>value!==doc.id);if(doc.id===activeId){status=doc.name;statusDocumentId=doc.id}}
   const fresh=!old,session=textSessions.get(doc.id)
   if(session&&doc.text!==undefined&&doc.text!==editorText(session.state)){const transaction=assetUpdate?assetTransaction(session.state,assetUpdate.source,assetUpdate.changes,doc.text,assetUpdate.undoable,assetUpdate.selection):session.state.update({...replaceCsvText(session.state,0,session.state.doc.length,doc.text),annotations:Transaction.addToHistory.of(false)});if(!transaction)throw new Error('El documento cambió durante la operación. Se conserva tu edición; revisa la copia guardada antes de continuar.');session.state=transaction.state;session.receive?.([transaction])}
   if(opening?.id===doc.id)opening=null;documents=fresh?[...documents,doc]:documents.map(d=>d.id===doc.id?doc:d);if(focus||!activeId)activate(doc.id)}
@@ -563,7 +633,7 @@
  function closeContextTab(){const tab=tabMenu?.tab;closeTabMenu(true);if(tab)void(tab.type==='analysis'?closeAnalysis(tab):close(tab.id))}
  function revealContextTab(){const tab=tabMenu?.tab;closeTabMenu(true);if(tab?.type==='document')void action(()=>window.freya.documentShow(tab.id))}
 
- async function openFolder(){await action(async()=>{await settingsReady;const path=await window.freya.folder();if(path){folderPath=path;entries=await window.freya.tree(path);sidebar=true;remember({barraLateral:{visible:true}})}})}
+ async function openFolder(){await action(async()=>{await settingsReady;const path=await window.freya.folder();if(path){sessionSavingAllowed=true;folderPath=path;entries=await window.freya.tree(path);sidebar=true;remember({barraLateral:{visible:true}})}})}
  async function create(kind:Kind){newMenu=false;await action(async()=>{await settingsReady;merge(await window.freya.newDocument(kind),true)})}
  function updateText(id:string,text:string){documents=documents.map(d=>d.id===id?{...d,text,dirty:true}:d);const previous=pending.get(id)??Promise.resolve();const task=previous.catch(()=>{}).then(()=>window.freya.update(id,text)).then(doc=>{const current=documents.find(d=>d.id===id);if(current?.text===text)merge(doc)}).catch(e=>{error(String(e));throw e});pending.set(id,task);void task.then(()=>{if(pending.get(id)===task)pending.delete(id)},()=>{})}
  async function openStatisticsReport(text:string){await action(async()=>{await settingsReady;if(new TextEncoder().encode(text).byteLength>10*1024*1024)throw new Error('El informe supera el límite de edición de 10 MiB. Reduce el alcance del análisis.');const doc=await window.freya.newDocument('markdown');merge(doc,true);updateText(doc.id,text);await pending.get(doc.id)})}
@@ -646,7 +716,7 @@
   })}finally{delete assetBusy[id];if(activeId===id){await tick();if(mode==='preview')preview?.focus();else editor?.focus()}}
  }
  async function reload(id:string){if(assetBusy[id])return;await action(async()=>{merge(await window.freya.reload(id));external=external.filter(value=>value!==id)})}
- async function close(id:string){if(assetBusy[id])return;if(documents.find(doc=>doc.id===id)?.quickView){await closeQuickView();return}await action(async()=>{await prepareDocumentAction(id);if(await window.freya.close(id)){closedDuringStartup?.add(id);const index=documents.findIndex(d=>d.id===id);documents=documents.filter(d=>d.id!==id);analyses=closeDocumentAnalysis(analyses,id);csvAnalysisViews.delete(id);textSessions.delete(id);delete collapsedByDocument[id];delete assetWarnings[id];if(activeId===id)activate(documents[Math.max(0,index-1)]?.id??'')}})}
+ async function close(id:string){if(assetBusy[id])return;if(documents.find(doc=>doc.id===id)?.quickView){await closeQuickView();return}await action(async()=>{await prepareDocumentAction(id);await persistSessionView();if(await window.freya.close(id)){closedDuringStartup?.add(id);const index=documents.findIndex(d=>d.id===id);documents=documents.filter(d=>d.id!==id);analyses=closeDocumentAnalysis(analyses,id);csvAnalysisViews.delete(id);textSessions.delete(id);delete collapsedByDocument[id];delete assetWarnings[id];sessionPositions.delete(id);sessionSavingAllowed=true;if(activeId===id)activate(documents[Math.max(0,index-1)]?.id??'')}})}
  async function undo(redo=false){if(!active||editingLocked)return;if(isTableDocument(active))await csv?.undoEdit(redo);else if(active.kind==='markdown'){const id=active.id,session=textSession(active);(redo?redoText:undoText)({state:session.state,dispatch:transaction=>receiveText(id)([transaction])})}else if(redo)editor?.redoEdit();else editor?.undoEdit()}
  async function toggleExport(){
   exportMenu=!exportMenu
@@ -766,6 +836,7 @@
     case'file.newCsv':await create('csv');return
     case'file.open':await open();return
     case'file.openFolder':await openFolder();return
+    case'file.reopenClosed':await reopenClosed();return
     case'file.close':if(activeAnalysis)await closeAnalysis(activeAnalysis);else if(active)await close(active.id);return
     case'file.save':await save();return
     case'file.saveAs':await save(true);return
@@ -818,25 +889,29 @@
   void action(async()=>{await settingsReady;runtimeInfo=await window.freya.appInfo()})
   window.addEventListener('freya-context-edit',executeContextEdit)
  const unsubscribeCommand=window.freya.onCommand(applicationCommand)
-  const unsubscribeClose=window.freya.onPrepareClose({prepare:()=>closingFlow.prepare(),aborted:()=>{closingFlow.abort();if(closingNotice?.kind==='progress')closingNotice=null}})
+  const unsubscribeClose=window.freya.onPrepareClose({prepare:async()=>{const ready=await closingFlow.prepare();if(ready)await persistSessionView();return ready},aborted:()=>{closingFlow.abort();if(closingNotice?.kind==='progress')closingNotice=null}})
 
+  const sessionActivity=()=>{sessionInteraction++}
+  document.addEventListener('pointerdown',sessionActivity,true);document.addEventListener('keydown',sessionActivity,true)
   const contextEvents=['focusin','focusout','input','keyup','pointerup','selectionchange'] as const
   for(const event of contextEvents)document.addEventListener(event,queueApplicationState)
   void settingsReady.catch(value=>error(value instanceof Error?value.message:String(value)))
   void action(async()=>{
    await settingsReady
+   const startup=await window.freya.sessionInitial()
    try{
     const initial=await window.freya.documents(),current=new Set(documents.map(document=>document.id))
     // El inventario puede ser anterior a una apertura, edición o cierre ya recibidos.
     documents=[...initial.filter(document=>!current.has(document.id)&&!closedDuringStartup?.has(document.id)),...documents]
-    if(!activeId)activate(documents[0]?.id??'')
+    if(!activeId&&documents.length)activate(documents[0].id)
    }finally{closedDuringStartup=undefined}
    recent=await window.freya.recents();recoveries=await window.freya.recoveries()
    const generation=projectGeneration,state=await window.freya.projectState()
    if(generation===projectGeneration)await receiveProject(state.project,state.recents,state.sources,state.recipes,state.results)
+   await restoreSession(startup)
   })
-  const unsubscribe=window.freya.onEvent(event=>{if(event.type==='project'){projectGeneration++;void action(()=>receiveProject(event.project,event.projectRecents,event.projectSources,event.projectRecipes,event.projectResults))}else if(event.type==='project-recipe-progress'&&event.recipeProgress){const job=projectExportJobs[event.recipeProgress.requestId];if(job?.running)updateProjectExport({...job,progress:event.recipeProgress});if(subsetAnalysisJob?.requestId===event.recipeProgress.requestId)subsetAnalysisJob={...subsetAnalysisJob,...event.recipeProgress}}else if(event.type==='updates'&&event.update?.status==='available'){if(!updatesOpen)updateNotice=event.update}else if(event.type==='language'&&event.language){setUILanguage(event.language.language);refreshShortcuts()}else if(event.type==='recents'){void window.freya.recents().then(value=>recent=value).catch(value=>error(String(value)))}else if(event.type==='settings'&&event.settings)applySettings(event.settings);else if(event.type==='csv-open-error'&&event.csvOpenError)receiveCsvError(event.csvOpenError);else if(event.type==='opened'&&event.document){cancelQuickRequest();const document=event.document;void action(async()=>{await settingsReady;merge(document,true)})}else if(event.type==='changed'&&event.document){if(!pending.has(event.document.id))merge(event.document)}else if(event.type==='close-status'&&event.message)closingNotice={kind:event.closingKind??'notice',message:event.message};else if(event.type==='error')error(event.message??'Ocurrió un error');else if(event.type==='analysis'&&event.progress?.requestId.startsWith('open:'))opening={id:event.progress.requestId.slice(5),phase:event.progress.phase};else if(event.type==='external'){if(event.id&&!external.includes(event.id))external=[...external,event.id];const changed=documents.find(doc=>doc.id===event.id),bannerVisible=!!changed&&changed.id===active?.id&&!activeAnalysis&&!changed.analysisSubset;if(!bannerVisible)notify(changed?t('app.external.changed',{name:changed.name}):t('app.external.changedUnknown'),'warning')}})
-  return()=>{applicationReady=false;window.removeEventListener('freya-context-edit',executeContextEdit);for(const event of contextEvents)document.removeEventListener(event,queueApplicationState);unsubscribeCommand();unsubscribeClose();closingFlow.abort();mq.removeEventListener('change',change);unsubscribe();clearTimeout(toastTimer)}
+  const unsubscribe=window.freya.onEvent(event=>{if(event.type==='session'){closedTabs=event.closedTabs??0}else if(event.type==='project'){projectGeneration++;void action(()=>receiveProject(event.project,event.projectRecents,event.projectSources,event.projectRecipes,event.projectResults))}else if(event.type==='project-recipe-progress'&&event.recipeProgress){const job=projectExportJobs[event.recipeProgress.requestId];if(job?.running)updateProjectExport({...job,progress:event.recipeProgress});if(subsetAnalysisJob?.requestId===event.recipeProgress.requestId)subsetAnalysisJob={...subsetAnalysisJob,...event.recipeProgress}}else if(event.type==='updates'&&event.update?.status==='available'){if(!updatesOpen)updateNotice=event.update}else if(event.type==='language'&&event.language){setUILanguage(event.language.language);refreshShortcuts()}else if(event.type==='recents'){void window.freya.recents().then(value=>recent=value).catch(value=>error(String(value)))}else if(event.type==='settings'&&event.settings)applySettings(event.settings);else if(event.type==='csv-open-error'&&event.csvOpenError)receiveCsvError(event.csvOpenError);else if(event.type==='opened'&&event.document){cancelQuickRequest();const document=event.document;void action(async()=>{await settingsReady;merge(document,true);recent=await window.freya.recents()})}else if(event.type==='changed'&&event.document){if(!pending.has(event.document.id))merge(event.document)}else if(event.type==='close-status'&&event.message)closingNotice={kind:event.closingKind??'notice',message:event.message};else if(event.type==='error')error(event.message??'Ocurrió un error');else if(event.type==='analysis'&&event.progress?.requestId.startsWith('open:'))opening={id:event.progress.requestId.slice(5),phase:event.progress.phase};else if(event.type==='external'){if(event.id&&!external.includes(event.id))external=[...external,event.id];const changed=documents.find(doc=>doc.id===event.id),bannerVisible=!!changed&&changed.id===active?.id&&!activeAnalysis&&!changed.analysisSubset;if(!bannerVisible)notify(changed?t('app.external.changed',{name:changed.name}):t('app.external.changedUnknown'),'warning')}})
+  return()=>{applicationReady=false;document.removeEventListener('pointerdown',sessionActivity,true);document.removeEventListener('keydown',sessionActivity,true);window.removeEventListener('freya-context-edit',executeContextEdit);for(const event of contextEvents)document.removeEventListener(event,queueApplicationState);unsubscribeCommand();unsubscribeClose();closingFlow.abort();mq.removeEventListener('change',change);unsubscribe();clearTimeout(toastTimer)}
  })
  $effect(()=>{
   const root=folderPath,query=filterFiles.trim(),token=++fileSearchGeneration
@@ -856,6 +931,7 @@
  })
  $effect(()=>{document.documentElement.classList.toggle('dark',dark)})
  $effect(()=>{document.documentElement.lang=getUILanguage()})
+ $effect(()=>{documents;activeId;mode;folderPath;activeProject?.path;preferencesState.values.reabrirUltimo;if(sessionLoaded)untrack(()=>queueSessionSave())})
  $effect(()=>{explorerSelection;filterFiles;fileMatches;entries;folderPath;sidebar;effectiveSidebarTab;active?.id;active?.readonly;active?.locked;readingChanging;activeAnalysis;analyses.length;mode;busy;applicationClosing;assetBusy[activeId];appDialog;updatesOpen;getUILanguage();preferencesState.values.avanzado.herramientasDeDesarrollo;queueApplicationState()})
 </script>
 <svelte:window oncompositionstart={()=>compositionActive=true} oncompositionend={()=>compositionActive=false} onkeydown={event=>{keydown(event);openTextMenu(event)}} oncontextmenu={openTextMenu} ondragover={event=>event.preventDefault()} ondrop={drop}/>
@@ -895,6 +971,7 @@
    {#if showRosettaNotice&&runtimeInfo}<RosettaNotice ondownload={()=>void action(()=>window.freya.openLink(releasePageUrl(runtimeInfo!.version)))} ondismiss={()=>void dismissRosettaNotice()}/>{/if}
    {#if csvFailure&&!csvChange}<CsvOpenError issue={csvFailure} saved={csvFailure.saved} textOpen={documents.some(document=>document.path===csvFailure?.path&&document.csvView==='text')} busy={csvOpening} onopen={()=>void openFailedCsv()} onclose={()=>void dismissCsvError()}/>{/if}
    {#if tabs.length}<WorkspaceTabs bind:this={workspaceTabBar} {tabs} {documents} selectedId={selectedTabId} onactivate={activateTab} onclose={tab=>tab.type==='analysis'?closeAnalysis(tab):close(tab.id)} oncontext={openTabMenu} onedit={id=>void editQuickView(id)}/>{/if}
+   {#if active&&recoveries.length}<details class="session-recovery"><summary>{t('session.recovery')}</summary><div>{#each recoveries as item}<div class="recovery-item"><button onclick={()=>recover(item.id)}><Icon name="history" size={14}/> {t('session.recover',{name:item.name})} <span>{new Date(item.savedAt).toLocaleString()}</span></button><button class="btn-danger" aria-label={t('session.discardRecovery',{name:item.name})} onclick={()=>discard(item.id)}>{t('dialog.discard')}</button></div>{/each}</div></details>{/if}
    {#if active}
     {#if !active.analysisSubset}<div class="document-workspace" id={'workspace-panel-'+active.id} role="tabpanel" aria-labelledby={'workspace-tab-'+active.id} hidden={!!activeAnalysis} inert={readingChanging===active.id} aria-busy={readingChanging===active.id}>
     {#if active.locked}<div class="reading-banner"><span>{t('reading.banner')}</span>{#if !active.readonly}<button onclick={()=>changeReading(false)}>{t('reading.edit')}</button>{/if}</div>{/if}
@@ -906,20 +983,20 @@
      {#if active.kind==='csv'}
       {#if csvText}<div class="document-tools csv-text-tools">{@render csvViewControls()}<button class="analyze" title={t('analysis.tab.search')} onclick={()=>void openAnalysis(active!.id)}><Icon name="chart-column" size={14}/>{t('analysis.tab.open')}</button><span class="spacer"></span><details class="insert-menu csv-text-options" bind:this={csvOptions}><summary>{t('csvText.options')}</summary><div class="dropdown"><button class:btn-tint={csvWrap} aria-pressed={csvWrap} onclick={()=>textOption('wrap')}>{t('csvText.wrap')}</button><button class:btn-tint={csvSpaces} aria-pressed={csvSpaces} onclick={()=>textOption('spaces')}>{t('csvText.spaces')}</button><button class:btn-tint={preferencesState.values.editor.csvColumnColors} aria-pressed={preferencesState.values.editor.csvColumnColors} disabled={preferencesState.readonly} onclick={()=>textOption('colors')}>{t('csvText.columnColors')}</button><button onclick={()=>textOption('line')} title={t('csvText.goto.title')}>{t('csvText.goto')}</button></div></details><button class="text-button" onclick={searchText}><Icon name="search" size={14}/> {t('csvText.search')}</button></div>{/if}
       {#if activeProjectResult}<ProjectResultOrigin result={activeProjectResult} dirty={active.dirty}/>{/if}
-      {#if csvText}{#if active.warning}<div class="warning-banner" style="color:var(--text)">{active.warning}</div>{/if}<div class="document-panes"><div class="editor-pane" style:width="100%"><div class="pane-caption">{t('csvText.caption')}{#if active.readonly}<span>{t('csvText.readonly')}</span>{/if}</div><Editor bind:this={editor} commands={shortcutInfo?.commands??[]} oncommand={id=>applicationCommand({id},()=>{})} editing={preferencesState.values.editor} text={active.text??''} readonly={editingLocked} kind="csv-text" label={t('csvText.editorLabel')} wrapLines={csvWrap} showWhitespace={csvSpaces} csvDelimiter={active.delimiter} csvHeader={active.hasHeader!==false} csvColors={preferencesState.values.editor.csvColumnColors} onchange={text=>updateText(active!.id,text)}/></div></div>
-      {:else}<CsvTable bind:this={csv} onexportsubset={recipe=>void exportProjectSubset(recipe)} doc={active} project={activeProject} sourceInfo={projectSources.find(source=>source.documentId===active.id)} recipes={projectRecipes} externalChange={external.includes(active.id)} onanalysis={(section,statistics)=>void openAnalysis(active!.id,section,statistics)} analysisHidden={!!activeAnalysis} {commandTitle} {commandShortcut} viewControls={csvViewControls} onchange={doc=>merge(doc)} onerror={error} onstatus={receiveDocumentStatus}/>{/if}
+      {#if csvText}{#if active.warning}<div class="warning-banner" style="color:var(--text)">{active.warning}</div>{/if}<div class="document-panes"><div class="editor-pane" style:width="100%"><div class="pane-caption">{t('csvText.caption')}{#if active.readonly}<span>{t('csvText.readonly')}</span>{/if}</div><Editor bind:this={editor} initialPosition={sessionPositions.get(active.id)} onsession={receiveSessionPosition(active.id)} commands={shortcutInfo?.commands??[]} oncommand={id=>applicationCommand({id},()=>{})} editing={preferencesState.values.editor} text={active.text??''} readonly={editingLocked} kind="csv-text" label={t('csvText.editorLabel')} wrapLines={csvWrap} showWhitespace={csvSpaces} csvDelimiter={active.delimiter} csvHeader={active.hasHeader!==false} csvColors={preferencesState.values.editor.csvColumnColors} onchange={text=>updateText(active!.id,text)}/></div></div>
+      {:else}<CsvTable bind:this={csv} initialScroll={sessionPositions.get(active.id)?.scroll} onsession={receiveSessionPosition(active.id)} onexportsubset={recipe=>void exportProjectSubset(recipe)} doc={active} project={activeProject} sourceInfo={projectSources.find(source=>source.documentId===active.id)} recipes={projectRecipes} externalChange={external.includes(active.id)} onanalysis={(section,statistics)=>void openAnalysis(active!.id,section,statistics)} analysisHidden={!!activeAnalysis} {commandTitle} {commandShortcut} viewControls={csvViewControls} onchange={doc=>merge(doc)} onerror={error} onstatus={receiveDocumentStatus}/>{/if}
      {:else}
       <div class="document-tools" class:markdown-tools={active.kind==='markdown'}><span class="tag subtle">{active.kind==='mermaid'?'DIAGRAMA':active.kind==='text'?'TEXTO':'DOCUMENTO'}</span><div class="mode-switch" role="group" aria-label="Modo de edición"><button class:active={effectiveMode==='edit'} disabled={active.locked} title={active.locked?t('reading.viewHint'):undefined} onclick={()=>mode='edit'}>Editar</button>{#if active.kind!=='text'}<button class:active={effectiveMode==='split'} disabled={active.locked} title={active.locked?t('reading.viewHint'):undefined} onclick={()=>mode='split'}>Dividido</button><button class:active={effectiveMode==='preview'} disabled={active.locked} title={active.locked?t('reading.viewHint'):undefined} onclick={()=>mode='preview'}>Vista previa</button>{/if}</div>{#if active.kind==='markdown'&&effectiveMode!=='preview'}<MarkdownToolbar readonly={editingLocked} formatState={markdownState} commands={shortcutInfo?.commands??[]} platform={shortcutInfo?.platform??runtimeInfo?.platform??''} oncommand={(id,language)=>applicationCommand({id},()=>{},language)} onformat={formatMarkdown} onsearch={searchText} onindex={toggleIndex} {indexVisible}/>{:else}<span class="spacer"></span><button class="text-button" onclick={searchText}><Icon name="search" size={14}/> Buscar</button>{#if active.kind==='markdown'}<button class="text-button" class:active={indexVisible} aria-pressed={indexVisible} onclick={toggleIndex}><Icon name="table-of-contents" size={14}/> Índice</button>{/if}{/if}</div>
       {#if active.warning}<div class="warning-banner"><span role={active.encodingPending?'status':undefined}>{active.warning}</span>{#if active.encodingPending} <button type="button" onclick={()=>encodingControl?.open()}>{t('textEncoding.confirm')}</button>{/if}</div>{/if}
       <div class="document-panes">
-       {#if active.kind!=='markdown'||effectiveMode!=='preview'}<div class:hidden={effectiveMode==='preview'&&active.kind!=='text'} class="editor-pane" style:width={effectiveMode==='split'&&active.kind!=='text'?`${split}%`:'100%'}><div class="pane-caption">{active.kind==='mermaid'?'DEFINICIÓN MERMAID':active.kind==='text'?'TEXTO':'MARKDOWN'}{#if assetBusy[active.id]}<span role="status">{assetBusy[active.id]}</span>{:else if active.readonly}<span>Solo lectura</span>{/if}</div><Editor bind:this={editor} commands={shortcutInfo?.commands??[]} oncommand={id=>applicationCommand({id},()=>{})} editing={preferencesState.values.editor} session={active.kind==='markdown'?textSession(active):undefined} ontransactions={active.kind==='markdown'?receiveText(active.id):undefined} text={active.text??''} readonly={editingLocked} kind={active.kind} showStatus={active.kind==='text'||effectiveMode!=='preview'} onformatstate={state=>markdownState=state} onselection={selection=>textSelection=selection} onimage={(file,selection,source)=>void insertImage(file,selection,source)} onchange={text=>updateText(active!.id,text)} onscroll={ratio=>{if(effectiveMode==='split')preview?.scrollRatio(ratio)}} outlineEnabled={active.kind==='markdown'&&effectiveMode==='edit'&&indexVisible} onoutline={receiveEditorHeadings(active.id)} oncurrentline={receiveEditorLine(active.id)} onblocks={active.kind==='markdown'?receiveBlocks(active.id):undefined}/></div>{/if}
-       {#if active.kind!=='text'}<button class:hidden={effectiveMode!=='split'} class="resize-handle split-handle" aria-valuenow={split} aria-valuemin="20" aria-valuemax="80" role="slider" aria-label="Ancho del editor" aria-orientation="vertical" tabindex="0" onpointerdown={resizeSplit} onkeydown={e=>{if(e.key==='ArrowRight')split=Math.min(80,split+2);if(e.key==='ArrowLeft')split=Math.max(20,split-2);if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();remember({division:split})}}}></button><div class:hidden={effectiveMode==='edit'} class="preview-pane"><div class="pane-caption">VISTA PREVIA <span>{active.kind==='mermaid'?'SVG':'Renderizado local'}</span></div>{#if active.kind==='mermaid'}<Diagram bind:this={diagram} text={active.text??''} {dark} onerror={error} ondiagnostics={receiveDiagnostics(active.id)}/>{:else}<Preview bind:this={preview} text={active.text??''} id={active.id} path={active.path} renderEnabled={effectiveMode!=='edit'||indexVisible} candidates={diagramCandidates?.id===active.id?diagramCandidates:undefined} ondiagnostics={receiveDiagnostics(active.id)} {dark} readonly={editingLocked} ontask={toggleTask} onheadings={receiveHeadings(active.id)} oncurrent={receiveCurrent(active.id)} onfiltertag={filterByTag} onlocateimage={locateImage} onerror={error}/>{/if}</div>{/if}
+       {#if active.kind!=='markdown'||effectiveMode!=='preview'}<div class:hidden={effectiveMode==='preview'&&active.kind!=='text'} class="editor-pane" style:width={effectiveMode==='split'&&active.kind!=='text'?`${split}%`:'100%'}><div class="pane-caption">{active.kind==='mermaid'?'DEFINICIÓN MERMAID':active.kind==='text'?'TEXTO':'MARKDOWN'}{#if assetBusy[active.id]}<span role="status">{assetBusy[active.id]}</span>{:else if active.readonly}<span>Solo lectura</span>{/if}</div><Editor bind:this={editor} initialPosition={sessionPositions.get(active.id)} onsession={receiveSessionPosition(active.id)} commands={shortcutInfo?.commands??[]} oncommand={id=>applicationCommand({id},()=>{})} editing={preferencesState.values.editor} session={active.kind==='markdown'?textSession(active):undefined} ontransactions={active.kind==='markdown'?receiveText(active.id):undefined} text={active.text??''} readonly={editingLocked} kind={active.kind} showStatus={active.kind==='text'||effectiveMode!=='preview'} onformatstate={state=>markdownState=state} onselection={selection=>textSelection=selection} onimage={(file,selection,source)=>void insertImage(file,selection,source)} onchange={text=>updateText(active!.id,text)} onscroll={ratio=>{if(effectiveMode==='split')preview?.scrollRatio(ratio)}} outlineEnabled={active.kind==='markdown'&&effectiveMode==='edit'&&indexVisible} onoutline={receiveEditorHeadings(active.id)} oncurrentline={receiveEditorLine(active.id)} onblocks={active.kind==='markdown'?receiveBlocks(active.id):undefined}/></div>{/if}
+       {#if active.kind!=='text'}<button class:hidden={effectiveMode!=='split'} class="resize-handle split-handle" aria-valuenow={split} aria-valuemin="20" aria-valuemax="80" role="slider" aria-label="Ancho del editor" aria-orientation="vertical" tabindex="0" onpointerdown={resizeSplit} onkeydown={e=>{if(e.key==='ArrowRight')split=Math.min(80,split+2);if(e.key==='ArrowLeft')split=Math.max(20,split-2);if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();remember({division:split})}}}></button><div class:hidden={effectiveMode==='edit'} class="preview-pane"><div class="pane-caption">VISTA PREVIA <span>{active.kind==='mermaid'?'SVG':'Renderizado local'}</span></div>{#if active.kind==='mermaid'}<Diagram bind:this={diagram} text={active.text??''} {dark} onerror={error} ondiagnostics={receiveDiagnostics(active.id)}/>{:else}<Preview bind:this={preview} initialScroll={sessionPositions.get(active.id)?.previewScroll} onsession={receivePreviewPosition(active.id)} text={active.text??''} id={active.id} path={active.path} renderEnabled={effectiveMode!=='edit'||indexVisible} candidates={diagramCandidates?.id===active.id?diagramCandidates:undefined} ondiagnostics={receiveDiagnostics(active.id)} {dark} readonly={editingLocked} ontask={toggleTask} onheadings={receiveHeadings(active.id)} oncurrent={receiveCurrent(active.id)} onfiltertag={filterByTag} onlocateimage={locateImage} onerror={error}/>{/if}</div>{/if}
       </div>
      {/if}
     {/key}{/if}
     </div>{/if}
    {:else}
-    <section class="welcome"><div class="welcome-content"><img class="brand-mark" src={appIcon} alt=""/><h1>Tu siguiente idea empieza aquí.</h1><p>Documentos, tablas y diagramas.<br/>Abre un archivo y sigue con lo importante.</p><div class="welcome-actions"><button onclick={open}><span class="welcome-action-icon"><Icon name="file-text" size={18}/></span><strong>Abrir archivo</strong><span>Markdown, CSV, Mermaid o texto</span></button><button onclick={openFolder}><span class="welcome-action-icon"><Icon name="folder-open" size={18}/></span><strong>Abrir carpeta</strong><span>Explora y trabaja con varios archivos</span></button><button onclick={()=>create('markdown')}><span class="welcome-action-icon"><Icon name="file-plus" size={18}/></span><strong>Nuevo archivo</strong><span>Empieza con un documento Markdown</span></button><button onclick={openProjectDialog}><span class="welcome-action-icon"><Icon name="folder-open" size={18}/></span><strong>{t('menu.file.newProject')}</strong><span>{t('project.startDescription')}</span></button></div><div class="drop-zone">Arrastra aquí tus archivos <span>Se abren y procesan en este equipo</span></div>{#if recoveries.length}<div class="recent-heading">RECUPERAR TRABAJO</div>{#each recoveries as item}<div class="recovery-item"><button onclick={()=>recover(item.id)}><Icon name="history" size={14}/> {item.name} <span>{new Date(item.savedAt).toLocaleString()}</span></button><button class="btn-danger" onclick={()=>discard(item.id)}>Descartar</button></div>{/each}{/if}{#if recent.length}<div class="recent-heading">RECIENTES</div>{#each recent.slice(0,5) as path}{@const type=fileKind(path)}<button class="recent-item" onclick={()=>openPath(path)}><span><span class="kind-{type.kind}"><Icon name={type.icon} size={14}/></span> {path.split(/[\\/]/).at(-1)}</span><span class="muted truncate">{path}</span></button>{/each}{/if}<div class="welcome-footer"><span>Hecho para trabajar sin interrupciones.</span><button class="text-button" onclick={()=>appDialog='about'}>{t('about.title')}</button></div></div></section>
+    <section class="welcome"><div class="welcome-content"><img class="brand-mark" src={appIcon} alt=""/><h1>Tu siguiente idea empieza aquí.</h1><p>Documentos, tablas y diagramas.<br/>Abre un archivo y sigue con lo importante.</p><div class="welcome-actions">{#if recent[0]}<button aria-label={t('session.openLast')} onclick={()=>openPath(recent[0])}><span class="welcome-action-icon"><Icon name="history" size={18}/></span><strong>{t('session.openLast')}</strong><span>{sessionName(recent[0])}</span></button>{/if}<button onclick={open}><span class="welcome-action-icon"><Icon name="file-text" size={18}/></span><strong>Abrir archivo</strong><span>Markdown, CSV, Mermaid o texto</span></button><button onclick={openFolder}><span class="welcome-action-icon"><Icon name="folder-open" size={18}/></span><strong>Abrir carpeta</strong><span>Explora y trabaja con varios archivos</span></button><button onclick={()=>create('markdown')}><span class="welcome-action-icon"><Icon name="file-plus" size={18}/></span><strong>Nuevo archivo</strong><span>Empieza con un documento Markdown</span></button><button onclick={openProjectDialog}><span class="welcome-action-icon"><Icon name="folder-open" size={18}/></span><strong>{t('menu.file.newProject')}</strong><span>{t('project.startDescription')}</span></button></div><div class="drop-zone">Arrastra aquí tus archivos <span>Se abren y procesan en este equipo</span></div>{#if recoveries.length}<div class="recent-heading">RECUPERAR TRABAJO</div>{#each recoveries as item}<div class="recovery-item"><button onclick={()=>recover(item.id)}><Icon name="history" size={14}/> {item.name} <span>{new Date(item.savedAt).toLocaleString()}</span></button><button class="btn-danger" onclick={()=>discard(item.id)}>Descartar</button></div>{/each}{/if}{#if recent.length}<div class="recent-heading">RECIENTES</div>{#each recent.slice(0,5) as path}{@const type=fileKind(path)}<button class="recent-item" onclick={()=>openPath(path)}><span><span class="kind-{type.kind}"><Icon name={type.icon} size={14}/></span> {path.split(/[\\/]/).at(-1)}</span><span class="muted truncate">{path}</span></button>{/each}{/if}<div class="welcome-footer"><span>Hecho para trabajar sin interrupciones.</span><button class="text-button" onclick={()=>appDialog='about'}>{t('about.title')}</button></div></div></section>
    {/if}
    {#each analyses as tab (tab.id)}
     {@const doc=documents.find(value=>value.id===tab.source.documentId)}
@@ -928,7 +1005,9 @@
   </main>
  </div>
  {#if !projectSubset}<span class="sr-only" role="status" aria-live="polite" aria-atomic="true">{projectExportAnnouncement}</span>{/if}
- <span class="sr-only" role="status" aria-live="polite">{quickAnnouncement}</span><footer class="statusbar"><span class="status-dot"></span><span class="truncate">{displayStatus}</span>{#if opening}<span role="status">{opening.phase}</span><button onclick={cancelOpening}>Cancelar apertura</button>{/if}<span class="spacer"></span>{#if quickLoading}<span>{t('quickView.wait')}</span>{/if}<div id="document-status"></div>{#if active&&(active.kind==='markdown'||active.kind==='text')}<TextStats id={active.id} name={active.name} text={active.text??''} markdown={active.kind==='markdown'} partial={active.readonly} selection={textSelection}/>{/if}{#if active}{#if csvText&&csvTextInfo}<span role="status" aria-label={t('csvText.format')} aria-live="polite">{t(`csvText.encoding.${active.encoding}`)} · {plural('csvText.lines',csvTextInfo.lines)}</span>{:else if active.kind!=='csv'}{#key active.id}<TextEncodingControl bind:this={encodingControl} doc={active} locked={active.locked||busy||savingActive||applicationClosing||!!assetBusy[active.id]} onreopen={reopenTextEncoding} onsave={async encoding=>!!(await save(false,encoding))}/>{/key}{/if}{#if active.locked}<span class="reading-status">{t('reading.status')}</span>{/if}{#if active.readonly||!active.path||active.dirty}<span>{active.readonly?'Solo lectura':!active.path?'Sin guardar':'Cambios pendientes'}</span>{/if}{/if}<span>Local</span></footer>
+ <span class="sr-only" role="status" aria-live="polite">{sessionRestoring?t('session.restoring'):''}</span>
+ <span class="sr-only" role="status" aria-live="polite">{quickAnnouncement}</span>{#if sessionMissing.length}<div class="session-notice" role="status" aria-live="polite" aria-label={t('session.notice')}><div><strong>{plural('session.missing',sessionMissing.length)}</strong><ul>{#each sessionMissing as name}<li>{name}</li>{/each}</ul></div><button class="text-button" onclick={()=>sessionMissing=[]}>{t('session.dismiss')}</button></div>{/if}
+ <footer class="statusbar"><span class="status-dot"></span><span class="truncate">{displayStatus}</span>{#if opening}<span role="status">{opening.phase}</span><button onclick={cancelOpening}>Cancelar apertura</button>{/if}<span class="spacer"></span>{#if quickLoading}<span>{t('quickView.wait')}</span>{/if}<div id="document-status"></div>{#if active&&(active.kind==='markdown'||active.kind==='text')}<TextStats id={active.id} name={active.name} text={active.text??''} markdown={active.kind==='markdown'} partial={active.readonly} selection={textSelection}/>{/if}{#if active}{#if csvText&&csvTextInfo}<span role="status" aria-label={t('csvText.format')} aria-live="polite">{t(`csvText.encoding.${active.encoding}`)} · {plural('csvText.lines',csvTextInfo.lines)}</span>{:else if active.kind!=='csv'}{#key active.id}<TextEncodingControl bind:this={encodingControl} doc={active} locked={active.locked||busy||savingActive||applicationClosing||!!assetBusy[active.id]} onreopen={reopenTextEncoding} onsave={async encoding=>!!(await save(false,encoding))}/>{/key}{/if}{#if active.locked}<span class="reading-status">{t('reading.status')}</span>{/if}{#if active.readonly||!active.path||active.dirty}<span>{active.readonly?'Solo lectura':!active.path?'Sin guardar':'Cambios pendientes'}</span>{/if}{/if}<span>Local</span></footer>
  {#if projectSubset&&projectSubsetSource&&activeProject}
   <dialog class="project-subset-dialog" use:projectSubsetModal aria-label={t('subset.projectDialog',{source:projectSubsetSource.name})} aria-describedby="project-subset-context" oncancel={event=>{event.preventDefault();projectSubsetPanel?.closeThen()}}>
    <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">{projectExportAnnouncement}</span>
@@ -972,6 +1051,7 @@
   <ContextMenu x={tabMenu.x} y={tabMenu.y} label={tabMenu.name} onclose={closeTabMenu}>
    <div class="column-menu-items">
     <span class="dropdown-label column-menu-title" role="presentation">{tabMenu.name}</span>
+    <button role="menuitem" disabled={!closedTabs} onclick={()=>{closeTabMenu(false);void reopenClosed()}}>{t('menu.file.reopenClosed')}</button>
     <button role="menuitem" onclick={closeContextTab}><span>{t('context.close')}</span>{#if commandShortcut('file.close')}<kbd aria-hidden="true">{commandShortcut('file.close')}</kbd>{/if}</button>
     {#if document?.path}<div class="column-menu-separator" role="separator"></div><button role="menuitem" onclick={revealContextTab}>{t('project.showFolder')}</button>{/if}
    </div>
@@ -1013,6 +1093,8 @@
  @media(max-width:899px){.workspace:has(:global(.analysis-workspace:not([hidden])))>:is(.sidebar,.sidebar-handle){display:none}}
  .csv-text-options>.dropdown{left:auto;right:0}
  .close-notice{max-width:min(600px,calc(100vw - 32px));color:var(--text)}.close-notice.error{border-color:var(--accent)}
+ .session-recovery{flex:none;border-bottom:1px solid var(--border);padding:7px 14px;background:var(--panel)}.session-recovery>summary{cursor:pointer}.session-recovery>div{max-height:150px;overflow:auto;padding-top:7px}
+ .session-notice{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;max-height:140px;overflow:auto;flex:none;padding:9px 14px;background:var(--panel);border-top:1px solid var(--border);color:var(--text)}.session-notice ul{margin:4px 0 0;padding-left:20px}.session-notice button{flex:none}
  .quick-view-error{padding:24px;min-height:0;overflow:auto}.quick-view-error h2{font-size:18px;margin:0 0 12px}
  .reading-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding:5px 12px;border-bottom:1px solid var(--border);background:var(--panel);color:var(--text);font-size:13px}.reading-banner button{flex:none}.reading-status{color:var(--text)}
 </style>

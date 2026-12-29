@@ -50,6 +50,7 @@ const api:FreyaAPI={
  checkUpdates:()=>invoke('updates:check'),cancelUpdates:()=>invoke('updates:cancel'),skipUpdate:version=>invoke('updates:skip',version),remindUpdate:()=>invoke('updates:remind'),openUpdate:url=>invoke('updates:open',url),
  settings:()=>invoke('settings:get'),setSettings:patch=>invoke('settings:set',patch),migrateSettings:values=>invoke('settings:migrate',values),
  resetSettings:()=>invoke('settings:reset'),clearRecents:()=>invoke('recents:clear'),showDataFolder:()=>invoke('settings:showDataFolder'),
+ sessionInitial:()=>invoke('session:initial'),sessionRestore:index=>invoke('session:restore',index),sessionReady:()=>invoke('session:ready'),sessionUpdate:view=>invoke('session:update',view),sessionFlush:()=>invoke('session:flush'),reopenClosed:()=>invoke('session:reopen'),
  language:()=>invoke('language'),setLanguage:preference=>invoke('setLanguage',preference),
  quickView:path=>invoke('quickView',path),promoteQuickView:(id,edit)=>invoke('promoteQuickView',id,edit),closeQuickView:()=>invoke('closeQuickView'),
  open:()=>invoke('open'),openPaths:paths=>invoke('openPaths',paths),newDocument:kind=>invoke('new',kind),folder:()=>invoke('folder'),tree:path=>invoke('tree',path),findFiles:(root,query)=>invoke('findFiles',root,query),cancelFileSearch:()=>invoke('cancelFileSearch'),listTags:root=>invoke('listTags',root),cancelTagList:()=>invoke('cancelTagList'),
