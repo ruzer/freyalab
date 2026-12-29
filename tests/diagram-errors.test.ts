@@ -19,11 +19,11 @@ describe('explicaciones de errores reales de Mermaid 12.2.0',()=>{
   expect(result.title.length).toBeGreaterThan(10);expect(result.hint.length).toBeGreaterThan(15)
   expect(result.title+' '+result.hint).not.toMatch(/Parse error|Expecting|got |No diagram type|Lexer error|Parsing failed|EOF_IN_STRUCT|unexpected character/i)
   expect(result.hint).toMatch(/revisa|cierra|añade|completa|escribe|empieza|prueba|indica/i)
-  if(typeof fixture.line==='number')expect(result.line).toBe(Math.min(fixture.line,fixture.source.trimEnd().split(/\r?\n/).length))
+  if(typeof fixture.line==='number')expect(result.line).toBe(fixture.id==='flowchart-decision'?2:Math.min(fixture.line,fixture.source.trimEnd().split(/\r?\n/).length))
  })
  it('un corchete abierto obtiene una pista concreta',()=>{
   const f=capture.fixtures.find(item=>item.id==='flowchart-corchete')!,r=explainDiagramError(f.message,f.source)
-  expect(r.kind).toBe('sintaxis');expect(r.hint).toMatch(/corchete/);expect(r.hint).toContain(']')
+  expect(r.kind).toBe('sintaxis');expect(r.title).toMatch(/corchete/);expect(r.hint).toBe('Revisa la línea 2: escribe «]» justo después del texto que empieza con «[».')
  })
  it('una comilla abierta no se confunde con el corchete',()=>{
   const f=capture.fixtures.find(item=>item.id==='flowchart-comilla')!
@@ -52,12 +52,13 @@ describe('explicaciones de errores reales de Mermaid 12.2.0',()=>{
  })
  it('la clase sin cierre propone cerrar su llave',()=>{
   const f=capture.fixtures.find(item=>item.id==='class')!
-  expect(explainDiagramError(f.message,f.source).hint).toMatch(/llave/)
+  const result=explainDiagramError(f.message,f.source)
+  expect(result.title).toMatch(/llave/);expect(result.hint).toBe('Revisa al final del diagrama (después de la línea 3): escribe «}» en una línea aparte para cerrar el bloque que empieza en la línea 2.')
  })
- it.each(['flowchart LR\n A[Inicio','flowchart LR\n A["Inicio]'])('un error de sintaxis sin línea ofrece una pista sin ubicaciones inventadas: %s',source=>{
+ it.each(['flowchart LR\n A[Inicio','flowchart LR\n A["Inicio]'])('un error de sintaxis sin línea del motor señala la apertura conocida: %s',source=>{
   const message='Syntax error in text',r=explainDiagramError(message,source)
-  expect(r.kind).toBe('sintaxis');expect(r.line).toBeUndefined();expect(r.column).toBeUndefined()
-  expect(r.hint).not.toContain('anterior');expect(r.hint).toMatch(/^Revisa la definición: cierra/);expect(r.detail).toBe(message)
+  expect(r.kind).toBe('sintaxis');expect(r.line).toBe(2);expect(r.column).toBeUndefined();expect(r.atEnd).toBeUndefined()
+  expect(r.hint).not.toContain('anterior');expect(r.hint).toMatch(/^Revisa la línea 2:/);expect(r.detail).toBe(message)
  })
  it('un error desconocido con HTML se conserva solo en detail',()=>{
   const message='<img src=x onerror=alert(1)> & "problema"',r=explainDiagramError(message,'flowchart LR\n A --> B')
@@ -85,10 +86,10 @@ describe('explicaciones de errores reales de Mermaid 12.2.0',()=>{
   const message=`Parse error on line ${reported}, column 7: got EOF`,r=explainDiagramError(message,source)
   expect(r.line).toBe(last);expect(r.column).toBeUndefined();expect(r.hint).toContain(`al final del diagrama (después de la línea ${last})`);expect(r.detail).toBe(message)
  })
- it.each([['flowchart-corchete',2],['flowchart-decision',3],['class-animal',3]] as const)('%s distingue el final de la última línea con contenido',(id,last)=>{
+ it.each([['flowchart-corchete',2],['flowchart-decision',2],['class-animal',3]] as const)('%s distingue una etiqueta abierta de un bloque al final',(id,expected)=>{
   const f=capture.fixtures.find(item=>item.id===id)!,r=explainDiagramError(f.message,f.source)
-  expect(r.line).toBe(last);expect(r.column).toBeUndefined()
-  expect(r.hint).toContain(`al final del diagrama (después de la línea ${last})`)
+  expect(r.line).toBe(expected);expect(r.column).toBeUndefined()
+  expect(r.hint).toContain(id==='class-animal'?`al final del diagrama (después de la línea ${expected})`:`Revisa la línea ${expected}:`)
   expect(r.detail).toBe(f.message)
  })
  it('pie distingue las etiquetas sin comillas de un valor ausente',()=>{
@@ -97,7 +98,7 @@ describe('explicaciones de errores reales de Mermaid 12.2.0',()=>{
   expect(hint('pie-etiquetas')).toContain('"Parte" : 10')
   expect(hint('pie-etiquetas')).not.toMatch(/número/)
   expect(hint('pie-sin-valor')).toMatch(/número/)
-  expect(explainDiagramError('Parse error on line 2: unexpected token','pie\\n A').hint).not.toMatch(/número/)
+  expect(explainDiagramError('Parse error on line 2: unexpected token','pie\n A').hint).not.toMatch(/número/)
  })
  it('gantt señala la fecha no válida y conserva el detalle técnico',()=>{
   const f=capture.fixtures.find(item=>item.id==='gantt-fecha')!
@@ -106,10 +107,51 @@ describe('explicaciones de errores reales de Mermaid 12.2.0',()=>{
  it('detecta un subgraph abierto sin contar etiquetas o comentarios como bloques',()=>{
   const f=capture.fixtures.find(item=>item.id==='flowchart-subgraph')!
   expect(explainDiagramError(f.message,f.source).title).toContain('Falta cerrar el subgraph con «end»')
-  expect(explainDiagramError(f.message,'flowchart LR\\n %% subgraph Falso\\n A["subgraph"] -->').title).not.toMatch(/subgraph/)
+  expect(explainDiagramError(f.message,'flowchart LR\n %% subgraph Falso\n A["subgraph"] -->').title).not.toMatch(/subgraph/)
  })
  it('una línea y columna existentes conservan la ubicación del motor',()=>{
   const r=explainDiagramError('Parse error on line 2, column 3: got EOF','flowchart LR\n  A --> B\n  B -->')
   expect(r.line).toBe(2);expect(r.column).toBe(3)
  })
+})
+
+describe('MER-011 · el cierre se escribe donde se abre la etiqueta',()=>{
+ const delimiters=[{open:'[',close:']',title:'Falta cerrar un corchete.'},{open:'(',close:')',title:'Falta cerrar un paréntesis.'},{open:'{',close:'}',title:'Falta cerrar una llave.'}]
+ const hint=(line:number,open:string,close:string)=>`Revisa la línea ${line}: escribe «${close}» justo después del texto que empieza con «${open}».`
+ for(const newline of ['\n','\r\n']){
+  describe(newline==='\n'?'LF':'CRLF',()=>{
+   for(const header of ['flowchart TD','graph LR'])it.each(delimiters)(`${header}: $open conserva la apertura en línea 2 de seis, tras otro signo cerrado`,({open,close,title})=>{
+    const source=[header,` A[Inicio] --> B${open}Decisión`,' B --> C',' C --> D',' D --> E',' E --> F'].join(newline),message='Parse error on line 7, column 11: got EOF',result=explainDiagramError(message,source)
+    expect(result).toEqual({kind:'sintaxis',title,hint:hint(2,open,close),line:2,detail:message})
+   })
+   for(const header of ['classDiagram','stateDiagram-v2'])it.each(delimiters.slice(0,2))(`${header}: $open señala su apertura`,({open,close,title})=>{
+    const source=[header,` A${open}Etiqueta`,' B --> C'].join(newline),message='Parse error on line 4: got EOF',result=explainDiagramError(message,source)
+    expect(result).toEqual({kind:'sintaxis',title,hint:hint(2,open,close),line:2,detail:message})
+   })
+   it.each(['classDiagram','stateDiagram','stateDiagram-v2'])('%s conserva la llave de bloque en el final y explica su apertura',header=>{
+    const source=[header,header==='classDiagram'?' class Animal {':' state Animal {',header==='classDiagram'?' +int edad':' A --> B'].join(newline),message='Parse error on line 3: got EOF_IN_STRUCT',result=explainDiagramError(message,source)
+    expect(result).toEqual({kind:'sintaxis',title:'Falta cerrar una llave.',hint:'Revisa al final del diagrama (después de la línea 3): escribe «}» en una línea aparte para cerrar el bloque que empieza en la línea 2.',line:3,atEnd:true,detail:message})
+   })
+   it('una sola línea con comillas impares señala la apertura sin heredar EOF ni columna',()=>{
+    const source=['flowchart TD',' A[Inicio] --> B["Decisión]',' B --> C',' C --> D',' D --> E',' E --> F'].join(newline),message='Parse error on line 7, column 8: got EOF',result=explainDiagramError(message,source)
+    expect(result).toEqual({kind:'sintaxis',title:'Falta cerrar unas comillas.',hint:'Revisa la línea 2: cierra las comillas dobles justo después del texto.',line:2,detail:message})
+   })
+   it('varias líneas impares conservan el aviso ambiguo sin elegir una apertura',()=>{
+    const source=['flowchart TD',' A["uno',' B["dos',' C["tres]'].join(newline),message='Parse error on line 5: got EOF',result=explainDiagramError(message,source)
+    expect(result).toEqual({kind:'sintaxis',title:'Falta cerrar unas comillas.',hint:'Revisa al final del diagrama (después de la línea 4): cierra las comillas dobles del texto antes de seguir.',line:4,atEnd:true,detail:message})
+   })
+   it('ignora signos dentro de texto entre comillas y sus comillas escapadas',()=>{
+    const source=['flowchart TD',' A["Dijo \\"hola\\" [({"] --> B(Proceso',' B --> C'].join(newline),message='Parse error on line 4: got EOF',result=explainDiagramError(message,source)
+    expect(result).toEqual({kind:'sintaxis',title:'Falta cerrar un paréntesis.',hint:hint(2,'(',')'),line:2,detail:message})
+   })
+   it('ignora comillas y signos en comentarios y cuenta su salto antes de otra apertura',()=>{
+    const source=['flowchart TD',' %% [({ " comentario',' A[Inicio] --> B{Decisión',' B --> C'].join(newline),message='Parse error on line 5: got EOF',result=explainDiagramError(message,source)
+    expect(result).toEqual({kind:'sintaxis',title:'Falta cerrar una llave.',hint:hint(3,'{','}'),line:3,detail:message})
+   })
+   it('un comentario con signos no cambia el aviso de una relación incompleta',()=>{
+    const source=['flowchart TD',' %% [({ " comentario',' A -->'].join(newline),message='Parse error on line 4: got EOF',result=explainDiagramError(message,source)
+    expect(result.title).toBe('Falta completar el diagrama.');expect(result.line).toBe(3);expect(result.atEnd).toBe(true);expect(result.detail).toBe(message)
+   })
+  })
+ }
 })

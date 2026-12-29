@@ -54,8 +54,8 @@ test('último dibujo válido: romper y corregir conserva SVG atenuado, aviso esp
 test('dos líneas: el aviso distingue el final del diagrama sin inventar una tercera línea',async()=>{
  await open('flowchart LR\n A[Inicio');await spanishError()
  await expect(page.locator('.cm-content .cm-line')).toHaveCount(2)
- await expect(status()).toContainText('al final del diagrama (después de la línea 2)')
- await expect(status()).not.toContainText('Ubicación: línea')
+ await expect(status()).toContainText('Revisa la línea 2: escribe «]» justo después del texto que empieza con «[».')
+ await expect(status()).toContainText('Ubicación: línea 2.')
  const lines=[...(await status().innerText()).matchAll(/línea\s+(\d+)/gi)]
  expect(lines.every(match=>Number(match[1])<=2)).toBe(true)
  await expect(notice().locator('details pre')).toContainText('Parse error on line 3')
@@ -147,7 +147,7 @@ test('Markdown: varios errores, línea relativa al bloque y HTML técnico tratad
  }
  const raw=await blocks.first().locator('details pre').innerText(),line=/Parse error on line\s+(\d+)/i.exec(raw);expect(line).not.toBeNull()
  const explanation=await blocks.first().locator('details').evaluate(node=>{const clone=node.parentElement!.cloneNode(true) as HTMLElement;clone.querySelectorAll('details').forEach(details=>details.remove());return clone.textContent})
- expect(explanation).toContain('al final del diagrama (después de la línea 2)');expect(explanation).not.toContain('Ubicación: línea')
+ expect(explanation).toContain('Revisa la línea 2: escribe «]» justo después del texto que empieza con «[».');expect(explanation).toContain('Ubicación: línea 2 del diagrama.')
  // Mermaid cambia las comillas dobles por simples antes de producir este error.
  await expect(blocks.nth(1).locator('details pre')).toContainText('<img src=x onerror=');await expect(blocks.nth(1).locator('details pre')).toContainText('window.__mermaidInjected=1');await expect(blocks.locator('img,script')).toHaveCount(0)
  expect(await page.evaluate(()=>(window as unknown as Record<string,unknown>).__mermaidInjected)).toBeUndefined()
@@ -237,5 +237,44 @@ test('tema con error activo: conserva el dibujo, aviso accesible y contraste en 
   const values=[luminance(colors.foreground),luminance(colors.background)].sort((a,b)=>a-b),ratio=(values[1]+.05)/(values[0]+.05)
   expect(ratio).toBeGreaterThanOrEqual(4.5);await test.info().attach(`contraste-${theme}`,{body:Buffer.from(JSON.stringify({theme,...colors,ratio})),contentType:'application/json'})
   if(process.env.FREYALAB_MER_EVIDENCE)await page.screenshot({path:resolve(`docs/evidence/mer-001-${theme}-1440x900.png`)})
+ }
+})
+
+for(const extension of ['mmd','md'])test(`MER-011: ${extension} señala la apertura y seguir el aviso recupera tres cajas y dos flechas`,async()=>{
+ await page.setViewportSize({width:1280,height:720});await page.emulateMedia({reducedMotion:'reduce'})
+ const cases=[{open:'[',close:']',text:'B[Decisión',title:'Falta cerrar un corchete.'},{open:'(',close:')',text:'B(Decisión',title:'Falta cerrar un paréntesis.'},{open:'{',close:'}',text:'B{Decisión',title:'Falta cerrar una llave.'},{open:'"',close:'"',text:'B["Decisión]',title:'Falta cerrar unas comillas.'}]
+ for(const newline of ['\n','\r\n'])for(const header of ['flowchart TD','graph LR'])for(const item of cases){
+  await test.step(`${header} ${item.open} ${newline==='\n'?'LF':'CRLF'}`,async()=>{
+   const diagram=[header,` A[Inicio] --> ${item.text}`,' B --> C[Fin]'].join(newline)
+   const wrap=(value:string)=>extension==='md'?['# Informe','','```mermaid',value,'```',''].join(newline):value
+   const original=wrap(diagram),{path}=await open(original,extension)
+   const hint=item.open==='"'?'Revisa la línea 2: cierra las comillas dobles justo después del texto.':`Revisa la línea 2: escribe «${item.close}» justo después del texto que empieza con «${item.open}».`
+   await expect(notice().locator('strong')).toHaveText(item.title);await expect(notice()).toContainText(hint)
+   await expect(notice()).toContainText(extension==='md'?'Ubicación: línea 2 del diagrama.':'Ubicación: línea 2.')
+   const mark=page.locator('.cm-line.cm-diagram-error')
+   await expect(mark).toHaveAttribute('data-diagram-line',extension==='md'?'5':'2');await expect(mark).toContainText(item.text)
+   await expect(notice().locator('details pre')).toContainText('Parse error')
+   if(extension==='mmd'&&newline==='\n'&&header==='flowchart TD'&&item.open==='{'&&process.env.FREYALAB_MER011_EVIDENCE){
+    await mkdir(process.env.FREYALAB_MER011_EVIDENCE,{recursive:true})
+    await page.screenshot({path:join(process.env.FREYALAB_MER011_EVIDENCE,'cierre-mermaid-1280x720.png'),animations:'disabled'})
+   }
+   // Aplica el signo al texto de la línea indicada por el aviso real. Las
+   // comillas van antes del corchete que ya delimita esa etiqueta.
+   const announced=/Revisa la línea (\d+):/.exec(await notice().locator('p').first().innerText())
+   expect(announced).not.toBeNull()
+   const lines=diagram.split(newline),index=Number(announced![1])-1
+   if(item.open==='"'){
+    const end=lines[index].lastIndexOf(']');expect(end).toBeGreaterThan(0)
+    lines[index]=lines[index].slice(0,end)+'"'+lines[index].slice(end)
+   }else{
+    const close=/escribe «(.)»/.exec(await notice().locator('p').first().innerText())
+    expect(close?.[1]).toBe(item.close);lines[index]+=close![1]
+   }
+   await replace(wrap(lines.join(newline)));await expect(notice()).toHaveCount(0);await expect(mark).toHaveCount(0)
+   const svg=page.locator(extension==='md'?'.preview .mermaid-render svg':'.diagram-svg svg')
+   await expect(svg).toBeVisible();await expect(svg.locator('g.node')).toHaveCount(3);await expect(svg.locator('path.flowchart-link')).toHaveCount(2)
+   for(const label of ['Inicio','Decisión','Fin'])await expect(svg).toContainText(label)
+   expect(await readFile(path,'utf8')).toBe(original)
+  })
  }
 })
