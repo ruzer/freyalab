@@ -36,6 +36,13 @@ it('SES-1: apagar la preferencia no consulta ni escribe la sesión',async()=>{
  enabled=false
  expect(await controller.initial()).toBeNull();controller.ready();controller.update(view());expect(saved).toEqual([])
 })
+it('SES-1: con la preferencia apagada reabre una cerrada con su posición solo en memoria',async()=>{
+ enabled=false;await controller.initial();controller.ready()
+ controller.update({...view(),documents:[{id:one,mode:'edit',lastUsed:3,selection:{anchor:4,head:5},scroll:{top:123,left:0}}]})
+ controller.closed(docs[0]);const result=await controller.reopen()
+ expect(result?.state).toMatchObject({mode:'edit',selection:{anchor:4,head:5},scroll:{top:123,left:0}})
+ expect(saved).toEqual([])
+})
 it('SES-1: restaura solo un índice conocido y conserva lectura y metadatos',async()=>{
  await controller.initial();const result=await controller.restore(0)
  expect(restore).toHaveBeenCalledExactlyOnceWith(snapshot.documents[0])

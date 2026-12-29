@@ -17,7 +17,7 @@ test.beforeEach(async({},info)=>{
  app=await electron.launch({chromiumSandbox:true,executablePath:process.env.FREYALAB_EXECUTABLE||electronPath as unknown as string,args:process.env.FREYALAB_EXECUTABLE?[]:[resolve('out/main/index.js')],env:{...env as Record<string,string>,FREYALAB_TEST:'1',FREYALAB_LANG:'es',FREYALAB_TEST_FOLDER:files,FREYALAB_USER_DATA:join(folder,'profile')}})
  page=await app.firstWindow();stopTrace=await traceElectronFailure(page.context(),info);await page.waitForFunction(()=>!!window.freya);await page.setViewportSize({width:1280,height:720})
  await page.locator('.toolbar-left').getByRole('button',{name:'Abrir carpeta',exact:true}).click()
- await expect(page.locator('.tree-scroll').getByRole('button',{name:'encuesta.csv',exact:true})).toBeVisible()
+ await expect(page.locator('.tree-scroll').getByRole('treeitem',{name:'encuesta.csv',exact:true})).toBeVisible()
  await page.evaluate(path=>window.freya.openPaths([path]),csv)
  await expect(page.getByRole('gridcell',{name:'Fila 1, Folio',exact:true})).toBeVisible()
 })
@@ -61,21 +61,21 @@ test('SIM-1h texto Markdown tiene edición contextual y no usa el menú de cuadr
  await page.evaluate(path=>window.freya.openPaths([path]),markdown)
  const editor=page.locator('.cm-editor .cm-content');await expect(editor).toHaveText('Hola mundo');await editor.click({button:'right'})
  const menu=rootMenu();await expect(menu).toBeVisible()
- expect(await structure(menu)).toEqual(['Cortar','Copiar','Pegar','Pegar sin formato','|','Seleccionar todo'])
+ expect(await structure(menu)).toEqual(['Cortar','Copiar','Pegar','Pegar sin formato','|','Seleccionar todo','|','Formato','Insertar'])
  await page.keyboard.press('Escape');await expect(editor).toBeFocused()
 })
 
 test('SIM-1h pestaña de documento muestra cerrar y revelar',async()=>{
  const tab=page.getByRole('tab',{name:'encuesta.csv',exact:true});await tab.click({button:'right'});const menu=rootMenu();await expect(menu).toBeVisible()
- expect(await structure(menu)).toEqual(['encuesta.csv','Cerrar','|','Mostrar en la carpeta'])
+ expect(await structure(menu)).toEqual(['encuesta.csv','Reabrir pestaña cerrada','Cerrar','|','Mostrar en la carpeta'])
  await page.keyboard.press('Escape');await expect(tab).toBeFocused()
 })
 
 test('SIM-1h Archivos admite otros formatos y carpetas',async()=>{
- const file=page.locator('.tree-scroll').getByRole('button',{name:'apuntes.md',exact:true});await file.click({button:'right'});let menu=rootMenu();await expect(menu).toBeVisible()
- expect(await structure(menu)).toEqual(['apuntes.md','Abrir','|','Mostrar en la carpeta'])
+ const file=page.locator('.tree-scroll').getByRole('treeitem',{name:'apuntes.md',exact:true});await file.click({button:'right'});let menu=rootMenu();await expect(menu).toBeVisible()
+ expect(await structure(menu)).toEqual(['apuntes.md','Vista rápida','Abrir para editar','|','Mostrar en la carpeta'])
  await page.keyboard.press('Escape');await expect(file).toBeFocused()
- const dir=page.locator('.tree-scroll').getByRole('button',{name:'Carpeta',exact:true});await dir.press('Shift+F10');menu=rootMenu();await expect(menu).toBeVisible()
+ const dir=page.locator('.tree-scroll').getByRole('treeitem',{name:'Carpeta',exact:true});await dir.press('Shift+F10');menu=rootMenu();await expect(menu).toBeVisible()
  expect(await structure(menu)).toEqual(['Carpeta','Mostrar en la carpeta']);await page.keyboard.press('Escape');await expect(dir).toBeFocused()
 })
 

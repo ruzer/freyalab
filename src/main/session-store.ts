@@ -3,9 +3,12 @@ import {constants} from 'node:fs'
 import {dirname} from 'node:path'
 import {createHash} from 'node:crypto'
 import {atomicWrite} from './files'
+import {t} from '../shared/i18n'
 import {normalizeSession,sessionSchema,type SessionState} from '../shared/session'
 const maxBytes=2*1024*1024
 const sha=(bytes:Buffer|string)=>createHash('sha256').update(bytes).digest('hex')
+export class SessionPersistenceError extends Error {readonly code='SESSION_PERSISTENCE';constructor(){super(t('session.saveFailed'))}}
+export class SessionMetadataLimitError extends Error {readonly code='SESSION_METADATA_LIMIT';constructor(){super(t('session.metadataLimit'))}}
 
 // Solo metadatos locales. No abre las rutas que contiene y nunca almacena texto.
 export class SessionStore {
@@ -15,10 +18,11 @@ export class SessionStore {
  private loaded=false
  private future=false
  private enabled=false
+ private generation=0
  private expected:string|null=null
  constructor(private path:string,private onError:(error:unknown)=>void=()=>{}){}
  async read(enabled:boolean):Promise<SessionState|null>{
-  if(!enabled){this.enabled=false;clearTimeout(this.timer);this.timer=undefined;this.pending=undefined;return null}
+  if(!enabled){this.generation++;this.enabled=false;clearTimeout(this.timer);this.timer=undefined;this.pending=undefined;return null}
   this.enabled=true;this.loaded=true;this.future=false
   let handle:Awaited<ReturnType<typeof open>>|undefined
   try{
@@ -36,6 +40,7 @@ export class SessionStore {
   }catch{return null}finally{await handle?.close()}
  }
  update(input:unknown,enabled:boolean){
+  if(this.enabled!==enabled)this.generation++
   this.enabled=enabled;clearTimeout(this.timer);this.timer=undefined
   if(!enabled){this.pending=undefined;return}
   const value=normalizeSession(input)
@@ -52,17 +57,21 @@ export class SessionStore {
    if(this.future){this.pending=undefined;return}
    const state=this.pending;this.pending=undefined
    if(!state||!this.enabled)return
-   const data=JSON.stringify(state,null,1)+'\n'
-   if(Buffer.byteLength(data)>maxBytes)throw new Error('La sesión supera el límite de metadatos.')
-   await mkdir(dirname(this.path),{recursive:true,mode:0o700})
-   await atomicWrite(this.path,data,this.expected);this.expected=sha(data)
+   const generation=this.generation,data=JSON.stringify(state,null,1)+'\n'
+   if(Buffer.byteLength(data)>maxBytes)throw new SessionMetadataLimitError()
+   try{
+    await mkdir(dirname(this.path),{recursive:true,mode:0o700})
+    if(!this.enabled||generation!==this.generation)return
+    await atomicWrite(this.path,data,this.expected);this.expected=sha(data)
+   }catch{throw new SessionPersistenceError()}
   })
   this.writes=task;return task
  }
  async clear(){
+  this.generation++
   clearTimeout(this.timer);this.timer=undefined;this.pending=undefined
   await this.writes.catch(()=>{})
-  await unlink(this.path).catch(error=>{if(error.code!=='ENOENT')throw error})
+  await unlink(this.path).catch(error=>{if(error.code!=='ENOENT')throw new SessionPersistenceError()})
   this.expected=null;this.loaded=false;this.future=false
  }
 }

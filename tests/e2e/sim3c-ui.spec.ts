@@ -139,8 +139,8 @@ test('SIM-3c: una respuesta real del CSV anterior no publica estado en Markdown'
 
 test('SIM-3c: los nombres del mismo nivel del explorador empiezan en la misma x',async()=>{
  await page.locator('.toolbar-left').getByRole('button',{name:'Abrir carpeta',exact:true}).click()
- const tree=page.locator('.tree-scroll');await expect(tree.getByRole('button',{name:'Carpeta',exact:true})).toBeVisible();await tree.getByRole('button',{name:'Carpeta',exact:true}).click()
- await expect(tree.getByRole('button',{name:'b.txt',exact:true})).toBeVisible();await page.evaluate(()=>document.fonts.ready)
+ const tree=page.locator('.tree-scroll');await expect(tree.getByRole('treeitem',{name:'Carpeta',exact:true})).toBeVisible();await tree.getByRole('treeitem',{name:'Carpeta',exact:true}).click()
+ await expect(tree.getByRole('treeitem',{name:'b.txt',exact:true})).toBeVisible();await page.evaluate(()=>document.fonts.ready)
  const measure=()=>tree.locator('button.tree-item').evaluateAll(nodes=>nodes.map(node=>({name:node.querySelector(':scope>.truncate')?.textContent?.trim(),padding:parseFloat(getComputedStyle(node).paddingLeft),x:node.querySelector(':scope>.truncate')!.getBoundingClientRect().left,icons:node.querySelectorAll('svg').length})))
  await expect.poll(async()=>{const rows=await measure();return [...new Set(rows.map(row=>row.padding))].every(level=>{const names=rows.filter(row=>row.padding===level);return names.length>1&&Math.max(...names.map(row=>row.x))-Math.min(...names.map(row=>row.x))<=.75})}).toBe(true)
  const positions=await measure()
@@ -148,5 +148,5 @@ test('SIM-3c: los nombres del mismo nivel del explorador empiezan en la misma x'
  const levels=[...new Set(positions.map(item=>item.padding))].sort((a,b)=>a-b);expect(levels).toHaveLength(2)
  for(const level of levels){const names=positions.filter(item=>item.padding===level);expect(names.length).toBeGreaterThan(1);expect(Math.max(...names.map(item=>item.x))-Math.min(...names.map(item=>item.x))).toBeLessThanOrEqual(.75)}
  expect(positions.find(item=>item.name==='b.txt')!.x).toBeGreaterThan(positions.find(item=>item.name==='a.txt')!.x)
- await tree.getByRole('button',{name:'Carpeta',exact:true}).click();await expect(tree.getByRole('button',{name:'b.txt',exact:true})).toHaveCount(0)
+ await tree.getByRole('treeitem',{name:'Carpeta',exact:true}).click();await expect(tree.getByRole('treeitem',{name:'b.txt',exact:true})).toHaveCount(0)
 })

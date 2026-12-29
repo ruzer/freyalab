@@ -234,7 +234,7 @@ test('P7: alternar conserva árbol expandido, búsqueda, resultados y desplazami
  await mkdir(join(fixtures,'A carpeta'));await writeFile(join(fixtures,'A carpeta','interno.md'),'# Interior\n')
  await Promise.all(Array.from({length:40},(_,i)=>writeFile(join(fixtures,`objetivo-${String(i+1).padStart(2,'0')}.md`),'# Archivo\n')))
  await page.locator('.toolbar-left').getByRole('button',{name:'Abrir carpeta',exact:true}).click();await expect(page.locator('.folder-root')).toHaveAttribute('title',fixtures)
- const branch=sidebar().getByRole('button',{name:'A carpeta',exact:true});await branch.click();await expect(branch).toHaveAttribute('aria-expanded','true');await expect(sidebar().getByRole('button',{name:'interno.md',exact:true})).toBeVisible()
+ const branch=sidebar().getByRole('treeitem',{name:'A carpeta',exact:true});await branch.click();await expect(branch).toHaveAttribute('aria-expanded','true');await expect(sidebar().getByRole('treeitem',{name:'interno.md',exact:true})).toBeVisible()
  const tree=sidebar().locator('.tree-scroll'),treeTop=await scroll(tree,240);expect(treeTop).toBeGreaterThan(0)
  await indexTab().click();await expect(indexPanel()).toContainText('Apartado 80')
  // La sección inicial y su ajuste geométrico deben terminar antes de probar un desplazamiento manual sin cambio de sección.

@@ -28,7 +28,7 @@
  import {formatAnalysisNumber,type AnalysisNumberMode} from '../../shared/analysis-number-format'
  import type {DocumentInfo,TablePage,TableQuery,TableEdit,TableExport,TableStats,Encoding,TableFilter,TableSort,TableRange,TableRangeEdit,TableEmptyEdit,LargeViewState,LargeViewQuery} from '../../shared/types'
  import type {CalculateColumnEdit} from '../../shared/calculated-column'
- let {doc,numberMode='auto',externalChange=false,onanalysis,analysisHidden=false,onchange,onerror,onstatus,viewControls,project=null,sourceInfo,recipes=[],onexportsubset,commandTitle=(_id:string,label:string)=>label,commandShortcut=(_id:string)=>''}:{doc:DocumentInfo;numberMode?:AnalysisNumberMode;externalChange?:boolean;onanalysis:(section?:AnalysisSection,statistics?:AnalysisStatistics)=>void;analysisHidden?:boolean;onchange:(doc:DocumentInfo)=>void;onerror:(message:string)=>void;onstatus:(status:string,documentId:string)=>void;viewControls?:Snippet;project?:ProjectInfo|null;sourceInfo?:ProjectSourceView;recipes?:ProjectRecipeView[];onexportsubset?:(recipe:ProjectRecipeView)=>void;commandTitle?:(id:string,label:string)=>string;commandShortcut?:(id:string)=>string}=$props()
+ let {initialScroll,onsession,doc,numberMode='auto',externalChange=false,onanalysis,analysisHidden=false,onchange,onerror,onstatus,viewControls,project=null,sourceInfo,recipes=[],onexportsubset,commandTitle=(_id:string,label:string)=>label,commandShortcut=(_id:string)=>''}:{initialScroll?:{top:number;left:number};onsession?:(position:{scroll:{top:number;left:number}})=>void;doc:DocumentInfo;numberMode?:AnalysisNumberMode;externalChange?:boolean;onanalysis:(section?:AnalysisSection,statistics?:AnalysisStatistics)=>void;analysisHidden?:boolean;onchange:(doc:DocumentInfo)=>void;onerror:(message:string)=>void;onstatus:(status:string,documentId:string)=>void;viewControls?:Snippet;project?:ProjectInfo|null;sourceInfo?:ProjectSourceView;recipes?:ProjectRecipeView[];onexportsubset?:(recipe:ProjectRecipeView)=>void;commandTitle?:(id:string,label:string)=>string;commandShortcut?:(id:string)=>string}=$props()
  let showExtract=$state(false),extractButton=$state<HTMLButtonElement>()
  let subset=$state<SubsetIntent|null>(null),subsetPanel=$state<SubsetPanel>(),subsetButton=$state<HTMLButtonElement>(),subsetContext=''
  $effect(()=>{
@@ -401,6 +401,13 @@
  // Con la barra escalada, una muesca de la rueda mueve filas reales (no `escala` veces más) y la barra se usa para los saltos grandes.
  function wheelRows(node:HTMLElement){const onwheel=(event:WheelEvent)=>{if(rowScale<=1||event.ctrlKey||Math.abs(event.deltaX)>Math.abs(event.deltaY))return;event.preventDefault();const lines=event.deltaMode===1?32:event.deltaMode===2?node.clientHeight:1,rows=get(rowsVirtual);rows.scrollToOffset((rows.scrollOffset??0)+event.deltaY*lines)};node.addEventListener('wheel',onwheel,{passive:false});return{destroy:()=>node.removeEventListener('wheel',onwheel)}}
  let pageQuery=$state<TableQuery>({offset:0,limit:200,requestId:0})
+ let pendingSessionScroll=untrack(()=>initialScroll)
+ export function sessionPosition(){return scrollElement?{scroll:{top:Math.max(0,scrollElement.scrollTop),left:Math.max(0,scrollElement.scrollLeft)}}:undefined}
+ function sessionScrolled(){if(!pendingSessionScroll){const position=sessionPosition();if(position)onsession?.(position)}}
+ $effect(()=>{
+  page.rows.length;busy;viewHeight
+  if(pendingSessionScroll&&!busy&&scrollElement&&viewHeight>0&&page.rows.length){const saved=pendingSessionScroll;void tick().then(()=>{if(pendingSessionScroll!==saved||!scrollElement)return;pendingSessionScroll=undefined;scrollElement.scrollTo(saved);sessionScrolled()})}
+ })
  const cleanViewMeta=$derived({matched:page.matched,revision:page.revision,requestId:page.requestId,sample:page.sample,query:pageQuery})
  const cleanColumnContext=$derived(rangeDialog?.column?{...rangeDialog.column,hidden:rangeDialog.edit.range.revision===doc.revision&&csvAnalysisQueryReady(doc,query(),cleanViewMeta)?Math.max(rangeDialog.column.rows-page.matched,0):undefined}:undefined)
  const appliedSearch=$derived((large?largeView?.query.search??'':pageQuery.search??'').toLocaleLowerCase())
@@ -753,7 +760,7 @@
  {#if showReplace}<form class="csv-toolbar" onsubmit={event=>{event.preventDefault();prepareReplacement()}}><input bind:this={replaceInput} aria-label="Buscar valor para reemplazar" placeholder="Buscar valor" bind:value={replaceFind}/><input aria-label="Nuevo valor" placeholder="Reemplazar por" bind:value={replaceWith}/><span class="muted">{selectedColumns.length===1?'Columna marcada':'Todas las columnas'} · documento completo, incluye filas ocultas · literal, distingue mayúsculas</span><button {...controlHint(doc.readonly?readonlyReason:doc.locked?'reading':busy||interpreting?'busy':queryError?'parameters':!replaceFind?'findText':!doc.rowCount?'noRows':!doc.headers?.length?'columns':null)} disabled={locked||busy||!replaceFind||!doc.rowCount||!doc.headers?.length} type="submit">Vista previa del reemplazo</button></form>{/if}
  <div class="csv-body" bind:clientWidth={bodyWidth}>
   <div class="csv-main">
- <div class="csv-scroll" bind:this={scrollElement} bind:clientHeight={viewHeight} use:wheelRows role="grid" aria-readonly={locked} aria-label="Tabla de datos" aria-rowcount={page.matched+1} aria-colcount={(doc.headers?.length??0)+1} tabindex="0" aria-multiselectable="true" onkeydown={gridKey}>
+ <div class="csv-scroll" onscroll={sessionScrolled} bind:this={scrollElement} bind:clientHeight={viewHeight} use:wheelRows role="grid" aria-readonly={locked} aria-label="Tabla de datos" aria-rowcount={page.matched+1} aria-colcount={(doc.headers?.length??0)+1} tabindex="0" aria-multiselectable="true" onkeydown={gridKey}>
   <div class="virtual-table" style:height={`${scrollHeight($rowsVirtual.getTotalSize())}px`} style:width={`${Math.max($columnsVirtual.getTotalSize(),scrollElement?.clientWidth??0)}px`}>
    <div class="csv-header" role="row" style:height={showFilters?'76px':'40px'}>
     <div class="row-number corner">#</div>

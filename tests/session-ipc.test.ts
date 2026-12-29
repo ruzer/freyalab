@@ -3,6 +3,11 @@ import {mkdtemp,mkdir,readdir,readFile,rm,writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import type {DocumentInfo,SaveOutcome} from '../src/shared/types'
+const sessionWriteGate=vi.hoisted(()=>({reached:false,until:undefined as Promise<void>|undefined,error:undefined as Error|undefined,release:()=>{}}))
+vi.mock('../src/main/files',async original=>{
+ const actual=await original<typeof import('../src/main/files')>()
+ return{...actual,atomicWrite:async(...args:Parameters<typeof actual.atomicWrite>)=>{if(args[0].endsWith('session.json')){if(sessionWriteGate.error)throw sessionWriteGate.error;if(sessionWriteGate.until){sessionWriteGate.reached=true;await sessionWriteGate.until}}return actual.atomicWrite(...args)}}
+})
 
 const native=vi.hoisted(()=>({profile:'',ready:async()=>{},handle:vi.fn(),contents:{id:1,mainFrame:{},send:vi.fn(),on:vi.fn(),setWindowOpenHandler:vi.fn(),session:{setPermissionRequestHandler:vi.fn(),webRequest:{onBeforeRequest:vi.fn()}}}}))
 vi.mock('electron',()=>({
@@ -24,6 +29,7 @@ let handler:Handler,root:string,document:DocumentInfo
 const invoke=(operation:string,...args:unknown[])=>handler(sender(),operation,...args)
 beforeEach(async()=>{
  vi.resetModules();vi.clearAllMocks()
+ sessionWriteGate.error=undefined
  root=await mkdtemp(join(tmpdir(),'freya-image-ipc-'));native.profile=join(root,'perfil')
  const path=join(root,'nota.md');await writeFile(path,'texto')
  vi.stubEnv('FREYALAB_TEST','1');vi.stubEnv('FREYALAB_TEST_OPEN',JSON.stringify([path]));vi.stubEnv('FREYALAB_USER_DATA',native.profile)
@@ -32,7 +38,7 @@ beforeEach(async()=>{
  handler=native.handle.mock.calls.find(([channel])=>channel==='freya')![1] as Handler
  document=((await invoke('documents')) as DocumentInfo[])[0]
 })
-afterEach(async()=>{if(document){await invoke('save',document.id);await invoke('close',document.id)}vi.unstubAllEnvs();await rm(root,{recursive:true,force:true})})
+afterEach(async()=>{sessionWriteGate.release();sessionWriteGate.until=undefined;sessionWriteGate.error=undefined;if(document){await invoke('save',document.id);await invoke('close',document.id)}vi.unstubAllEnvs();await rm(root,{recursive:true,force:true})})
 
 it('SES-1: el renderer restaura solo índices del plan local validado',async()=>{
  const start=await invoke('session:initial') as {session:{documents:unknown[]};systemOpening:boolean}
@@ -57,4 +63,27 @@ it('SES-1: cerrar alimenta la lista efímera y reabrir no inventa un atajo',asyn
  expect(await invoke('close',document.id)).toBe(true)
  expect(await invoke('session:reopen')).toMatchObject({document:{path:document.path}})
  document=((await invoke('documents')) as DocumentInfo[])[0]
+})
+it('SES-1: desactivar espera una escritura ya emitida antes de confirmar el ajuste',async()=>{
+ await invoke('session:initial');await invoke('session:ready')
+ await invoke('session:update',{documents:[{id:document.id,mode:'edit',lastUsed:2}],activeId:document.id})
+ sessionWriteGate.reached=false;sessionWriteGate.until=new Promise(resolve=>{sessionWriteGate.release=resolve})
+ const writing=invoke('session:flush');await vi.waitFor(()=>expect(sessionWriteGate.reached).toBe(true))
+ let acknowledged=false;const disabling=invoke('settings:set',{reabrirUltimo:false}).then(value=>{acknowledged=true;return value})
+ await vi.waitFor(async()=>expect((await invoke('settings:get') as {values:{reabrirUltimo:boolean}}).values.reabrirUltimo).toBe(false))
+ expect(acknowledged).toBe(false)
+ sessionWriteGate.release();await Promise.all([writing,disabling])
+ expect(acknowledged).toBe(true)
+ const before=await readFile(join(native.profile,'session.json'),'utf8')
+ await invoke('session:update',{documents:[{id:document.id,mode:'edit',lastUsed:3}],activeId:document.id});await invoke('session:flush')
+ expect(await readFile(join(native.profile,'session.json'),'utf8')).toBe(before)
+})
+it('SES-1: un fallo al guardar por IPC no expone la ruta del perfil',async()=>{
+ await invoke('session:initial');await invoke('session:ready')
+ const previous=await readFile(join(native.profile,'session.json'),'utf8')
+ await invoke('session:update',{documents:[{id:document.id,mode:'edit',lastUsed:2}],activeId:document.id})
+ sessionWriteGate.error=Object.assign(new Error('EACCES: /PERFIL_PRIVADO/session.json'),{code:'EACCES'})
+ await expect(invoke('session:flush')).rejects.toThrow('No se pudo guardar la sesión. Tus documentos siguen abiertos.')
+ expect(await invoke('documents')).toMatchObject([{id:document.id,path:document.path}])
+ expect(await readFile(join(native.profile,'session.json'),'utf8')).toBe(previous)
 })

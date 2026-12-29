@@ -98,3 +98,34 @@ test('D1 · .mmd CRLF marca la línea real sin normalizar la fuente del usuario'
  expect(await page.evaluate(async id=>(await window.freya.documents()).find(doc=>doc.id===id)?.text,doc.id)).toBe(text)
  expect(await readFile(path,'utf8')).toBe(text)
 })
+test('MER-012 · comentarios iniciales conservan la línea original del error real en .mmd',async()=>{
+ const text='%% a\n%% b\n%% c\nflowchart LR\n  A --> B\n  C -->> D\n  E --> F\n', {doc,path}=await open(text)
+ const notice=page.locator('.diagram-notice'),status=notice.getByRole('status')
+ await expect(notice).toBeVisible()
+ const detail=await notice.locator('details pre').textContent()??''
+ await test.info().attach('mensaje-real-mer012',{body:detail,contentType:'text/plain'})
+ expect(detail).toContain('Parse error on line 3')
+ await expect(marks()).toHaveAttribute('data-diagram-line','6')
+ await expect(status).toContainText('Revisa la línea 6')
+ await expect(status).toContainText('Ubicación: línea 6.')
+ expect(await readFile(path,'utf8')).toBe(text)
+ expect(await page.evaluate(async id=>(await window.freya.documents()).find(doc=>doc.id===id)?.text,doc.id)).toBe(text)
+})
+test('MER-012 · cabecera, directiva multilínea y comentarios CRLF señalan la línea original',async()=>{
+ const text=['---','title: T','---','%%{init: {',' "theme": "neutral"','}}%%','','%% previo','flowchart LR',' A["100%% válido"] --> B','%% intermedio',' C -->> D',' E --> F','%% final'].join('\r\n')
+ const {doc,path}=await open(text),notice=page.locator('.diagram-notice'),status=notice.getByRole('status')
+ await expect(marks()).toHaveAttribute('data-diagram-line','12')
+ await expect(status).toContainText('Revisa la línea 12');await expect(status).toContainText('Ubicación: línea 12.')
+ const detail=await notice.locator('details pre').textContent()??''
+ expect(detail).toContain('Parse error on line 3');await test.info().attach('mensaje-real-cabecera',{body:detail,contentType:'text/plain'})
+ expect(await readFile(path,'utf8')).toBe(text);expect(await page.evaluate(async id=>(await window.freya.documents()).find(doc=>doc.id===id)?.text,doc.id)).toBe(text)
+})
+test('MER-012 · Markdown traduce una vez dentro del bloque y luego marca la línea absoluta',async()=>{
+ const diagram='%% a\n%% b\n%% c\nflowchart LR\n  A --> B\n  C -->> D\n  E --> F'
+ const text='# Informe\n\n```mermaid\n'+diagram+'\n```\n', {doc,path}=await open(text,'md')
+ const error=page.locator('.preview .diagram-error')
+ await expect(marks()).toHaveAttribute('data-diagram-line','9')
+ await expect(error).toContainText('Revisa la línea 6');await expect(error).toContainText('Ubicación: línea 6 del diagrama.')
+ expect(await error.locator('details pre').textContent()).toContain('Parse error on line 3')
+ expect(await readFile(path,'utf8')).toBe(text);expect(await page.evaluate(async id=>(await window.freya.documents()).find(doc=>doc.id===id)?.text,doc.id)).toBe(text)
+})
