@@ -139,12 +139,32 @@ test('APP-01: menú cambia de idioma y de documento, conserva Mermaid y la ayuda
   dumps[locale]=await applicationMenuTree()
   expect(dumps[locale].map(item=>item.label)).toEqual(process.platform==='darwin'?[locale==='es'?'FreyaLab':'FreyaLab',...(locale==='es'?['Archivo','Edición','Formato','Insertar','Ver','Ir','Ventana','Ayuda']:['File','Edit','Format','Insert','View','Go','Window','Help'])]:locale==='es'?['Archivo','Edición','Formato','Insertar','Ver','Ir','Ventana','Ayuda']:['File','Edit','Format','Insert','View','Go','Window','Help'])
   const catalog=await page.evaluate(()=>window.freya.applicationShortcuts())
-  for(const item of flatApplicationMenu(dumps[locale])){const command=catalog.commands.find(command=>command.id===item.id);if(command)expect(item.accelerator,`metadato ${item.id}`).toBe(command.accelerator)}
+  for(const item of flatApplicationMenu(dumps[locale])){
+   const command=catalog.commands.find(command=>command.id===item.id);if(!command)continue
+   expect(item.enabled,`disponibilidad ${item.id}`).toBe(command.enabled)
+   // Sin Markdown, la ayuda anuncia la tecla pero el menú no la activa.
+   if(command.group==='format'||command.group==='insert'){
+    expect(command.enabled,`sin documento ${item.id}`).toBe(false)
+    expect(item.accelerator,`sin registro nativo ${item.id}`).toBeNull()
+   }else expect(item.accelerator,`metadato ${item.id}`).toBe(command.accelerator)
+  }
+  expect(catalog.commands.find(command=>command.id==='format.paragraph')?.accelerator).toBe('CommandOrControl+Alt+0')
  }
  await page.evaluate(()=>window.freya.setLanguage('es'))
  for(const id of ['file.save','file.saveAs','file.close','go.row','view.mode','view.outline'])expect((await applicationMenuItem(id))?.enabled).toBe(false)
  await clickApplicationMenu('file.newMarkdown');await expect(page.getByRole('tab',{name:'Sin título.md',exact:true})).toHaveCount(1)
  await expect.poll(async()=>(await applicationMenuItem('file.save'))?.enabled).toBe(true)
+ await expect.poll(()=>page.evaluate(()=>window.freya.applicationShortcuts()).then(catalog=>catalog.commands.find(command=>command.id==='format.paragraph')?.enabled)).toBe(true)
+ const markdownCatalog=(await page.evaluate(()=>window.freya.applicationShortcuts())).commands.filter(command=>command.group==='format'||command.group==='insert')
+ const markdownMenu=flatApplicationMenu(await applicationMenuTree())
+ expect(markdownCatalog.length).toBeGreaterThan(30)
+ for(const command of markdownCatalog){
+  const item=markdownMenu.find(item=>item.id===command.id)
+  expect(item,`acción Markdown ${command.id}`).toBeDefined()
+  expect(command.enabled,`Markdown editable ${command.id}`).toBe(true)
+  expect(item?.enabled,`disponibilidad ${command.id}`).toBe(command.enabled)
+  expect(item?.accelerator,`metadato activo ${command.id}`).toBe(command.accelerator)
+ }
  for(const id of ['view.mode.edit','view.mode.split','view.mode.preview'])expect((await applicationMenuItem(id))?.accelerator).toBeNull()
  const pandoc=await page.evaluate(()=>window.freya.pandocStatus())
  await expect.poll(async()=>(await applicationMenuItem('file.exports'))?.submenu.map(item=>item.id)).toEqual(['export.pdf','export.html',...(pandoc.available?['export.docx']:[])])
