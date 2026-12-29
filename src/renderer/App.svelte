@@ -19,13 +19,13 @@
  import {assetTransaction} from './lib/asset-changes'
  import {createMarkdownSession,taskTransaction,type TaskReference,type MarkdownSession} from './lib/markdown-tasks'
  import appIcon from '../../build/icon.png'
- import {isTableDocument,CSV_TEXT_LIMIT,MARKDOWN_IMAGE_LIMIT,type CsvView,type CsvViewDecision,type CsvOpenError as CsvOpenIssue,type DocumentInfo,type Kind,type TreeEntry,type RecoveryEntry,type ExportRequest,type AssetChange,type TextEncoding} from '../shared/types'
+ import {isTableDocument,CSV_TEXT_LIMIT,MARKDOWN_IMAGE_LIMIT,type CsvView,type CsvViewDecision,type CsvOpenError as CsvOpenIssue,type DocumentInfo,type SaveOutcome,type Kind,type TreeEntry,type RecoveryEntry,type ExportRequest,type AssetChange,type TextEncoding} from '../shared/types'
  import Editor from './components/Editor.svelte'
  import MarkdownToolbar from './components/MarkdownToolbar.svelte'
  import TextStats from './components/TextStats.svelte'
  import TextEncodingControl from './components/TextEncodingControl.svelte'
  import type {TextSelection} from './lib/text-stats'
- import {lineFormatState} from './lib/markdown-commands'
+ import {lineFormatState,markdownCommands,type MarkdownAction,type CodeLanguage} from './lib/markdown-commands'
  import Preview from './components/Preview.svelte'
  import Outline from './components/Outline.svelte'
  import Diagram from './components/Diagram.svelte'
@@ -139,6 +139,7 @@
  let tabMenu=$state<{tab:WorkspaceTab;name:string;x:number;y:number;origin:HTMLElement}|null>(null)
  type TextMenu={target:HTMLElement;x:number;y:number;state:ApplicationUiState;plain:boolean;ranges:Range[];field?:{start:number;end:number;direction:'forward'|'backward'|'none'}}
  let textMenu=$state<TextMenu|null>(null)
+ let formatSubmenu=$state<{group:'format'|'insert';origin:HTMLElement}|null>(null)
 
  let csvChange=$state<{id:string;name:string;view:CsvView;busy:boolean;message:string;analysis?:{section:AnalysisSection;statistics?:AnalysisStatistics}}|null>(null)
  let textCommands=$state(false)
@@ -557,12 +558,12 @@
    external=external.filter(value=>value!==id);notify(t('textEncoding.reopened'),'info');return true
   }finally{delete assetBusy[id]}
  }
- async function insertImage(file:File,selection:TextSelection,snapshot:string){
+ async function insertImage(file:File|undefined,selection:TextSelection,snapshot:string){
   const doc=active
   if(!doc||doc.kind!=='markdown'||activeAnalysis||editingLocked)return
   if(compositionActive||editor?.isComposing()){notify(t('image.insert.composing'),'warning');return}
   if(!doc.path){notify(t('image.insert.unsaved'),'info');return}
-  if(file.size>MARKDOWN_IMAGE_LIMIT){notify(t('image.insert.size'),'warning');return}
+  if(file&&file.size>MARKDOWN_IMAGE_LIMIT){notify(t('image.insert.size'),'warning');return}
   const id=doc.id,session=textSession(doc),from=selection.from,to=selection.to
   if(editorText(session.state)!==snapshot||from<0||to<from||to>session.state.doc.length){notify(t('image.insert.range'),'warning');return}
   const range={from:csvTextRange(session.state,0,from).length,to:csvTextRange(session.state,0,to).length}
@@ -571,9 +572,13 @@
    await pending.get(id)
    const current=documents.find(value=>value.id===id)
    if(!current||current.text!==snapshot||editorText(session.state)!==snapshot)throw new Error(t('image.insert.changed'))
-   let data:Uint8Array
-   try{data=new Uint8Array(await file.arrayBuffer())}catch{throw new Error(t('image.insert.failed'))}
-   const result=await window.freya.insertImage(id,{revision:current.revision,...range,mime:file.type,data})
+   let result:SaveOutcome|null
+   if(file){
+    let data:Uint8Array
+    try{data=new Uint8Array(await file.arrayBuffer())}catch{throw new Error(t('image.insert.failed'))}
+    result=await window.freya.insertImage(id,{revision:current.revision,...range,mime:file.type,data})
+   }else result=await window.freya.chooseImage(id,{revision:current.revision,...range})
+   if(!result)return
    const {assets,...updated}=result
    merge(updated,false,assets?{source:snapshot,changes:assets.changes,undoable:true,selection:{anchor:from+2,head:from+2}}:undefined)
    notify(t('image.insert.success'),'success')
@@ -634,7 +639,7 @@
   if(!target)return
   const state=applicationState(target)
   if(state.focus==='none'||state.focus==='grid')return
-  event.preventDefault();event.stopPropagation();tabMenu=null;csvFileMenu=null
+  event.preventDefault();event.stopPropagation();tabMenu=null;csvFileMenu=null;formatSubmenu=null
   const box=target.getBoundingClientRect(),selection=window.getSelection(),field=target instanceof HTMLInputElement||target instanceof HTMLTextAreaElement?target:null
   textMenu={target,state,x:event instanceof MouseEvent?event.clientX:box.left,y:event instanceof MouseEvent?event.clientY:box.top+Math.min(box.height,24),plain:active?.kind==='markdown'&&!activeAnalysis&&state.focus==='editor'&&!!target.closest('.cm-content'),ranges:selection?Array.from({length:selection.rangeCount},(_,i)=>selection.getRangeAt(i).cloneRange()):[],...field&&typeof field.selectionStart==='number'&&typeof field.selectionEnd==='number'?{field:{start:field.selectionStart,end:field.selectionEnd,direction:field.selectionDirection??'none'}}:{}}
  }
@@ -647,7 +652,7 @@
   return document.activeElement===target||target.contains(document.activeElement)
  }
  function closeTextMenu(restoreFocus:boolean){
-  const menu=textMenu;textMenu=null
+  const menu=textMenu;textMenu=null;formatSubmenu=null
   if(!menu)return
   if(restoreFocus)restoreTextTarget(menu)
   else if(menu.target.matches('.cell-input,.column-filter:not([data-column-filter])')&&restoreTextTarget(menu))menu.target.blur()
@@ -667,6 +672,7 @@
   // El puente consume el gesto síncrono: no intercalar await ni tick aquí.
   void window.freya.contextEdit(id as ContextEditCommand,applicationState(menu.target)).catch(value=>error(String(value)))
  }
+ function contextFormat(id:string){const menu=textMenu;if(!menu||!restoreTextTarget(menu))return;textMenu=null;formatSubmenu=null;applicationCommand({id},()=>{})}
  function refreshShortcuts(){void window.freya.applicationShortcuts().then(value=>shortcutInfo=value).catch(()=>{})}
  function queueApplicationState(){
   if(!applicationReady||applicationQueued)return;applicationQueued=true
@@ -678,8 +684,17 @@
  function commandShortcut(id:string){const command=shortcutInfo?.commands.find(command=>command.id===id);return command?.accelerator?formatApplicationShortcut(command.accelerator,shortcutInfo!.platform):''}
  function commandTitle(id:string,label:string){const shortcut=commandShortcut(id);return shortcut?`${label} · ${shortcut}`:label}
  function searchFocusedEditor(replace=false){const root=focusedElement()?.closest<HTMLElement>('.cm-editor');if(!root)return false;const view=EditorView.findFromDOM(root);if(!view)return false;openSearchPanel(view);if(replace)view.dom.querySelector<HTMLInputElement>('.cm-search input[name="replace"]')?.focus();return true}
- function applicationCommand(command:ApplicationCommand,delegate:()=>void){
+ function formatMarkdown(action:MarkdownAction,language:CodeLanguage='text'){const command=shortcutInfo?.commands.find(command=>command.markdown===action);if(command)applicationCommand({id:command.id},()=>{},language)}
+ function applicationCommand(command:ApplicationCommand,delegate:()=>void,language:CodeLanguage='text'){
   const id=command.id,target=focusedElement()
+  if(id.startsWith('format.')||id.startsWith('insert.')){
+   if(active?.kind!=='markdown'||activeAnalysis||editingLocked||effectiveMode==='preview')return
+   if(id==='insert.image'){const value=editor?.imageSelection();if(value)void insertImage(undefined,value.selection,value.source);return}
+   if(id==='insert.emoji'){editor?.focus();void window.freya.showEmojiPanel().catch(cause=>error(String(cause)));return}
+   const action=shortcutInfo?.commands.find(command=>command.id===id)?.markdown
+   if(action&&action in markdownCommands)editor?.format(action as MarkdownAction,language)
+   return
+  }
   if(['edit.undo','edit.redo','edit.cut','edit.copy','edit.paste','edit.pastePlain','edit.selectAll'].includes(id)){
    if(previewEditing(target)){
     if(id==='edit.undo'||id==='edit.redo')void undo(id==='edit.redo')
@@ -840,13 +855,13 @@
      {#if active.kind==='csv'}
       {#if csvText}<div class="document-tools csv-text-tools">{@render csvViewControls()}<button class="analyze" title={t('analysis.tab.search')} onclick={()=>void openAnalysis(active!.id)}><Icon name="chart-column" size={14}/>{t('analysis.tab.open')}</button><span class="spacer"></span><details class="insert-menu csv-text-options" bind:this={csvOptions}><summary>{t('csvText.options')}</summary><div class="dropdown"><button class:btn-tint={csvWrap} aria-pressed={csvWrap} onclick={()=>textOption('wrap')}>{t('csvText.wrap')}</button><button class:btn-tint={csvSpaces} aria-pressed={csvSpaces} onclick={()=>textOption('spaces')}>{t('csvText.spaces')}</button><button class:btn-tint={preferencesState.values.editor.csvColumnColors} aria-pressed={preferencesState.values.editor.csvColumnColors} disabled={preferencesState.readonly} onclick={()=>textOption('colors')}>{t('csvText.columnColors')}</button><button onclick={()=>textOption('line')} title={t('csvText.goto.title')}>{t('csvText.goto')}</button></div></details><button class="text-button" onclick={searchText}><Icon name="search" size={14}/> {t('csvText.search')}</button></div>{/if}
       {#if activeProjectResult}<ProjectResultOrigin result={activeProjectResult} dirty={active.dirty}/>{/if}
-      {#if csvText}{#if active.warning}<div class="warning-banner" style="color:var(--text)">{active.warning}</div>{/if}<div class="document-panes"><div class="editor-pane" style:width="100%"><div class="pane-caption">{t('csvText.caption')}{#if active.readonly}<span>{t('csvText.readonly')}</span>{/if}</div><Editor bind:this={editor} editing={preferencesState.values.editor} text={active.text??''} readonly={editingLocked} kind="csv-text" label={t('csvText.editorLabel')} wrapLines={csvWrap} showWhitespace={csvSpaces} csvDelimiter={active.delimiter} csvHeader={active.hasHeader!==false} csvColors={preferencesState.values.editor.csvColumnColors} onchange={text=>updateText(active!.id,text)}/></div></div>
+      {#if csvText}{#if active.warning}<div class="warning-banner" style="color:var(--text)">{active.warning}</div>{/if}<div class="document-panes"><div class="editor-pane" style:width="100%"><div class="pane-caption">{t('csvText.caption')}{#if active.readonly}<span>{t('csvText.readonly')}</span>{/if}</div><Editor bind:this={editor} commands={shortcutInfo?.commands??[]} oncommand={id=>applicationCommand({id},()=>{})} editing={preferencesState.values.editor} text={active.text??''} readonly={editingLocked} kind="csv-text" label={t('csvText.editorLabel')} wrapLines={csvWrap} showWhitespace={csvSpaces} csvDelimiter={active.delimiter} csvHeader={active.hasHeader!==false} csvColors={preferencesState.values.editor.csvColumnColors} onchange={text=>updateText(active!.id,text)}/></div></div>
       {:else}<CsvTable bind:this={csv} onexportsubset={recipe=>void exportProjectSubset(recipe)} doc={active} project={activeProject} sourceInfo={projectSources.find(source=>source.documentId===active.id)} recipes={projectRecipes} externalChange={external.includes(active.id)} onanalysis={(section,statistics)=>void openAnalysis(active!.id,section,statistics)} analysisHidden={!!activeAnalysis} {commandTitle} {commandShortcut} viewControls={csvViewControls} onchange={doc=>merge(doc)} onerror={error} onstatus={receiveDocumentStatus}/>{/if}
      {:else}
-      <div class="document-tools" class:markdown-tools={active.kind==='markdown'}><span class="tag subtle">{active.kind==='mermaid'?'DIAGRAMA':active.kind==='text'?'TEXTO':'DOCUMENTO'}</span><div class="mode-switch" role="group" aria-label="Modo de edición"><button class:active={effectiveMode==='edit'} disabled={active.locked} title={active.locked?t('reading.viewHint'):undefined} onclick={()=>mode='edit'}>Editar</button>{#if active.kind!=='text'}<button class:active={effectiveMode==='split'} disabled={active.locked} title={active.locked?t('reading.viewHint'):undefined} onclick={()=>mode='split'}>Dividido</button><button class:active={effectiveMode==='preview'} disabled={active.locked} title={active.locked?t('reading.viewHint'):undefined} onclick={()=>mode='preview'}>Vista previa</button>{/if}</div>{#if active.kind==='markdown'&&effectiveMode!=='preview'}<MarkdownToolbar readonly={editingLocked} formatState={markdownState} onformat={(action,language)=>editor?.format(action,language)} onsearch={searchText} onindex={toggleIndex} {indexVisible}/>{:else}<span class="spacer"></span><button class="text-button" onclick={searchText}><Icon name="search" size={14}/> Buscar</button>{#if active.kind==='markdown'}<button class="text-button" class:active={indexVisible} aria-pressed={indexVisible} onclick={toggleIndex}><Icon name="table-of-contents" size={14}/> Índice</button>{/if}{/if}</div>
+      <div class="document-tools" class:markdown-tools={active.kind==='markdown'}><span class="tag subtle">{active.kind==='mermaid'?'DIAGRAMA':active.kind==='text'?'TEXTO':'DOCUMENTO'}</span><div class="mode-switch" role="group" aria-label="Modo de edición"><button class:active={effectiveMode==='edit'} disabled={active.locked} title={active.locked?t('reading.viewHint'):undefined} onclick={()=>mode='edit'}>Editar</button>{#if active.kind!=='text'}<button class:active={effectiveMode==='split'} disabled={active.locked} title={active.locked?t('reading.viewHint'):undefined} onclick={()=>mode='split'}>Dividido</button><button class:active={effectiveMode==='preview'} disabled={active.locked} title={active.locked?t('reading.viewHint'):undefined} onclick={()=>mode='preview'}>Vista previa</button>{/if}</div>{#if active.kind==='markdown'&&effectiveMode!=='preview'}<MarkdownToolbar readonly={editingLocked} formatState={markdownState} commands={shortcutInfo?.commands??[]} platform={shortcutInfo?.platform??runtimeInfo?.platform??''} oncommand={(id,language)=>applicationCommand({id},()=>{},language)} onformat={formatMarkdown} onsearch={searchText} onindex={toggleIndex} {indexVisible}/>{:else}<span class="spacer"></span><button class="text-button" onclick={searchText}><Icon name="search" size={14}/> Buscar</button>{#if active.kind==='markdown'}<button class="text-button" class:active={indexVisible} aria-pressed={indexVisible} onclick={toggleIndex}><Icon name="table-of-contents" size={14}/> Índice</button>{/if}{/if}</div>
       {#if active.warning}<div class="warning-banner"><span role={active.encodingPending?'status':undefined}>{active.warning}</span>{#if active.encodingPending} <button type="button" onclick={()=>encodingControl?.open()}>{t('textEncoding.confirm')}</button>{/if}</div>{/if}
       <div class="document-panes">
-       {#if active.kind!=='markdown'||effectiveMode!=='preview'}<div class:hidden={effectiveMode==='preview'&&active.kind!=='text'} class="editor-pane" style:width={effectiveMode==='split'&&active.kind!=='text'?`${split}%`:'100%'}><div class="pane-caption">{active.kind==='mermaid'?'DEFINICIÓN MERMAID':active.kind==='text'?'TEXTO':'MARKDOWN'}{#if assetBusy[active.id]}<span role="status">{assetBusy[active.id]}</span>{:else if active.readonly}<span>Solo lectura</span>{/if}</div><Editor bind:this={editor} editing={preferencesState.values.editor} session={active.kind==='markdown'?textSession(active):undefined} ontransactions={active.kind==='markdown'?receiveText(active.id):undefined} text={active.text??''} readonly={editingLocked} kind={active.kind} showStatus={active.kind==='text'||effectiveMode!=='preview'} onformatstate={state=>markdownState=state} onselection={selection=>textSelection=selection} onimage={(file,selection,source)=>void insertImage(file,selection,source)} onchange={text=>updateText(active!.id,text)} onscroll={ratio=>{if(effectiveMode==='split')preview?.scrollRatio(ratio)}} outlineEnabled={active.kind==='markdown'&&effectiveMode==='edit'&&indexVisible} onoutline={receiveEditorHeadings(active.id)} oncurrentline={receiveEditorLine(active.id)} onblocks={active.kind==='markdown'?receiveBlocks(active.id):undefined}/></div>{/if}
+       {#if active.kind!=='markdown'||effectiveMode!=='preview'}<div class:hidden={effectiveMode==='preview'&&active.kind!=='text'} class="editor-pane" style:width={effectiveMode==='split'&&active.kind!=='text'?`${split}%`:'100%'}><div class="pane-caption">{active.kind==='mermaid'?'DEFINICIÓN MERMAID':active.kind==='text'?'TEXTO':'MARKDOWN'}{#if assetBusy[active.id]}<span role="status">{assetBusy[active.id]}</span>{:else if active.readonly}<span>Solo lectura</span>{/if}</div><Editor bind:this={editor} commands={shortcutInfo?.commands??[]} oncommand={id=>applicationCommand({id},()=>{})} editing={preferencesState.values.editor} session={active.kind==='markdown'?textSession(active):undefined} ontransactions={active.kind==='markdown'?receiveText(active.id):undefined} text={active.text??''} readonly={editingLocked} kind={active.kind} showStatus={active.kind==='text'||effectiveMode!=='preview'} onformatstate={state=>markdownState=state} onselection={selection=>textSelection=selection} onimage={(file,selection,source)=>void insertImage(file,selection,source)} onchange={text=>updateText(active!.id,text)} onscroll={ratio=>{if(effectiveMode==='split')preview?.scrollRatio(ratio)}} outlineEnabled={active.kind==='markdown'&&effectiveMode==='edit'&&indexVisible} onoutline={receiveEditorHeadings(active.id)} oncurrentline={receiveEditorLine(active.id)} onblocks={active.kind==='markdown'?receiveBlocks(active.id):undefined}/></div>{/if}
        {#if active.kind!=='text'}<button class:hidden={effectiveMode!=='split'} class="resize-handle split-handle" aria-valuenow={split} aria-valuemin="20" aria-valuemax="80" role="slider" aria-label="Ancho del editor" aria-orientation="vertical" tabindex="0" onpointerdown={resizeSplit} onkeydown={e=>{if(e.key==='ArrowRight')split=Math.min(80,split+2);if(e.key==='ArrowLeft')split=Math.max(20,split-2);if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();remember({division:split})}}}></button><div class:hidden={effectiveMode==='edit'} class="preview-pane"><div class="pane-caption">VISTA PREVIA <span>{active.kind==='mermaid'?'SVG':'Renderizado local'}</span></div>{#if active.kind==='mermaid'}<Diagram bind:this={diagram} text={active.text??''} {dark} onerror={error} ondiagnostics={receiveDiagnostics(active.id)}/>{:else}<Preview bind:this={preview} text={active.text??''} id={active.id} path={active.path} renderEnabled={effectiveMode!=='edit'||indexVisible} candidates={diagramCandidates?.id===active.id?diagramCandidates:undefined} ondiagnostics={receiveDiagnostics(active.id)} {dark} readonly={editingLocked} ontask={toggleTask} onheadings={receiveHeadings(active.id)} oncurrent={receiveCurrent(active.id)} onfiltertag={filterByTag} onlocateimage={locateImage} onerror={error}/>{/if}</div>{/if}
       </div>
      {/if}
@@ -881,7 +896,23 @@
      {#if id==='edit.selectAll'}<div class="column-menu-separator" role="separator"></div>{/if}
      <button role="menuitem" data-application-edit={id} disabled={!!textMenuReason(id)} {...controlHint(textMenuReason(id))}><span>{t('menu.'+id)}</span>{#if commandShortcut(id)}<kbd aria-hidden="true">{commandShortcut(id)}</kbd>{/if}</button>
     {/each}
+    {#if textMenu.plain}
+     <div class="column-menu-separator" role="separator"></div>
+     {#each ['format','insert'] as group}
+      <button role="menuitem" aria-haspopup="menu" aria-expanded={formatSubmenu?.group===group} onpointerenter={event=>formatSubmenu={group:group as 'format'|'insert',origin:event.currentTarget}} onclick={event=>formatSubmenu={group:group as 'format'|'insert',origin:event.currentTarget}} onkeydown={event=>{if(event.key==='ArrowRight'){event.preventDefault();formatSubmenu={group:group as 'format'|'insert',origin:event.currentTarget}}}}>{t('menu.'+group)} <Icon name="chevron-right" size={14}/></button>
+     {/each}
+    {/if}
    </div>
+  {#if formatSubmenu}
+   <ContextMenu x={0} y={0} parentItem={formatSubmenu.origin} label={t('menu.'+formatSubmenu.group)} onclose={restore=>{const origin=formatSubmenu?.origin;formatSubmenu=null;if(restore)origin?.focus()}}>
+    <div class="column-menu-items">
+     {#each (shortcutInfo?.commands??[]).filter(command=>command.group===formatSubmenu?.group&&!command.submenu) as command (command.id)}
+      {#if command.separator}<div class="column-menu-separator" role="separator"></div>{/if}
+      <button role="menuitem" disabled={editingLocked} onclick={()=>contextFormat(command.id)}><span>{command.label}</span>{#if command.accelerator}<kbd aria-hidden="true">{commandShortcut(command.id)}</kbd>{/if}</button>
+     {/each}
+    </div>
+   </ContextMenu>
+  {/if}
   </ContextMenu>
  {/if}
  {#if tabMenu}

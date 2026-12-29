@@ -1,10 +1,11 @@
 <script lang="ts">
  import {tick} from 'svelte'
+ import {formatApplicationShortcut,type ApplicationShortcut} from '../../shared/application'
  import {controlHint} from '../lib/control-hint'
  import {t} from '../lib/i18n.svelte'
  import Icon from './Icon.svelte'
  import {codeLanguages,type CodeLanguage,type MarkdownAction,type lineFormatState} from '../lib/markdown-commands'
- let {readonly=false,formatState,onformat,onsearch,onindex,indexVisible}:{readonly?:boolean;formatState:ReturnType<typeof lineFormatState>;onformat:(action:MarkdownAction,language?:CodeLanguage)=>void;onsearch:()=>void;onindex:()=>void;indexVisible:boolean}=$props()
+ let {commands=[],platform='',oncommand,readonly=false,formatState,onformat,onsearch,onindex,indexVisible}:{commands?:readonly ApplicationShortcut[];platform?:string;oncommand?:(id:string,language?:CodeLanguage)=>void;readonly?:boolean;formatState:ReturnType<typeof lineFormatState>;onformat:(action:MarkdownAction,language?:CodeLanguage)=>void;onsearch:()=>void;onindex:()=>void;indexVisible:boolean}=$props()
  const actions=[
   {id:'task',icon:'square-check-big',hintKey:'taskHint'},{id:'table',icon:'table',hintKey:'tableHint'},
   {id:'mermaid',icon:'workflow',hintKey:'mermaidHint'},{id:'insert',icon:'chevron-down',hintKey:'insert'},
@@ -28,6 +29,8 @@
   return actions.length
  })
  const label=(key:string)=>t('markdown.toolbar.'+key)
+ function hint(action:string,fallback:string){const command=commands.find(command=>command.markdown===action),shortcut=command?.accelerator?formatApplicationShortcut(command.accelerator,platform):'';return shortcut?`${command?.label??fallback} · ${shortcut}`:fallback}
+ function applyCommand(id:string){if(insertMenu)insertMenu.open=false;panel=null;oncommand?.(id,language)}
  const locked=(action:Action)=>readonly&&action.id!=='search'&&action.id!=='index'
  function apply(action:MarkdownAction){if(insertMenu)insertMenu.open=false;panel=null;onformat(action,language)}
  function dismiss(restore=false){panel=null;if(restore)moreButton?.focus()}
@@ -71,22 +74,26 @@
  {:else}<Icon name={action.icon} size={14}/> {label(action.id)}{/if}
 {/snippet}
 {#snippet insertControls()}
- {#each ['list','ordered','taskList','quote','rule','link','date','datetime'] as item}
-  <button {...controlHint(readonly?'readonly':null)} disabled={readonly} onclick={()=>apply((item==='taskList'?'task':item) as MarkdownAction)}>{label(item)}</button>
+ {#each commands.filter(command=>command.group==='insert'&&!command.parent) as command (command.id)}
+  {#if command.separator}<hr/>{/if}
+  {#if command.id==='insert.code'}<label>{label('language')}<select aria-label={label('language')} disabled={readonly} bind:value={language}>{#each codeLanguages as value}<option value={value}>{value}</option>{/each}</select></label>{/if}
+  {#if command.submenu}
+   <details class="insert-alerts"><summary>{command.label}</summary>
+    {#each commands.filter(child=>child.parent===command.id) as child (child.id)}<button disabled={readonly} title={hint(child.markdown??'',child.label)} onclick={()=>applyCommand(child.id)}>{child.label}</button>{/each}
+   </details>
+  {:else}<button {...controlHint(readonly?'readonly':null,hint(command.markdown??'',command.label))} disabled={readonly} onclick={()=>applyCommand(command.id)}>{command.label}</button>{/if}
  {/each}
- <label>{label('language')}<select aria-label={label('language')} disabled={readonly} bind:value={language}>{#each codeLanguages as value}<option value={value}>{value}</option>{/each}</select></label>
- <button {...controlHint(readonly?'readonly':null,label('codeHint'))} disabled={readonly} onclick={()=>apply('code')}>{label('codeBlock')}</button>
 {/snippet}
 
 <div class="markdown-toolbar" role="group" aria-label={label('group')} bind:clientWidth={width}>
  <div class="priority" bind:offsetWidth={priorityWidth}>
- <select class="block-type" aria-label={label('block')} title={label('blockHint')} disabled={readonly} value={formatState.block} onchange={event=>apply(event.currentTarget.value as MarkdownAction)}>
-  <option value="paragraph">{label('paragraph')}</option><option value="heading1">{label('heading1')}</option><option value="heading2">{label('heading2')}</option><option value="heading3">{label('heading3')}</option>
+ <select class="block-type" aria-label={label('block')} title={hint(formatState.block,label('block'))} disabled={readonly} value={formatState.block} onchange={event=>apply(event.currentTarget.value as MarkdownAction)}>
+  {#each commands.filter(command=>command.group==='format'&&(command.markdown==='paragraph'||command.markdown?.startsWith('heading'))) as command (command.id)}<option value={command.markdown}>{command.label}</option>{/each}
  </select>
- <button {...controlHint(readonly?'readonly':null,label('boldHint'))} disabled={readonly} aria-pressed={formatState.bold}  aria-label={label('bold')} onclick={()=>apply('bold')}><Icon name="bold"/></button>
- <button {...controlHint(readonly?'readonly':null,label('italicHint'))} disabled={readonly} aria-pressed={formatState.italic}  aria-label={label('italic')} onclick={()=>apply('italic')}><Icon name="italic"/></button>
- <button {...controlHint(readonly?'readonly':null,label('inline'))} disabled={readonly} aria-pressed={formatState.inline}  aria-label={label('inline')} onclick={()=>apply('inline')}><Icon name="code"/></button>
- <button {...controlHint(readonly?'readonly':null,label('strikeHint'))} disabled={readonly} aria-pressed={formatState.strike}  aria-label={label('strike')} onclick={()=>apply('strike')}><span class="strike" aria-hidden="true"></span></button>
+ <button {...controlHint(readonly?'readonly':null,hint('bold',label('boldHint')))} disabled={readonly} aria-pressed={formatState.bold}  aria-label={label('bold')} onclick={()=>apply('bold')}><Icon name="bold"/></button>
+ <button {...controlHint(readonly?'readonly':null,hint('italic',label('italicHint')))} disabled={readonly} aria-pressed={formatState.italic}  aria-label={label('italic')} onclick={()=>apply('italic')}><Icon name="italic"/></button>
+ <button {...controlHint(readonly?'readonly':null,hint('inline',label('inline')))} disabled={readonly} aria-pressed={formatState.inline}  aria-label={label('inline')} onclick={()=>apply('inline')}><Icon name="code"/></button>
+ <button {...controlHint(readonly?'readonly':null,hint('strike',label('strikeHint')))} disabled={readonly} aria-pressed={formatState.strike}  aria-label={label('strike')} onclick={()=>apply('strike')}><span class="strike" aria-hidden="true"></span></button>
  </div>
  <div class="measure" aria-hidden="true">
   {#each actions as action,i}
@@ -100,7 +107,7 @@
     <div class="dropdown insert-dropdown">{@render insertControls()}</div>
    </details>
   {:else}
-   <button class="action-size" class:mermaid-insert={action.id==='mermaid'} {...controlHint(locked(action)?'readonly':null,t('markdown.toolbar.'+action.hintKey))} disabled={locked(action)} aria-pressed={action.id==='index'?indexVisible:undefined} onclick={()=>activate(action)}>{@render actionLabel(action)}</button>
+   <button class="action-size" class:mermaid-insert={action.id==='mermaid'} {...controlHint(locked(action)?'readonly':null,hint(action.id,t('markdown.toolbar.'+action.hintKey)))} disabled={locked(action)} aria-pressed={action.id==='index'?indexVisible:undefined} onclick={()=>activate(action)}>{@render actionLabel(action)}</button>
   {/if}
  {/each}
  {#if collapsed}
@@ -110,7 +117,7 @@
    {#if panel==='more'}
     <div class="dropdown overflow-menu" bind:this={popup} role="menu" aria-label={label('more')} tabindex="-1" onkeydown={menuKey} onfocusout={event=>{if(panel==='more'&&!event.currentTarget.contains(event.relatedTarget as Node)&&event.relatedTarget!==moreButton)dismiss()}}>
      {#each actions.slice(0,collapsed) as action (action.id)}
-      <button role={action.id==='index'?'menuitemcheckbox':'menuitem'} aria-checked={action.id==='index'?indexVisible:undefined} aria-haspopup={action.id==='insert'?'dialog':undefined} aria-label={action.id==='insert'?label('insert'):undefined} aria-disabled={locked(action)} {...controlHint(locked(action)?'readonly':null,t('markdown.toolbar.'+action.hintKey))} tabindex="-1" onclick={()=>activate(action,true)}>
+      <button role={action.id==='index'?'menuitemcheckbox':'menuitem'} aria-checked={action.id==='index'?indexVisible:undefined} aria-haspopup={action.id==='insert'?'dialog':undefined} aria-label={action.id==='insert'?label('insert'):undefined} aria-disabled={locked(action)} {...controlHint(locked(action)?'readonly':null,hint(action.id,t('markdown.toolbar.'+action.hintKey)))} tabindex="-1" onclick={()=>activate(action,true)}>
        {@render actionLabel(action)}{#if action.id==='index'&&indexVisible}<Icon name="circle-check" size={14}/>{/if}
       </button>
      {/each}
@@ -138,6 +145,9 @@
  .more-anchor{position:relative;flex:none}
  .more-button{height:28px;padding:0;font-size:18px}
  .overflow-menu,.insert-dropdown{left:auto;right:0;max-height:55vh;overflow:auto}
+ .insert-alerts summary{padding:5px;font-size:var(--font-ui);cursor:pointer}
+ .insert-alerts button{padding-left:18px}
+ .dropdown hr{border:0;border-top:1px solid var(--border);margin:4px 2px}
  .dropdown label{display:flex;flex-direction:column;gap:5px;padding:5px;font-size:11px}
  .dropdown button{justify-content:flex-start;text-align:left;white-space:normal}
  .dropdown button[aria-disabled=true]{opacity:.45;cursor:default}

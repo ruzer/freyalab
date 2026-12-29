@@ -4,6 +4,7 @@ export const mdFiles=[
  'pdf-export.spec.ts',
  'markdown-extended.spec.ts',
  'markdown-image-insert.spec.ts',
+ 'markdown-format-menu.spec.ts',
  'markdown-github.spec.ts',
  'markdown-word-format.spec.ts',
  'markdown-render.spec.ts',

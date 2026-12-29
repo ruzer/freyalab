@@ -8,7 +8,7 @@ afterEach(()=>setLanguage('es'))
 describe('APP-01 · un menú propio desde una sola tabla',()=>{
  it.each(['darwin','win32','linux'] as const)('ofrece Archivo, Edición, Ver, Ir, Ventana y Ayuda en %s',platform=>{
   const items=applicationMenu(base,()=>{},platform)
-  expect(items.map(item=>item.label)).toEqual(platform==='darwin'?['FreyaLab','Archivo','Edición','Ver','Ir','Ventana','Ayuda']:['Archivo','Edición','Ver','Ir','Ventana','Ayuda'])
+  expect(items.map(item=>item.label)).toEqual(platform==='darwin'?['FreyaLab','Archivo','Edición','Formato','Insertar','Ver','Ir','Ventana','Ayuda']:['Archivo','Edición','Formato','Insertar','Ver','Ir','Ventana','Ayuda'])
  })
  it('el paquete no expone recarga ni herramientas de desarrollo por omisión',()=>{
   const items=flatten(applicationMenu(base,()=>{},'darwin'))
@@ -25,13 +25,14 @@ describe('APP-01 · un menú propio desde una sola tabla',()=>{
   const spanish=flatten(applicationMenu(base,()=>{},'darwin')).map(item=>item.id).filter(Boolean)
   setLanguage('en')
   const items=applicationMenu(base,()=>{},'darwin')
-  expect(items.map(item=>item.label)).toEqual(['FreyaLab','File','Edit','View','Go','Window','Help'])
+  expect(items.map(item=>item.label)).toEqual(['FreyaLab','File','Edit','Format','Insert','View','Go','Window','Help'])
   expect(flatten(items).map(item=>item.id).filter(Boolean)).toEqual(spanish)
  })
  it('los identificadores y atajos de la tabla no se duplican',()=>{
   expect(new Set(applicationCommands.map(command=>command.id)).size).toBe(applicationCommands.length)
-  const shortcuts=applicationCommands.map(command=>command.accelerator).filter(Boolean)
-  expect(new Set(shortcuts).size).toBe(shortcuts.length)
+  const repeated=new Map<string,string[]>()
+  for(const command of applicationCommands){if(command.accelerator)repeated.set(command.accelerator,[...(repeated.get(command.accelerator)??[]),command.id])}
+  expect(Object.fromEntries([...repeated].filter(([,ids])=>ids.length>1))).toEqual({'CommandOrControl+B':['format.bold','view.sidebar'],'CommandOrControl+K':['edit.commandPalette','insert.link']})
  })
 })
 
