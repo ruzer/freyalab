@@ -4,6 +4,12 @@ import {history,isolateHistory,undo,redo,undoDepth} from '@codemirror/commands'
 import {assetTransaction} from '../src/renderer/lib/asset-changes'
 const of=(source:string)=>EditorState.create({doc:source,extensions:[history(),...(source.includes('\r\n')?[EditorState.lineSeparator.of('\r\n')]:[])]})
 describe('FL-DRW-001 · parches de activos en la sesión canónica',()=>{
+ it.each(['\n','\r\n'])('FAL-1: insertar una imagen selecciona su texto alternativo y se deshace en una acción (%j)',newline=>{
+  const source=`# ñ🐕${newline}`,base=of(source),from=base.doc.length,insert='![](captura.assets/imagen.png)'
+  let current=assetTransaction(base,source,[{from:source.length,to:source.length,insert}],source+insert,true,{anchor:from+2,head:from+2})!.state
+  expect(current.selection.main.anchor).toBe(from+2);expect(current.selection.main.head).toBe(from+2)
+  expect(undoDepth(current)).toBe(1);undo({state:current,dispatch:transaction=>current=transaction.state});expect(current.sliceDoc()).toBe(source)
+ })
  it.each(['\n','\r\n'])('rutas Unicode y varias imágenes preservan fuente e historial (%j)',newline=>{
   const source=['# 🐕 Freya','![árbol](a.assets/uno.png)','![ñ](a.assets/dos.png)','Final'].join(newline),state=of(source)
   const changes=[...source.matchAll(/a\.assets/g)].map(match=>({from:match.index!,to:match.index!+8,insert:'copia%20nueva.assets'}))

@@ -24,6 +24,8 @@ export function isTableDocument(document:Pick<DocumentInfo,'kind'|'csvView'>){re
 export interface DocumentInfo { analysisSubset?:RecipeAnalysisContext; projectResult?:ProjectResultView&{projectId:string}; projectSource?:'protected'|'closed'; id:string; name:string; path:string|null; kind:Kind; csvView?:CsvView;byteLength?:number;text?:string; dirty:boolean; readonly:boolean; locked:boolean; warning?:string; revision:number; encoding:TextEncoding; bom?:boolean; encodingPending?:boolean; delimiter:string; headers?:string[]; hasHeader?:boolean; rowCount?:number; large?:boolean; extract?:ExtractOrigin }
 export type AssetChange={from:number;to:number;insert:string}
 export type SaveOutcome=DocumentInfo&{assets?:{copied:number;warnings:string[];changes:AssetChange[]}}
+export const MARKDOWN_IMAGE_LIMIT=8*1024*1024
+export interface InsertImageRequest {revision:number;from:number;to:number;mime:string;data:Uint8Array}
 export interface TreeEntry { name:string; path:string; directory:boolean }
 export interface TableSort {column:number;descending:boolean;numeric:boolean}
 export type FilterOperator='contains'|'equals'|'notEquals'|'starts'|'ends'|'empty'|'notEmpty'|'greater'|'greaterEqual'|'less'|'lessEqual'|'dateBefore'|'dateOn'|'dateAfter'|'regex'
@@ -93,7 +95,7 @@ export interface FreyaAPI {
  csvOpen(path:string,view:CsvView):Promise<DocumentInfo>;csvView(id:string,view:CsvView,decision?:CsvViewDecision):Promise<DocumentInfo>;csvViewInfo(path:string):Promise<{byteLength:number;textAllowed:boolean;id?:string;projectSource?:DocumentInfo['projectSource']}>;
  documentShow(id:string):Promise<void>;fileShow(path:string):Promise<void>;
  setLocked(id:string,locked:boolean):Promise<DocumentInfo>;
- update(id:string,text:string):Promise<DocumentInfo>; save(id:string,as?:boolean):Promise<SaveOutcome|null>; locateImage(id:string,source:string):Promise<SaveOutcome|null>; close(id:string):Promise<boolean>; reload(id:string):Promise<DocumentInfo>; documents():Promise<DocumentInfo[]>;
+ update(id:string,text:string):Promise<DocumentInfo>; save(id:string,as?:boolean):Promise<SaveOutcome|null>; locateImage(id:string,source:string):Promise<SaveOutcome|null>; insertImage(id:string,request:InsertImageRequest):Promise<SaveOutcome>; close(id:string):Promise<boolean>; reload(id:string):Promise<DocumentInfo>; documents():Promise<DocumentInfo[]>;
  reopenTextEncoding(id:string,encoding:TextEncoding):Promise<DocumentInfo>; saveTextEncoding(id:string,encoding:TextEncoding):Promise<SaveOutcome|null>;
  tableCopy(id:string,options:TableExport,format:'tsv'|'markdown'):Promise<void>; tablePaste(id:string,range:TableRange):Promise<string>;
  transformPreview(id:string,edit:TableTransformEdit):Promise<TableTransformPreview>;
