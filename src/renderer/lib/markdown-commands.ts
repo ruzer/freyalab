@@ -1,16 +1,17 @@
+import {t,type Language} from '../../shared/i18n'
 import {unified} from 'unified'
 import remarkParse from 'remark-parse'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import {frontMatterOf} from '../../shared/front-matter'
 
-export type MarkdownAction='bold'|'italic'|'strike'|'inline'|'task'|'table'|'mermaid'|'code'|'paragraph'|'heading1'|'heading2'|'heading3'|'heading'|'list'|'ordered'|'quote'|'rule'|'link'|'date'|'datetime'
+export type MarkdownAction='bold'|'italic'|'strike'|'inline'|'underline'|'highlight'|'subscript'|'superscript'|'keyboard'|'task'|'table'|'mermaid'|'code'|'paragraph'|'heading1'|'heading2'|'heading3'|'heading4'|'heading5'|'heading6'|'heading'|'list'|'ordered'|'quote'|'rule'|'link'|'date'|'datetime'|'break'|'footnote'|'details'|'math'|'toc'|'definition'|'alertNote'|'alertTip'|'alertImportant'|'alertWarning'|'alertCaution'
 export type MarkdownSelection={anchor:number;head:number}
 export type MarkdownChange={changes:{from:number;to:number;insert:string}[];selection:MarkdownSelection}
 export const codeLanguages=['text','bash','python','javascript','typescript','json','yaml','sql','go'] as const
 export type CodeLanguage=typeof codeLanguages[number]
-export type MarkdownFormatState={bold:boolean;italic:boolean;strike:boolean;inline:boolean;block:'paragraph'|'heading1'|'heading2'|'heading3'}
-type Command=(text:string,selection:MarkdownSelection,language?:CodeLanguage,now?:Date)=>MarkdownChange
+export type MarkdownFormatState={bold:boolean;italic:boolean;strike:boolean;inline:boolean;block:'paragraph'|'heading1'|'heading2'|'heading3'|'heading4'|'heading5'|'heading6'}
+type Command=(text:string,selection:MarkdownSelection,language?:CodeLanguage,now?:Date,locale?:Language)=>MarkdownChange
 type Line={from:number;to:number;end:number;text:string}
 type Span={from:number;to:number;start:number;end:number}
 const unchanged=(selection:MarkdownSelection):MarkdownChange=>({changes:[],selection})
@@ -94,22 +95,23 @@ function emptyMarker(line:string,position:number,marker:string){
  return from>=0&&line.slice(from,position)===marker&&line.slice(position,to)===marker&&line[from-1]!==marker[0]&&line[to]!==marker[0]&&!escaped(line,from)
 }
 export function lineFormatState(line:string,position:number):MarkdownFormatState{
- const inline=emptyMarker(line,position,'`')||codeSpans(line).some(span=>within(span,position)),heading=/^ {0,3}(#{1,3})(?:[ \t]+|$)/.exec(line)
+ const inline=emptyMarker(line,position,'`')||codeSpans(line).some(span=>within(span,position)),heading=/^ {0,3}(#{1,6})(?:[ \t]+|$)/.exec(line)
  return{bold:!inline&&(emptyMarker(line,position,'**')||markerSpans(line,'bold').some(span=>within(span,position))),italic:!inline&&(emptyMarker(line,position,'*')||markerSpans(line,'italic').some(span=>within(span,position))),strike:!inline&&(emptyMarker(line,position,'~~')||markerSpans(line,'strike').some(span=>within(span,position))),inline,block:heading?`heading${heading[1].length}` as MarkdownFormatState['block']:'paragraph'}
 }
 function replace(text:string,value:MarkdownSelection,from:number,to:number,insert:string,contentFrom:number,contentLength:number):MarkdownChange{
  const map=(at:number)=>from+Math.max(0,Math.min(contentLength,at-contentFrom))
  return{changes:[{from,to,insert}],selection:{anchor:map(value.anchor),head:map(value.head)}}
 }
-type InlineKind='bold'|'italic'|'strike'|'inline'
+type InlineKind='bold'|'italic'|'strike'|'inline'|'underline'|'highlight'|'subscript'|'superscript'|'keyboard'
 type Range={from:number;to:number}
 type ParsedNode={
  type:string
  position?:{start:{offset?:number};end:{offset?:number}}
  children?:ParsedNode[]
 }
-const inlineMarkers={bold:'**',italic:'*',strike:'~~',inline:'`'} as const
-const inlineNodes={bold:'strong',italic:'emphasis',strike:'delete',inline:'inlineCode'} as const
+const inlineTags={underline:'ins',highlight:'mark',subscript:'sub',superscript:'sup',keyboard:'kbd'} as const
+const inlineMarkers={bold:'**',italic:'*',strike:'~~',inline:'`',underline:'<ins>',highlight:'<mark>',subscript:'<sub>',superscript:'<sup>',keyboard:'<kbd>'} as const
+const inlineNodes:Partial<Record<InlineKind,string>>={bold:'strong',italic:'emphasis',strike:'delete',inline:'inlineCode'}
 const inlineParser=unified().use(remarkParse).use(remarkGfm).use(remarkMath)
 const overlaps=(first:Range,second:Range)=>first.from===first.to
  ?first.from>=second.from&&first.from<=second.to
@@ -132,16 +134,22 @@ function inlineSyntax(text:string,range:Range,kind:InlineKind){
   source=source.slice(start,end)
   origin+=start
  }
- const blocks:(Range&{quotes:number})[]=[],tables:Range[]=[],cells:Range[]=[],protectedRanges:(Range&{inline:boolean})[]=[],spans:Span[]=[],literal:Range[]=[]
+ const blocks:(Range&{quotes:number})[]=[],tables:Range[]=[],cells:Range[]=[],protectedRanges:(Range&{inline:boolean})[]=[],spans:Span[]=[],literal:Range[]=[],tags:Range[]=[]
+ const tag=kind in inlineTags?inlineTags[kind as keyof typeof inlineTags]:undefined
  function bounds(node:ParsedNode):Range|undefined{
   const from=node.position?.start.offset,to=node.position?.end.offset
   if(from!==undefined&&to!==undefined)return{from:from+origin,to:to+origin}
  }
  function visit(node:ParsedNode,quotes:number,insideFormat=false){
   const position=bounds(node)
-  if(!position||!overlaps(range,position))return
+  if(!position||!overlaps(range,position)&&!(tag&&node.type==='html'))return
   const {from,to}=position
   if(node.type==='text')literal.push(position)
+  if(tag&&node.type==='html'){
+   const raw=text.slice(from,to)
+   if(raw===`<${tag}>`)tags.push(position)
+   else if(raw===`</${tag}>`){const open=tags.pop();if(open)spans.push({from:open.from,start:open.to,end:from,to})}
+  }
   if(node.type==='code'||node.type==='inlineMath'||node.type==='math'||node.type==='definition'){
    protectedRanges.push({...position,inline:node.type==='inlineMath'})
    return
@@ -167,6 +175,7 @@ function inlineSyntax(text:string,range:Range,kind:InlineKind){
   for(const child of node.children??[])visit(child,quotes+Number(node.type==='blockquote'),insideFormat||matching)
  }
  visit(inlineParser.parse(source),0)
+ spans.sort((a,b)=>a.from-b.from)
  return{bodyStart,blocks,tables,cells,protectedRanges,spans,literal}
 }
 
@@ -177,14 +186,14 @@ function trimRange(text:string,{from,to}:Range):Range{
 
 function inline(kind:InlineKind):Command{return(text,original)=>{
  const value=selection(text,original),range={from:Math.min(value.anchor,value.head),to:Math.max(value.anchor,value.head)}
- const caret=range.from===range.to,marker=inlineMarkers[kind]
+ const caret=range.from===range.to,marker=inlineMarkers[kind],closingMarker=kind in inlineTags?`</${inlineTags[kind as keyof typeof inlineTags]}>`:marker
  const syntax=inlineSyntax(text,range,kind)
  if(range.from<syntax.bodyStart||syntax.tables.length&&!syntax.cells.some(cell=>range.from>=cell.from&&range.to<=cell.to))return unchanged(original)
  const rows=lines(text)
  if(caret){
   const row=rows.find(row=>range.from>=row.from&&range.from<=row.to)!
   const offset=range.from-row.from
-  const placeholder=emptyMarker(row.text,offset,marker)
+  const placeholder=closingMarker===marker&&emptyMarker(row.text,offset,marker)
   if(syntax.protectedRanges.some(span=>overlaps(range,span)&&!(placeholder&&span.from===row.from+row.text.search(/\S/)&&span.to===row.to)))return unchanged(original)
   if(placeholder){
    return{changes:[{from:range.from-marker.length,to:range.from+marker.length,insert:''}],selection:{anchor:range.from-marker.length,head:range.from-marker.length}}
@@ -201,7 +210,7 @@ function inline(kind:InlineKind):Command{return(text,original)=>{
   }
   if(range.from===range.to&&!syntax.spans.some(span=>within(span,range.from))){
    const anchor=range.from+marker.length
-   return{changes:[{...range,insert:marker+marker}],selection:{anchor,head:anchor}}
+   return{changes:[{...range,insert:marker+closingMarker}],selection:{anchor,head:anchor}}
   }
  }
 
@@ -276,7 +285,7 @@ function inline(kind:InlineKind):Command{return(text,original)=>{
    for(const change of removed){pieces.push(text.slice(offset,change.from));offset=change.to}
    pieces.push(text.slice(offset,group.to))
    const selected=pieces.join('')
-   let opening:string=marker,closing:string=marker
+   let opening:string=marker,closing:string=closingMarker
    if(kind==='inline'){
     let length=1
     for(const run of selected.matchAll(/`+/g))length=Math.max(length,run[0].length+1)
@@ -332,7 +341,7 @@ function inline(kind:InlineKind):Command{return(text,original)=>{
  const from=map(content[0].from,1),to=map(content.at(-1)!.to,-1)
  return{changes,selection:value.anchor>value.head?{anchor:to,head:from}:{anchor:from,head:to}}
 }}
-function block(action:'paragraph'|'heading1'|'heading2'|'heading3'|'list'|'ordered'|'task'|'quote'):Command{return(text,original)=>{
+function block(action:'paragraph'|'heading1'|'heading2'|'heading3'|'heading4'|'heading5'|'heading6'|'list'|'ordered'|'task'|'quote'):Command{return(text,original)=>{
  const value=selection(text,original),from=Math.min(value.anchor,value.head),to=Math.max(value.anchor,value.head),rows=lines(text)
  const selected=rows.filter(line=>line.from<=to&&line.to>=from&&(from===to||line.from<to))
  if(fences(text,rows).some(span=>from===to?from>=span.from&&from<=span.to:from<span.to&&to>span.from))return unchanged(original)
@@ -387,9 +396,34 @@ const date=(withTime:boolean):Command=>(text,original,_language,now)=>{
  const from=Math.min(value.anchor,value.head),to=Math.max(value.anchor,value.head),end=from+insert.length
  return{changes:[{from,to,insert}],selection:{anchor:end,head:end}}
 }
+const footnote:Command=(text,original,_language,_now,locale='es')=>{
+ const value=selection(text,original),from=Math.min(value.anchor,value.head),to=Math.max(value.anchor,value.head),used=new Set<string>()
+ const input=frontMatterOf(text).body
+ function visit(node:ParsedNode&{identifier?:string}){
+  if((node.type==='footnoteReference'||node.type==='footnoteDefinition')&&node.identifier)used.add(node.identifier)
+  const start=node.position?.start.offset,end=node.position?.end.offset
+  if(node.type==='text'&&start!==undefined&&end!==undefined)for(const match of input.slice(start,end).matchAll(/\[\^(\d+)\]/g)){if(!escaped(input,start+match.index))used.add(match[1])}
+  for(const child of node.children??[])visit(child)
+ }
+ visit(inlineParser.parse(input))
+ let number=1;while(used.has(String(number)))number++
+ const eol=text.includes('\r\n')?'\r\n':'\n',reference=`[^${number}]`,body=(text.slice(from,to)||t('markdown.template.footnote',{},locale)).replace(/\r?\n/g,eol+'    '),tail=(text.endsWith(eol+eol)?'':text.endsWith(eol)?eol:eol+eol)+`${reference}: `
+ const changes=to===text.length?[{from,to,insert:reference+tail+body}]:[{from,to,insert:reference},{from:text.length,to:text.length,insert:tail+body}]
+ const anchor=text.length+reference.length-(to-from)+tail.length
+ return{changes,selection:{anchor,head:anchor}}
+}
+const fragment=(body:(locale:Language)=>string,cursor?:number):Command=>(text,original,_language,_now,locale='es')=>{
+ const value=selection(text,original),from=Math.min(value.anchor,value.head),to=Math.max(value.anchor,value.head)
+ if(fences(text).some(span=>from>=span.from&&to<=span.to))return unchanged(original)
+ const content=body(locale).replaceAll('\n',text.includes('\r\n')?'\r\n':'\n')
+ return inserted(text,value,content,cursor??content.length)
+}
 export const markdownCommands:Record<MarkdownAction,Command>={
- bold:inline('bold'),italic:inline('italic'),strike:inline('strike'),inline:inline('inline'),
- paragraph:block('paragraph'),heading1:block('heading1'),heading2:block('heading2'),heading3:block('heading3'),heading:block('heading2'),list:block('list'),ordered:block('ordered'),task:block('task'),quote:block('quote'),code,link,rule,date:date(false),datetime:date(true),
+ break:(text,original)=>{const value=selection(text,original),from=Math.min(value.anchor,value.head),to=Math.max(value.anchor,value.head);return{changes:[{from,to,insert:'<br>'}],selection:{anchor:from+4,head:from+4}}},
+ footnote,toc:fragment(()=>'[TOC]'),math:fragment(()=>'$$\nx\n$$',3),definition:fragment(locale=>t('markdown.template.definition',{},locale)),details:fragment(locale=>`<details>\n<summary>${t('markdown.template.summary',{},locale)}</summary>\n\n${t('markdown.template.content',{},locale)}\n\n</details>`),
+ ...Object.fromEntries((['Note','Tip','Important','Warning','Caution'] as const).map(kind=>['alert'+kind,fragment(locale=>`> [!${kind.toUpperCase()}]\n> ${t('markdown.template.alert',{},locale)}`)])) as Record<'alertNote'|'alertTip'|'alertImportant'|'alertWarning'|'alertCaution',Command>,
+ bold:inline('bold'),italic:inline('italic'),strike:inline('strike'),inline:inline('inline'),underline:inline('underline'),highlight:inline('highlight'),subscript:inline('subscript'),superscript:inline('superscript'),keyboard:inline('keyboard'),
+ paragraph:block('paragraph'),heading1:block('heading1'),heading2:block('heading2'),heading3:block('heading3'),heading4:block('heading4'),heading5:block('heading5'),heading6:block('heading6'),heading:block('heading2'),list:block('list'),ordered:block('ordered'),task:block('task'),quote:block('quote'),code,link,rule,date:date(false),datetime:date(true),
  table:(text,value)=>inserted(text,selection(text,value),'| Columna 1 | Columna 2 |\n| --- | --- |\n| Dato 1 | Dato 2 |',2),
  mermaid:(text,value)=>inserted(text,selection(text,value),'```mermaid\nflowchart LR\n  A[Inicio] --> B[Proceso]\n  B --> C[Fin]\n```',11)
 }

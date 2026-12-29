@@ -22,7 +22,7 @@ window.addEventListener('click',event=>{
 },true)
 const api:FreyaAPI={
  contextEdit(id,state){if(!contextEdit||contextEdit!==id)return Promise.resolve();contextEdit=undefined;return invoke('application:contextEdit',id,state)},
- setApplicationState:state=>invoke('application:state',state),applicationShortcuts:()=>invoke('application:shortcuts'),
+ setApplicationState:state=>invoke('application:state',state),applicationShortcuts:()=>invoke('application:shortcuts'),showEmojiPanel:()=>invoke('application:emoji'),
  onCommand(callback){
   const listener=(_:unknown,event:ApplicationCommand&{nonce?:string})=>{
    if(event.id===closePrepareCommand||event.id===closeAbortCommand)return
@@ -51,6 +51,7 @@ const api:FreyaAPI={
  settings:()=>invoke('settings:get'),setSettings:patch=>invoke('settings:set',patch),migrateSettings:values=>invoke('settings:migrate',values),
  resetSettings:()=>invoke('settings:reset'),clearRecents:()=>invoke('recents:clear'),showDataFolder:()=>invoke('settings:showDataFolder'),
  language:()=>invoke('language'),setLanguage:preference=>invoke('setLanguage',preference),
+ quickView:path=>invoke('quickView',path),promoteQuickView:(id,edit)=>invoke('promoteQuickView',id,edit),closeQuickView:()=>invoke('closeQuickView'),
  open:()=>invoke('open'),openPaths:paths=>invoke('openPaths',paths),newDocument:kind=>invoke('new',kind),folder:()=>invoke('folder'),tree:path=>invoke('tree',path),findFiles:(root,query)=>invoke('findFiles',root,query),cancelFileSearch:()=>invoke('cancelFileSearch'),listTags:root=>invoke('listTags',root),cancelTagList:()=>invoke('cancelTagList'),
  csvOpen:(path,view)=>invoke('csvOpen',path,view),csvView:(id,view,decision)=>invoke('csvView',id,view,decision),csvViewInfo:path=>invoke('csvViewInfo',path),
  documentShow:id=>invoke('documentShow',id),fileShow:path=>invoke('fileShow',path),
@@ -71,7 +72,7 @@ const api:FreyaAPI={
  exportGraphic:(id,request)=>invoke('exportGraphic',id,request),
  bibliography:(id,source)=>invoke('bibliography',id,source),
  pandocStatus:()=>invoke('pandocStatus'),pandocChoose:()=>invoke('pandocChoose'),pandocTest:()=>invoke('pandocTest'),
- export:(id,request)=>invoke('export',id,request),locateImage:(id,src)=>invoke('locateImage',id,src),insertImage:(id,request)=>invoke('insertImage',id,request),image:async(id,src)=>{if(process.env.FREYALAB_TEST==='1'&&process.env.FREYALAB_TEST_IMAGE_DELAY_MS)await new Promise(resolve=>setTimeout(resolve,Number(process.env.FREYALAB_TEST_IMAGE_DELAY_MS)));return invoke('image',id,src)},openLink:url=>invoke('link',url),
+ export:(id,request)=>invoke('export',id,request),locateImage:(id,src)=>invoke('locateImage',id,src),insertImage:(id,request)=>invoke('insertImage',id,request),chooseImage:(id,request)=>invoke('chooseImage',id,request),image:async(id,src)=>{if(process.env.FREYALAB_TEST==='1'&&process.env.FREYALAB_TEST_IMAGE_DELAY_MS)await new Promise(resolve=>setTimeout(resolve,Number(process.env.FREYALAB_TEST_IMAGE_DELAY_MS)));return invoke('image',id,src)},openLink:url=>invoke('link',url),
  projectState:()=>invoke('project:state'),projectPickFolder:()=>invoke('project:pickFolder'),projectCancelCreate:()=>invoke('project:cancelCreate'),projectCreate:(name,suggested)=>invoke('project:create',name,suggested),projectClose:id=>invoke('project:close',id),projectShow:id=>invoke('project:show',id),projectRename:(id,name)=>invoke('project:rename',id,name),projectOpenRecent:path=>invoke('project:openRecent',path),projectForgetRecent:path=>invoke('project:forgetRecent',path),
  projectPickSource:path=>invoke('project:pickSource',path),projectInspectSource:(id,format)=>invoke('project:inspectSource',id,format),projectDiscardSourceDraft:()=>invoke('project:discardSourceDraft'),
  projectRegisterSource:(id,draft,format,request)=>invoke('project:registerSource',id,draft,format,request),projectReregisterSource:(id,source,request)=>invoke('project:reregisterSource',id,source,request),

@@ -38,7 +38,7 @@ test.beforeEach(async({},info)=>{
  await expect(page.locator('html')).toHaveAttribute('lang',variant.locale)
  await page.evaluate(async()=>{await document.fonts.ready})
  await page.locator('.toolbar-left').getByRole('button',{name:label('dialog.folder.title'),exact:true}).press('Enter')
- await expect(page.locator('.tree-scroll').getByRole('button',{name:'encuesta.csv',exact:true})).toBeVisible()
+ await expect(page.locator('.tree-scroll').getByRole('treeitem',{name:'encuesta.csv',exact:true})).toBeVisible()
  await page.evaluate(path=>window.freya.openPaths([path]),csv)
  await expect(page.locator('.csv-scroll[role="grid"]')).toHaveAttribute('aria-rowcount','3')
  await expect(page.locator('.csv-cell[data-row="0"][data-column="1"]')).toHaveText('12.50')
@@ -98,7 +98,12 @@ async function captureFamily(info:TestInfo,family:Family,origin:Locator,expected
  expect(await structure(menu)).toEqual(expected)
  measurements[family]=await measure(menu,referenceHeight)
  await page.screenshot({path:info.outputPath(`sim1h-${family}-${variant.locale}-${variant.theme}-${variant.width}x${variant.height}.png`),animations:'disabled'})
- await page.keyboard.press('Escape');await expect(page.getByRole('menu')).toHaveCount(0);await expect(origin).toBeFocused()
+ if(family==='markdown'){
+  const format=menu.getByRole('menuitem',{name:label('menu.format'),exact:true});await format.press('ArrowRight')
+  const child=page.getByRole('menu',{name:label('menu.format'),exact:true});await expect(child).toBeVisible();await child.press('Home');await expect(child.getByRole('menuitem').first()).toBeFocused()
+  await page.keyboard.press('Escape');await expect(child).toHaveCount(0);await expect(page.getByRole('menu')).toHaveCount(1);await expect(menu).toBeVisible();await expect(format).toBeFocused()
+ }
+ await menu.press('Escape');await expect(page.getByRole('menu')).toHaveCount(0);await expect(origin).toBeFocused()
  await origin.press('Shift+F10');menu=rootMenu();await expect(menu).toBeVisible();expect(await structure(menu)).toEqual(expected)
  if(family==='files')await expect(menu.getByRole('menuitem',{name:label('csvText.openText'),exact:true})).toBeEnabled()
  await walkKeyboard(menu,origin)
@@ -148,7 +153,7 @@ for(const locale of ['es','en-XA'] as const)for(const theme of ['light','dark'] 
 
   await page.evaluate(path=>window.freya.openPaths([path]),markdown)
   const editor=page.locator('.cm-content');await expect(editor).toHaveText('Hola mundo');await editor.focus();await editor.press('ControlOrMeta+Home')
-  await captureFamily(info,'markdown',editor,[...['cut','copy','paste','pastePlain'].map(id=>label('menu.edit.'+id)),'|',label('menu.edit.selectAll')],referenceHeight,measurements)
+  await captureFamily(info,'markdown',editor,[...['cut','copy','paste','pastePlain'].map(id=>label('menu.edit.'+id)),'|',label('menu.edit.selectAll'),'|',label('menu.format'),label('menu.insert')],referenceHeight,measurements)
   await editor.focus();await editor.press('ControlOrMeta+Home');await editor.press('Shift+F10');const text=rootMenu();await expect(text).toBeVisible()
   await disabledWithReason(text.getByRole('menuitem',{name:label('menu.edit.cut'),exact:true}),'selection')
   await disabledWithReason(text.getByRole('menuitem',{name:label('menu.edit.copy'),exact:true}),'selection')
@@ -158,9 +163,9 @@ for(const locale of ['es','en-XA'] as const)for(const theme of ['light','dark'] 
   const tab=page.getByRole('tab',{name:'encuesta.csv',exact:true})
   await captureFamily(info,'tab',tab,['encuesta.csv',label('context.close'),'|',label('project.showFolder')],referenceHeight,measurements)
 
-  const file=page.locator('.tree-scroll').getByRole('button',{name:'encuesta.csv',exact:true})
+  const file=page.locator('.tree-scroll').getByRole('treeitem',{name:'encuesta.csv',exact:true})
   // captureFamily espera la disponibilidad de Texto antes de recorrer cada apertura.
-  await captureFamily(info,'files',file,['encuesta.csv',label('csvText.openTable'),label('csvText.openText'),'|',label('project.showFolder')],referenceHeight,measurements)
+  await captureFamily(info,'files',file,['encuesta.csv',label('quickView.menu'),label('quickView.edit'),label('csvText.openTable'),label('csvText.openText'),'|',label('project.showFolder')],referenceHeight,measurements)
 
   // El fixture real sin BOM se abre pendiente de codificación, por tanto de solo lectura.
   await page.evaluate(path=>window.freya.openPaths([path]),readonlyPath)
