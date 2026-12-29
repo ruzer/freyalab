@@ -28,6 +28,7 @@ async function open(text:string,extension='md'){
 async function cursorAt(offset:number){await content().focus();await page.keyboard.press('ControlOrMeta+Home');for(let index=0;index<offset;index++)await page.keyboard.press('ArrowRight')}
 async function selectRange(from:number,length:number){await cursorAt(from);for(let index=0;index<length;index++)await page.keyboard.press('Shift+ArrowRight')}
 async function insert(name:string){await menu().click();await action(name).click()}
+async function tabToAction(name:string){const target=action(name),maximum=await toolbar().locator('.dropdown button,.dropdown select,.dropdown summary').count()+2;for(let index=0;index<maximum;index++){if(await target.evaluate(node=>node===document.activeElement))return;await page.keyboard.press('Tab')}await expect(target).toBeFocused()}
 const selection=()=>page.evaluate(()=>getSelection()?.toString()??'')
 const documentInfo=()=>page.evaluate(async id=>(await window.freya.documents()).find(document=>document.id===id),documentId)
 async function settled(){await expect(page.locator('.preview .render-progress')).toHaveCount(0)}
@@ -103,10 +104,10 @@ test('F6: muestra Markdown de solo lectura deshabilita las fechas y TXT/Mermaid 
 test('F7: ambas acciones se alcanzan por el orden de tabulación y devuelven el foco al editor',async()=>{
  await open('Nota');await content().focus();await page.keyboard.press('ControlOrMeta+A')
  await menu().focus();await page.keyboard.press('Enter');await page.keyboard.press('Tab')
- for(let index=0;index<6;index++)await page.keyboard.press('Tab')
+ await tabToAction('Fecha de hoy')
  await expect(action('Fecha de hoy')).toBeFocused();await page.keyboard.press('Enter');await expect.poll(source).toBe('2024-02-29');await expect(content()).toBeFocused()
  await menu().focus();await page.keyboard.press('Enter');await page.keyboard.press('Tab')
- for(let index=0;index<7;index++)await page.keyboard.press('Tab')
+ await tabToAction('Fecha y hora')
  await expect(action('Fecha y hora')).toBeFocused();await page.keyboard.press('Enter');await expect.poll(source).toBe('2024-02-292024-02-29 09:05');await expect(content()).toBeFocused()
 })
 
@@ -123,7 +124,7 @@ test('menú y resultado permanecen claros en ambos temas a 1440×900 sin añadir
  for(const theme of ['light','dark']){
   await page.getByRole('combobox',{name:'Tema',exact:true}).selectOption(theme);await settled();await menu().click()
   await expect(action('Fecha de hoy')).toBeVisible();await expect(action('Fecha y hora')).toBeVisible()
-  const labels=await toolbar().locator('.dropdown button').allTextContents();expect(labels.indexOf('Fecha de hoy')).toBe(labels.indexOf('Enlace')+1);expect(labels.indexOf('Fecha y hora')).toBe(labels.indexOf('Fecha de hoy')+1)
+  const labels=await toolbar().locator('.dropdown button').allTextContents();expect(labels).toContain('Enlace');expect(labels.slice(-2)).toEqual(['Fecha de hoy','Fecha y hora'])
   const bar=await page.locator('.document-tools').boundingBox();expect(bar!.height).toBeLessThanOrEqual(43)
   await capture(`5-date-menu-${theme}-1440x900.png`);await action('Fecha y hora').click()
   await expect.poll(source).toBe(original+'2024-02-29 09:05');await settled();await expect(page.locator('.markdown-body')).toContainText('Actualizado: 2024-02-29 09:05')
