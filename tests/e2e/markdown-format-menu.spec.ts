@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process'
 import {test,expect,_electron as electron,type ElectronApplication,type Page} from '@playwright/test'
 import electronPath from 'electron'
 import {mkdtemp,writeFile,rm,mkdir} from 'node:fs/promises'
@@ -69,7 +70,9 @@ test('FMT1 todos los tipos excluidos, vista previa y modo lectura mantienen los 
  const enabled=()=>app.evaluate(({Menu})=>['format','insert'].map(id=>Menu.getApplicationMenu()?.getMenuItemById(id)?.enabled))
  await page.getByRole('button',{name:'Vista previa',exact:true}).click();await expect.poll(enabled).toEqual([false,false])
  await page.getByRole('button',{name:'Editar',exact:true}).click();await expect.poll(enabled).toEqual([true,true])
- await content().focus();await page.keyboard.press('ControlOrMeta+Shift+R');await expect.poll(enabled).toEqual([false,false]);await expect.poll(source).toBe('Salud')
+ expect(await app.evaluate(({Menu})=>Menu.getApplicationMenu()?.getMenuItemById('view.reading')?.accelerator)).toBe('CommandOrControl+Shift+R')
+ // CDP y sendInputEvent no ejercen el acelerador del sistema Mac; el contrato y el despacho se acreditan por separado.
+ await runApplicationMenu(app,'view.reading');await expect.poll(enabled).toEqual([false,false]);await expect.poll(source).toBe('Salud')
  await runApplicationMenu(app,'view.reading');await expect.poll(enabled).toEqual([true,true])
  for(const [name,text] of [['datos.csv','ID,Nombre\n1,Ana'],['nota.txt','Texto'],['flujo.mmd','flowchart LR\nA --> B']]){
   const path=join(folder,name);await writeFile(path,text);await page.evaluate(path=>window.freya.openPaths([path]),path)
@@ -92,5 +95,61 @@ test('FMT1 barra, menú contextual y Ayuda comparten las acciones y son alcanzab
  await runApplicationMenu(app,'help.shortcuts')
  const help=page.getByRole('dialog',{name:'Atajos de teclado',exact:true})
  await expect(help.getByRole('table',{name:'Markdown',exact:true})).toBeVisible()
- for(const label of ['Subrayado','Resaltado','Título 6','Nota al pie','Buscar en el documento'])await expect(help.getByRole('table',{name:'Markdown',exact:true})).toContainText(label)
+ for(const label of ['Subrayado','Resaltado','Título 6','Nota al pie','En el documento…'])await expect(help.getByRole('table',{name:'Markdown',exact:true})).toContainText(label)
+})
+
+
+async function captureNative(group:'format'|'insert',theme:string){
+ const target=process.env.FREYALAB_FMT_EVIDENCE_DIR
+ if(!target)return
+ await mkdir(target,{recursive:true})
+ const bounds=await app.evaluate(({BrowserWindow})=>{
+  const win=BrowserWindow.getAllWindows()[0];win.setContentSize(1280,720);win.show();win.focus()
+  return{...win.getContentBounds(),pid:process.pid}
+ })
+ // Espera el compositor tras redimensionar antes de abrir el menú nativo.
+ await page.screenshot()
+ await app.evaluate(({Menu,BrowserWindow},group)=>{
+  const win=BrowserWindow.getAllWindows()[0],menu=Menu.getApplicationMenu()?.getMenuItemById(group)?.submenu
+  if(!menu)throw new Error('No se encontró el menú nativo de evidencia.')
+  ;(globalThis as unknown as {fmtMenu?:Electron.Menu}).fmtMenu=menu
+  menu.popup({window:win,x:220,y:80})
+ },group)
+ try{
+  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+  const path=join(target,`${group}-${theme}-1280x720.png`),capture=process.env.FREYALAB_FMT_CAPTURE_APP
+  if(capture)execFileSync(capture,[bounds.pid,bounds.x,bounds.y,bounds.width,bounds.height].map(value=>String(Math.round(value))).concat(path))
+  else execFileSync('/usr/sbin/screencapture',['-x','-R',[bounds.x,bounds.y,bounds.width,bounds.height].map(Math.round).join(','),path])
+ }finally{await app.evaluate(()=>{const state=globalThis as unknown as {fmtMenu?:Electron.Menu};state.fmtMenu?.closePopup();delete state.fmtMenu})}
+}
+async function capturePage(name:string){if(process.env.FREYALAB_FMT_EVIDENCE_DIR){await mkdir(process.env.FREYALAB_FMT_EVIDENCE_DIR,{recursive:true});await page.screenshot({path:join(process.env.FREYALAB_FMT_EVIDENCE_DIR,name),animations:'disabled'})}}
+
+test('FMT1 menús, Insertar y Ayuda en claro y oscuro conservan el catálogo y la altura de barra',async()=>{
+ for(const theme of ['light','dark']){
+  await runApplicationMenu(app,'view.theme.'+theme)
+  await expect.poll(()=>page.locator('html').evaluate(node=>node.classList.contains('dark'))).toBe(theme==='dark')
+  await expect(content()).toHaveText('Salud');await content().focus()
+  await expect.poll(()=>app.evaluate(({Menu})=>['format','insert'].map(id=>Menu.getApplicationMenu()?.getMenuItemById(id)?.enabled))).toEqual([true,true])
+  const menu=await app.evaluate(({Menu})=>['format','insert'].map(id=>{const item=Menu.getApplicationMenu()?.getMenuItemById(id);return{id,enabled:item?.enabled,items:item?.submenu?.items.filter(item=>item.type!=='separator').map(item=>item.label)}}))
+  expect(menu.every(group=>group.enabled)).toBe(true);expect(menu[0].items).toContain('Título 6');expect(menu[1].items).toContain('Nota al pie')
+  const bar=page.getByRole('group',{name:'Formato Markdown',exact:true})
+  expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(33)
+  await bar.getByLabel('Insertar',{exact:true}).press('Enter');await expect(bar.getByRole('button',{name:'Nota al pie',exact:true})).toBeVisible()
+  await capturePage(`toolbar-insert-${theme}-1280x720.png`);await page.keyboard.press('Escape')
+  await runApplicationMenu(app,'help.shortcuts')
+  const help=page.getByRole('dialog',{name:'Atajos de teclado',exact:true}),heading=help.getByRole('heading',{name:'Markdown',exact:true})
+  await expect(heading).toBeVisible();await heading.evaluate(node=>{const panel=node.closest<HTMLElement>('.shortcuts-content');if(panel)panel.scrollTop=(node as HTMLElement).offsetTop-panel.offsetTop})
+  await capturePage(`help-markdown-${theme}-1280x720.png`)
+  await help.getByRole('button',{name:'Cerrar',exact:true}).click();await expect(help).toHaveCount(0)
+ }
+ expect(await source()).toBe('Salud')
+})
+
+// Un proceso por menú evita fotografiar el fundido de cierre del anterior.
+for(const group of ['format','insert'] as const)for(const theme of ['light','dark'])test(`FMT1 menú nativo ${group}, ${theme}: catálogo completo y evidencia aislada`,async()=>{
+ await runApplicationMenu(app,'view.theme.'+theme)
+ await expect.poll(()=>page.locator('html').evaluate(node=>node.classList.contains('dark'))).toBe(theme==='dark')
+ await expect(content()).toHaveText('Salud');await content().focus()
+ await expect.poll(()=>app.evaluate(({Menu},group)=>Menu.getApplicationMenu()?.getMenuItemById(group)?.enabled,group)).toBe(true)
+ if(process.platform==='darwin')await captureNative(group,theme)
 })

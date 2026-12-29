@@ -16,6 +16,7 @@ for(const [action,tag] of [['underline','ins'],['highlight','mark'],['subscript'
  it.each([
   {text:'Salud',anchor:2,head:2,expected:`<${tag}>Salud</${tag}>`},
   {text:' Salud ',anchor:0,head:7,expected:` <${tag}>Salud</${tag}> `},
+  {text:'café 🐾',anchor:7,head:0,expected:`<${tag}>café 🐾</${tag}>`},
   {text:'Hola\r\nMundo',anchor:0,head:11,expected:`<${tag}>Hola</${tag}>\r\n<${tag}>Mundo</${tag}>`},
   {text:'- Hola\n> Mundo',anchor:0,head:14,expected:`- <${tag}>Hola</${tag}>\n> <${tag}>Mundo</${tag}>`},
   {text:'| Hola |\n| --- |',anchor:2,head:6,expected:`| <${tag}>Hola</${tag}> |\n| --- |`},
