@@ -60,6 +60,13 @@ Sobre la fuente final: `npx vitest run tests/export.test.ts tests/pdf1-metadata.
 | Archivos de build del renderer | 57.028.089 B | 57.028.146 B | +57 B |
 | Total de ambos | 59.754.576 B | 76.192.651 B | +16.438.075 B |
 
-El OTF original y el emitido por el build tienen 16.437.364 B y SHA-256 `2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b`. El PDF CJK final pesa 79.628 B; no se calcula un delta con la muestra anterior, porque el fixture se amplió para distinguir pesos y contextos. El tamaño de la aplicación empaquetada se mide aparte, todavía pendiente al escribir esta sección.
+El OTF original y el emitido por el build tienen 16.437.364 B y SHA-256 `2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b`. El PDF CJK final pesa 79.628 B; no se calcula un delta con la muestra anterior, porque el fixture se amplió para distinguir pesos y contextos. El tamaño de la aplicación empaquetada se midió aparte con el mismo entorno y se detalla abajo.
 
 No verificado todavía: nueva CI de Ubuntu/Windows/macOS sobre el head corregido, paquete en esos sistemas, todos los caracteres CJK posibles ni CJK dentro de SVG con una familia propia. El preflight de impresión del corte B y los enlaces HTTPS heredados siguen pendientes; no se declaran resueltos por añadir una fuente.
+
+
+### Tamaño adicional en el paquete local Apple silicon
+
+Mismo Node 24.22.1, Electron 44.9.2, electron-builder 26.15.3 y `--mac --arm64 --dir --publish never`, con distribución Electron local y copia materializada de las mismas dependencias en dos worktrees. Baseline `e5914cdc` y fuente corregida `4f2afc99`. Suma lógica de archivos y enlaces, sin seguirlos: `.app` 651.215.299 → 667.658.531 B; `app.asar` 345.760.095 → 362.203.327 B. **Incremento: 16.443.232 B (15,68 MiB)** en ambos. Hay un único OTF dentro del ASAR, sin copia unpacked, con el SHA-256 original; los avisos incluyen la OFL completa. Los catorce paquetes externos importados por main están presentes en ambos ASAR.
+
+La medición bloqueó consultas de credenciales y usó únicamente firma ad hoc, sin instalar ni abrir estas aplicaciones. Los intentos iniciales fallidos por DNS y por resolver dependencias desde un symlink se conservaron, pero se excluyeron de la comparación. Logs, comandos exactos y métricas: `/private/tmp/freyalab-cola/pdf-size-cjk/`. No se midieron DMG, Windows o Linux, memoria de exportación ni descarga de instaladores. Esta medida de tamaño no acredita prueba de humo del paquete ni firma de distribución.
