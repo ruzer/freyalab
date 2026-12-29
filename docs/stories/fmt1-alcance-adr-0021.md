@@ -21,3 +21,7 @@ Un catálogo de acciones en `applicationCommands`, consumido por menú, ayuda, t
 Antes de activar atajos se revisan los mapas reales de Electron, CodeMirror, búsqueda y CSV. Si se descubre un choque nuevo que no esté resuelto expresamente por el issue, se documenta como bloqueo de esa acción y continúa lo independiente. Mod+U, Mod+B/K y Ctrl+Alt siguen las decisiones explícitas del diseño. Mod+Enter se reserva a PDF-1. La prueba física del teclado español macOS queda al propietario y no se atribuye a teclas sintéticas.
 
 Por corte: rojo reproducido, implementación y unitarias/E2E enfocadas. Se comprueban teclas reales de Playwright, una aplicación y un undo, equivalencia con el menú, estados deshabilitados y capturas 1280×720 claro/oscuro solicitadas. La CI debe acreditar las tres plataformas del PR sobre el mismo head; no se hereda el verde de MDR-2. Pruebas nuevas sin etiqueta package-smoke. La validación integral de la cola se realiza al cierre, según el objetivo vigente.
+
+## Resultado del adaptador
+
+El menú muestra los atajos de formato con `registerAccelerator:false`: CodeMirror es su único ejecutor de teclado, mientras los clics del menú usan el mismo despacho. Esto evita una doble transacción y conserva AltGr. El puente transmite solo metadatos del catálogo; el renderer no importa el módulo principal. Lectura conserva su acelerador nativo independiente; la comprobación física del sistema no se sustituye por un clic ni por teclas CDP. La evidencia distingue ambas rutas.

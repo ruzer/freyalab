@@ -127,3 +127,15 @@ it('VIS-1 activar un documento normal cierra la vista rápida anterior sin tocar
  expect(docs.records.size).toBe(1);expect(docs.records.has(quick!.id)).toBe(false)
  expect(native.watchers.get(second)?.closed).toBe(true)
 })
+
+it('VIS-1 abrir para editar durante una lectura lenta invalida la vista pendiente sin duplicar la ruta',async()=>{
+ let release!:()=>void;const until=new Promise<void>(resolve=>{release=resolve});native.hold={path:csv,entered:false,until,release}
+ const slow=docs.quickView(csv);await vi.waitFor(()=>expect(native.hold?.entered).toBe(true))
+ native.hold=undefined
+ try{
+  const regular=await docs.open(csv);release()
+  expect(await slow).toBeNull()
+  expect([...docs.records.keys()]).toEqual([regular.id])
+  expect(docs.info(regular.id)).toMatchObject({locked:false,path:csv})
+ }finally{release()}
+})

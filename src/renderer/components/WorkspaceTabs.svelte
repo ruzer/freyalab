@@ -7,7 +7,7 @@
  import ContextMenu from './ContextMenu.svelte'
  import Icon from './Icon.svelte'
 
- let {tabs,documents,selectedId,onactivate,onclose,oncontext}:{tabs:WorkspaceTab[];documents:DocumentInfo[];selectedId:string;onactivate:(tab:WorkspaceTab)=>void|Promise<void>;onclose:(tab:WorkspaceTab)=>void|Promise<void>;oncontext:(event:MouseEvent|KeyboardEvent,tab:WorkspaceTab,name:string)=>void}=$props()
+ let {tabs,documents,selectedId,onactivate,onclose,oncontext,onedit}:{tabs:WorkspaceTab[];documents:DocumentInfo[];selectedId:string;onactivate:(tab:WorkspaceTab)=>void|Promise<void>;onclose:(tab:WorkspaceTab)=>void|Promise<void>;oncontext:(event:MouseEvent|KeyboardEvent,tab:WorkspaceTab,name:string)=>void;onedit?:(id:string)=>void}=$props()
  let root:HTMLDivElement,scroller:HTMLDivElement
  let allButton=$state<HTMLButtonElement>()
  let overflowing=$state(false),menu=$state<{x:number;y:number}|null>(null)
@@ -68,9 +68,9 @@
 <div class="workspace-tabs" bind:this={root}>
  <div class="tabs" role="tablist" aria-label={t('tabs.open')} bind:this={scroller}>
   {#each entries as {tab,doc},index (tab.id)}
-   <div class="tab" class:active={selectedId===tab.id}>
-    <button id={'workspace-tab-'+tab.id} role="tab" aria-selected={selectedId===tab.id} aria-controls={'workspace-panel-'+tab.id} aria-label={tab.type==='analysis'?t('analysis.tab.label',{name:doc.name}):undefined} tabindex={selectedId===tab.id?0:-1} oncontextmenu={event=>oncontext(event,tab,name(tab,doc))} onkeydown={event=>key(event,index)} onclick={()=>void activate(tab)} title={tab.type==='analysis'?name(tab,doc):doc.path??doc.name}>
-     <span class="tab-icon kind-{tab.type==='analysis'?'csv':doc.kind}"><Icon name={tab.type==='analysis'?'chart-column':kindIcon[doc.kind]} size={14}/></span><span class="tab-name">{name(tab,doc)}</span>{#if tab.type==='document'&&doc.dirty}<span class="dirty-dot">●</span>{/if}
+   <div class="tab" class:active={selectedId===tab.id} class:quick-view={tab.type==='document'&&doc.quickView}>
+    <button id={'workspace-tab-'+tab.id} role="tab" aria-selected={selectedId===tab.id} aria-controls={'workspace-panel-'+tab.id} aria-label={tab.type==='analysis'?t('analysis.tab.label',{name:doc.name}):doc.quickView?t('quickView.tab',{name:doc.name}):undefined} tabindex={selectedId===tab.id?0:-1} oncontextmenu={event=>oncontext(event,tab,name(tab,doc))} onkeydown={event=>key(event,index)} onclick={()=>void activate(tab)} ondblclick={()=>{if(tab.type==='document'&&doc.quickView)onedit?.(doc.id)}} title={tab.type==='analysis'?name(tab,doc):doc.path??doc.name}>
+     <span class="tab-icon kind-{tab.type==='analysis'?'csv':doc.kind}"><Icon name={tab.type==='analysis'?'chart-column':doc.quickView?'eye':kindIcon[doc.kind]} size={14}/></span><span class="tab-name">{name(tab,doc)}</span>{#if tab.type==='document'&&doc.dirty}<span class="dirty-dot">●</span>{/if}
     </button>
     <button class="tab-close" title={tab.type==='analysis'?t('analysis.tab.close',{name:doc.name}):t('tabs.close',{name:doc.name})} aria-label={tab.type==='analysis'?t('analysis.tab.close',{name:doc.name}):t('tabs.close',{name:doc.name})} onclick={()=>void onclose(tab)}><Icon name="x" size={12}/></button>
    </div>
@@ -94,6 +94,7 @@
  .tabs::-webkit-scrollbar{display:none;width:0;height:0}
  .tab>button:first-child,.tab>.tab-close{min-height:0;height:28px;padding-block:0}
  .tab>button:first-child{min-width:0;flex:1}
+ .quick-view .tab-name{font-style:italic}
  .tab-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .tab-close{flex:none}
  .all-tabs{flex:none;align-self:stretch;width:32px;min-height:0;background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:0;box-shadow:none}

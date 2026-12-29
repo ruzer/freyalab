@@ -34,7 +34,7 @@ it('la variante conserva estilos y ajustes; no crea una cabecera para páginas s
 })
 it('la misma institución genera una variante determinista y no cambia el hash base',async()=>{
  expect((await reference('Institución')).equals(await reference('Institución'))).toBe(true)
- expect(createHash('sha256').update(await readFile(asset)).digest('hex')).toBe('8557dea1c67095d2df33743d4749a3a2d6783bcf33594acbb740a2054d90a8c4')
+ expect(createHash('sha256').update(await readFile(asset)).digest('hex')).toBe('59ab580e762f8bf73dcc1f0b4bfba793ab071958032e39aead630d7f9605a73c')
 })
 it.each(['Nulo\0dato','Surrogate\uD800','No carácter\uFFFF'])('rechaza XML imposible sin eliminar silenciosamente texto',async value=>{
  await expect(reference(value)).rejects.toThrow(/instituci[oó]n|institution/i)

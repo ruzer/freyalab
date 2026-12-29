@@ -185,6 +185,7 @@ export class Documents {
  }
 
  async open(path:string,view?:CsvView,lockedFromSystem=false):Promise<DocumentInfo>{
+  this.quickGeneration++
   return this.serial(`open:${resolve(path)}`,()=>this.openAuthorized(path,view,lockedFromSystem))
  }
  async restoreSession(path:string,view:CsvView|undefined,locked:boolean,readonly:boolean):Promise<DocumentInfo>{
@@ -410,6 +411,24 @@ export class Documents {
   const result=await insertMarkdownImage(source,path,request,assertCurrent,text=>checkTextSize(text,r.textFormat),r.root)
   return{...await this.updateNow(id,result.text),assets:result.assets}
  }
+ private async chooseImageFile():Promise<string|undefined>{
+  if(process.env.FREYALAB_TEST==='1'&&process.env.FREYALAB_TEST_IMAGE_PATH!==undefined)return process.env.FREYALAB_TEST_IMAGE_PATH||undefined
+  const result=await dialog.showOpenDialog(this.owner(),{title:t('dialog.image.title'),buttonLabel:t('dialog.open.button'),properties:['openFile'],filters:[{name:t('dialog.image.filter'),extensions:['png','jpg','jpeg','gif','webp','svg']}]})
+  return result.canceled?undefined:result.filePaths[0]
+ }
+ async chooseImage(id:string,request:Pick<InsertImageRequest,'revision'|'from'|'to'>):Promise<SaveOutcome|null>{
+  this.rejectDuringReload(id)
+  return this.serial(id,async()=>{
+   this.assertContentEditable(id)
+   const r=this.get(id)
+   if(r.info.kind!=='markdown')throw new Error(t('image.insert.kind'))
+   if(r.info.readonly)throw new Error(t('image.insert.readonly'))
+   if(!r.info.path)throw new Error(t('image.insert.unsaved'))
+   const selected=await this.chooseImageFile();if(!selected)return null
+   const {selectedMarkdownImage}=await import('./document-assets')
+   return this.insertImageNow(id,{...request,...await selectedMarkdownImage(selected)})
+  })
+ }
  async locateImage(id:string,missingURL:string){return this.serial(id,()=>this.locateImageNow(id,missingURL))}
  private async locateImageNow(id:string,missingURL:string){
   this.assertContentEditable(id)
@@ -420,12 +439,7 @@ export class Documents {
   const source=r.text,path=r.info.path,revision=r.info.revision
   const {hasImageReference,locateMarkdownImage}=await import('./document-assets')
   if(!hasImageReference(source,missingURL))throw new Error('La referencia de imagen debe ser relativa y seguir presente en el documento.')
-  let selected:string|undefined
-  if(process.env.FREYALAB_TEST==='1'&&process.env.FREYALAB_TEST_IMAGE_PATH!==undefined)selected=process.env.FREYALAB_TEST_IMAGE_PATH||undefined
-  else{
-   const result=await dialog.showOpenDialog(this.owner(),{title:t('dialog.image.title'),buttonLabel:t('dialog.open.button'),properties:['openFile'],filters:[{name:t('dialog.image.filter'),extensions:['png','jpg','jpeg','gif','webp','svg']}]})
-   if(!result.canceled)selected=result.filePaths[0]
-  }
+  const selected=await this.chooseImageFile()
   if(!selected)return null
   const assertCurrent=()=>{if(this.records.get(id)!==r||r.info.path!==path||r.info.readonly||r.text!==source||r.info.revision!==revision)throw new Error('El documento cambió mientras elegías la imagen. Vuelve a intentarlo.')}
   assertCurrent()

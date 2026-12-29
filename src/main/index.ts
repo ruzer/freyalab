@@ -22,7 +22,7 @@ import {t,formatList} from '../shared/i18n'
 import {applicationInfo,copyApplicationInfo,thirdPartyNotices} from './app-info'
 import {SettingsStore} from './settings'
 import {SessionStore} from './session-store'
-import {SessionController} from './session-controller'
+import {SessionController,SessionReferenceError} from './session-controller'
 import {sessionViewSchema,type SessionStartup} from '../shared/session'
 import {UpdatesService,releaseUrl} from './updates'
 import {resetSettings,clearRecents,showDataFolder} from './settings-actions'
@@ -195,7 +195,7 @@ function applicationContext():ApplicationMenuContext {
   const{id,name,kind,readonly,locked,dirty,csvView,projectSource}=docs.info(key)
   return{id,name,kind,readonly,locked,dirty,projectSource,...(kind==='csv'?{csvView:csvView??'table'}:{})}
  }):[]
- return{...menuState,documents,closedTabs:session?.closedCount??0,recents:menuRecents,projectRecents:menuProjectRecents,projectActive:!!projects.active&&!projects.active.readonly,theme:menuSettings.values.tema,sidebar:menuSettings.values.barraLateral.visible,development:!app.isPackaged,showDevTools:menuSettings.values.avanzado.herramientasDeDesarrollo,updatesReady:true,docxAvailable:menuPandocAvailable}
+ return{...menuState,documents,closedTabs:session?.closedCount??0,recents:menuRecents,projectRecents:menuProjectRecents,projectActive:!!projects.active&&!projects.active.readonly,theme:menuSettings.values.tema,sidebar:menuSettings.values.barraLateral.visible,development:!app.isPackaged,showDevTools:menuSettings.values.avanzado.herramientasDeDesarrollo,updatesReady:true,docxAvailable:menuPandocAvailable,emojiSupported:app.isEmojiPanelSupported?.()??false}
 }
 function refreshApplicationMenu(){
  const context=applicationContext(),signature=languageState().language+'\n'+menuFingerprint(context)
@@ -206,6 +206,7 @@ async function refreshMenuRecents(){menuRecents=z.array(path).safeParse(await do
 async function dispatchApplicationCommand(id:string,argument?:string|number,recent?:string){
  const command=applicationCommandSchema.parse({id,...(argument!==undefined?{argument}:{})})
  const target=await createApplicationWindow()
+ if(id==='insert.emoji'){const context=applicationContext(),doc=context.documents.find(doc=>doc.id===context.activeId);if(doc?.kind==='markdown'&&!doc.readonly&&!doc.locked&&context.mode!=='preview'&&!context.locked&&app.isEmojiPanelSupported?.())app.showEmojiPanel();return}
  if(id==='file.openRecentProject'){if(recent){await projects.openRecent(recent);await publishProject()}return}
  if(id==='file.openRecent'){
   if(!recent)return;docs.grants.add(resolve(recent))
@@ -243,6 +244,7 @@ async function handle(operation:string,args:unknown[]){
   if(!applicationShortcutHelp(applicationContext()).some(command=>command.id===id&&command.enabled))return
   await dispatchApplicationCommand(id);return
  }
+ case'application:emoji':{z.tuple([]).parse(args);const context=applicationContext(),doc=context.documents.find(doc=>doc.id===context.activeId);if(doc?.kind==='markdown'&&!doc.readonly&&!doc.locked&&context.mode!=='preview'&&!context.locked&&app.isEmojiPanelSupported?.())app.showEmojiPanel();return}
  case'application:shortcuts':z.tuple([]).parse(args);return{platform:process.platform,commands:applicationShortcutHelp(applicationContext())}
  case'language':return languageState()
  case'appInfo':z.tuple([]).parse(args);return applicationInfo()
@@ -254,7 +256,7 @@ async function handle(operation:string,args:unknown[]){
  case'updates:remind':z.tuple([]).parse(args);return changedSettings(await updates.remind())
  case'updates:open':{const[url]=z.tuple([z.string().max(2048)]).parse(args);if(!releaseUrl(url))throw new Error(t('updates.error.invalid'));await shell.openExternal(url);return}
  case'settings:get':{z.tuple([]).parse(args);const state=await settings.get();return changedSettings(settingsStartupNotice&&!state.notice?{...state,notice:settingsStartupNotice}:state)}
- case'settings:set':{const [patch]=z.tuple([z.unknown()]).parse(args),state=await settings.set(patch);settingsStartupNotice=undefined;return changedSettings(state,typeof patch==='object'&&patch!==null&&Object.hasOwn(patch,'idioma'))}
+ case'settings:set':{const [patch]=z.tuple([z.unknown()]).parse(args),state=await settings.set(patch);settingsStartupNotice=undefined;const result=changedSettings(state,typeof patch==='object'&&patch!==null&&Object.hasOwn(patch,'idioma'));if(!state.values.reabrirUltimo)await session.flush();return result}
  case'settings:migrate':{const [previous]=z.tuple([legacySettingsInputSchema]).parse(args);return changedSettings(await settings.migrate(previous))}
  case'settings:reset':{z.tuple([]).parse(args);const state=await resetSettings(settings,window);if(!state)return null;settingsStartupNotice=undefined;return changedSettings(state,true)}
  case'recents:clear':{z.tuple([]).parse(args);const cleared=await clearRecents(window);if(cleared){await session.clear();sessionStartup=Promise.resolve({session:null,systemOpening:false,failures:[],closedCount:0});sessionChanged()}return cleared}
@@ -399,6 +401,7 @@ async function handle(operation:string,args:unknown[]){
  case'exportGraphic':return exportGraphic(docs,id.parse(a),z.object({format:z.enum(['svg','png','pdf']),svg:text.min(1),revision:z.number().int().nonnegative()}).strict().parse(b))
  case'export':return exportDocument(docs,id.parse(a),z.object({format:z.enum(['pdf','html','svg','png','csv','tsv','docx']),html:text.optional(),svg:text.optional(),table:tableExport.optional(),revision:z.number().int().nonnegative().optional(),citationStyle:z.enum(citationStyleIds).optional()}).parse(b) as ExportRequest)
  case'locateImage':return docs.locateImage(id.parse(a),z.string().min(1).max(16*1024*1024).parse(b))
+ case'chooseImage':{const[document,request]=z.tuple([id,z.object({revision:z.number().int().nonnegative(),from:z.number().int().nonnegative(),to:z.number().int().nonnegative()}).strict()]).parse(args);return docs.chooseImage(document,request)}
  case'insertImage':{const[document,request]=z.tuple([id,z.object({revision:z.number().int().nonnegative(),from:z.number().int().nonnegative(),to:z.number().int().nonnegative(),mime:z.string().min(1).max(100),data:z.instanceof(Uint8Array)}).strict()]).parse(args);return docs.insertImage(document,request)}
  case'image':return docs.image(id.parse(a),z.string().max(16*1024*1024).parse(b))
  case'link':{const url=z.url().parse(a),target=new URL(url);if(!['https:','http:','mailto:'].includes(target.protocol))throw new Error('Solo se permiten enlaces web o de correo.');if(target.protocol==='mailto:'&&[...target.searchParams.keys()].some(key=>['attach','attachment'].includes(key.toLowerCase())))throw new Error('No se permiten adjuntos en enlaces de correo.');await shell.openExternal(url);return}
@@ -445,7 +448,7 @@ app.whenReady().then(async()=>{
  const analysisTimings:SqlTiming[]|undefined=process.env.FREYALAB_TEST==='1'&&process.env.FREYALAB_TEST_ANALYSIS_PROFILE==='1'?[]:undefined
  if(analysisTimings)Reflect.set(globalThis,'freyaSQLTimings',analysisTimings)
  analytics=new SqlService(docs,progress=>window?.webContents.send('freya:event',{type:'analysis',progress}),analysisTimings?value=>{analysisTimings.push(value);if(analysisTimings.length>100)analysisTimings.shift()}:undefined)
- ipcMain.handle('freya',async(event,operation,...args)=>{assertSender(event);try{const result=await handle(z.string().max(100).parse(operation),args);if(['open','openPaths','save','saveTextEncoding','recover','recents:clear','promoteQuickView','setLocked'].includes(operation)){await refreshMenuRecents();if(projects.active&&projects.results.length)await publishProject();if(operation==='recents:clear')window?.webContents.send('freya:event',{type:'recents'})}else if(['new','close','reload','reopenTextEncoding','quickView','closeQuickView'].includes(operation))refreshApplicationMenu();return result}catch(e){throw new Error(e instanceof z.ZodError?t('error.invalidOperation'):(e as Error).message==='SESSION_REFERENCE'?t('session.reference'):(e as Error).message)}})
+ ipcMain.handle('freya',async(event,operation,...args)=>{assertSender(event);try{const result=await handle(z.string().max(100).parse(operation),args);if(['open','openPaths','save','saveTextEncoding','recover','recents:clear','promoteQuickView','setLocked'].includes(operation)){await refreshMenuRecents();if(projects.active&&projects.results.length)await publishProject();if(operation==='recents:clear')window?.webContents.send('freya:event',{type:'recents'})}else if(['new','close','reload','reopenTextEncoding','quickView','closeQuickView'].includes(operation))refreshApplicationMenu();return result}catch(e){throw new Error(e instanceof z.ZodError?t('error.invalidOperation'):e instanceof SessionReferenceError?e.message:(e as Error).message)}})
  ipcMain.on('freya:drop',(event,paths)=>{assertSender(event);for(const p of z.array(path).max(100).parse(paths))docs.grants.add(resolve(p))})
  ipcMain.on('freya:paste-plain',event=>{
   try{assertSender(event);if(!event.sender.isDestroyed())event.sender.pasteAndMatchStyle()}

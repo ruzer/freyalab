@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path'
 import {parse as parseCSV} from 'csv-parse/sync'
 import {stringify as stringifyCSV} from 'csv-stringify/sync'
 import {analyzeButton,closeAnalysis,menuItem,openAnalysis,showPanel,showTable,exportAnalysis} from './panel'
+import {runApplicationMenu} from './application-menu'
 let app:ElectronApplication,page:Page,directory:string
 
 test.beforeEach(async()=>{
@@ -135,8 +136,8 @@ test('barra Markdown: insertar sin sintaxis, conservar selección, deshacer y ve
  await expect(page.locator('.markdown-body pre code')).toHaveText('const ejemplo = `hola`;\n')
  await replaceEditor('Título');await page.getByRole('combobox',{name:'Tipo de bloque',exact:true}).selectOption('heading2')
  await expect(page.locator('.markdown-body h2')).toHaveText('Título')
- for(const [label,selector,value] of [['Lista con viñetas','.markdown-body li','Elemento'],['Cita','.markdown-body blockquote p','Cita'],['Enlace','.markdown-body a','Texto del enlace']]){
-  await replaceEditor(value);await page.keyboard.press('ControlOrMeta+A');await page.getByLabel('Insertar',{exact:true}).click();await page.getByRole('button',{name:label,exact:true}).click();await expect(page.locator(selector)).toHaveText(value)
+ for(const [label,selector,value,command] of [['Lista con viñetas','.markdown-body li','Elemento','format.list'],['Cita','.markdown-body blockquote p','Cita','format.quote'],['Enlace','.markdown-body a','Texto del enlace','']]){
+  await replaceEditor(value);await page.keyboard.press('ControlOrMeta+A');if(command)await runApplicationMenu(app,command);else{await page.getByLabel('Insertar',{exact:true}).click();await page.getByRole('button',{name:label,exact:true}).click()}await expect(page.locator(selector)).toHaveText(value)
  }
  await replaceEditor('Freya');await page.keyboard.press('ControlOrMeta+A');await page.getByRole('button',{name:'Código en línea',exact:true}).click();await expect(page.locator('.markdown-body p code')).toHaveText('Freya')
  await replaceEditor('```\nejemplo\n```');await page.keyboard.press('ControlOrMeta+A');await page.getByLabel('Insertar',{exact:true}).click();await page.getByRole('button',{name:'Bloque de código',exact:true}).click();await expect(page.locator('.cm-content')).toHaveText('ejemplo')

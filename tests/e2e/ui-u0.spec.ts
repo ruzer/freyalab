@@ -64,6 +64,11 @@ test('U0: capturas de estados existentes y tipografía base sin modificar archiv
  expect(await readFile(markdown,'utf8')).toBe(text);expect(await readFile(csv,'utf8')).toBe(table)
 })
 test('U0: un primario Guardar/Exportar/Abrir con cajas y nombres estables en ambos temas',async()=>{
+ const openButton=()=>header().getByRole('button',{name:'Abrir',exact:true})
+ for(const value of ['light','dark']){
+  await theme(value);await expect(save()).toBeDisabled();await expect(exp()).toBeDisabled();await expect(openButton()).toBeEnabled();await expect(openButton()).toHaveClass(/btn-primary/)
+  await expect(header().locator('button.btn-primary:enabled')).toHaveCount(1)
+ }
  for(const value of ['light','dark']){
   await theme(value);await open(markdown);await expect(page.locator('.markdown-body h1')).toHaveText('Documento de Freya')
   await expect(save()).toBeDisabled();await expect(exp()).toHaveClass(/btn-primary/);expect(await secondaryFill(save())).toBe(true)
@@ -77,7 +82,15 @@ test('U0: un primario Guardar/Exportar/Abrir con cajas y nombres estables en amb
   await expect(save()).toHaveAttribute('aria-busy','true');await expect(save()).toBeDisabled();await expect(save()).toHaveClass(/btn-primary/);await expect(exp()).not.toHaveClass(/btn-primary/);expect(await save().boundingBox()).toEqual(before)
   await expect(save()).toHaveAccessibleName('Guardar');await expect(exp()).toHaveAccessibleName('Exportar');await releaseSave();await expect(exp()).toHaveClass(/btn-primary/)
  }
- const plain=join(folder,'nota.txt');await writeFile(plain,'Solo texto');await open(plain);await expect(save()).toBeDisabled();await expect(exp()).toBeDisabled();await expect(header().getByRole('button',{name:'Abrir',exact:true})).toHaveClass(/btn-primary/)
+ const plain=join(folder,'nota.txt');await writeFile(plain,'Solo texto');await open(plain);await expect(page.getByRole('tab',{name:'nota.txt',exact:true})).toHaveAttribute('aria-selected','true')
+ let plainBox:Awaited<ReturnType<Locator['boundingBox']>>|undefined
+ for(const value of ['light','dark']){
+  await theme(value);await expect(save()).toBeDisabled();await expect(exp()).toBeEnabled();await expect(exp()).toHaveClass(/btn-primary/);await expect(openButton()).not.toHaveClass(/btn-primary/)
+  await expect(header().locator('button.btn-primary:enabled')).toHaveCount(1);expect(await secondaryFill(save())).toBe(true)
+  await expect(save()).toHaveAccessibleName('Guardar');await expect(exp()).toHaveAccessibleName('Exportar');await expect(openButton()).toHaveAccessibleName('Abrir')
+  const box=await exp().boundingBox();expect(box).not.toBeNull();if(plainBox)expect(box).toEqual(plainBox);plainBox=box
+  await exp().click();await expect(page.locator('.export-dropdown').getByRole('button')).toHaveText(['Documento PDF']);await exp().click();expect(await exp().boundingBox()).toEqual(box)
+ }
 })
 
 test('U0: los botones deshabilitados visibles explican su motivo con title y descripción accesible',async()=>{

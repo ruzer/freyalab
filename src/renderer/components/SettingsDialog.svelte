@@ -24,7 +24,7 @@
  }
  function resetSection(){
   const values=defaultSettings()
-  if(section==='general')void save({idioma:values.idioma})
+  if(section==='general')void save({idioma:values.idioma,reabrirUltimo:values.reabrirUltimo})
   else if(section==='appearance')void save({tema:values.tema,decimalesAnalisis:values.decimalesAnalisis,barraLateral:values.barraLateral,markdown:values.markdown,editor:values.editor,division:values.division})
   else if(section==='updates')void save({actualizaciones:values.actualizaciones,avisosIntelPospuestos:values.avisosIntelPospuestos})
   else if(section==='advanced')void save({avanzado:values.avanzado})
@@ -44,6 +44,7 @@
    {#if section==='general'}
     <p><strong>{t('settings.language')}</strong>: {t(`settings.language.${settings.values.idioma}`)}</p>
     <p>{t('settings.languageDeferred')}</p>
+    <fieldset disabled={busy||settings.readonly}><label class="check"><input type="checkbox" checked={settings.values.reabrirUltimo} onchange={event=>save({reabrirUltimo:event.currentTarget.checked})}/>{t('settings.reopenLast')}</label></fieldset>
    {:else if section==='appearance'}
     <fieldset disabled={busy||settings.readonly}>
      <label>{t('settings.theme')}<select aria-label={t('settings.theme')} value={settings.values.tema} onchange={event=>save({tema:event.currentTarget.value as Settings['tema']})}><option value="system">{t('menu.view.theme.system')}</option><option value="light">{t('menu.view.theme.light')}</option><option value="dark">{t('menu.view.theme.dark')}</option></select></label>

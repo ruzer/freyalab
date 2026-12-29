@@ -9,11 +9,11 @@ function items(context:ApplicationMenuContext){
 }
 afterEach(()=>setLanguage('es'))
 
-it('LEC-1: Ver muestra una casilla sin atajo que sigue el bloqueo del documento activo',()=>{
+it('LEC-1: Ver muestra una casilla con el atajo FMT-1 que sigue el bloqueo del documento activo',()=>{
  const document={id:'reading',name:'lectura.md',kind:'markdown' as const,readonly:false,locked:true,dirty:false}
  const context={...base,activeId:document.id,documents:[document]}
  expect(items(context).find(item=>item.id==='view.reading')).toMatchObject({label:'Modo lectura',type:'checkbox',checked:true,enabled:true})
- expect(items(context).find(item=>item.id==='view.reading')?.accelerator).toBeUndefined()
+ expect(items(context).find(item=>item.id==='view.reading')?.accelerator).toBe('CommandOrControl+Shift+R')
  expect(items({...context,documents:[{...document,locked:false}]}).find(item=>item.id==='view.reading')).toMatchObject({checked:false})
  expect(items(base).find(item=>item.id==='view.reading')).toMatchObject({enabled:false})
 })

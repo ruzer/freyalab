@@ -47,4 +47,8 @@ Main revalida identidad, revisión, ruta y encabezados antes y durante la escrit
 
 El snapshot de resultados procede de la interfaz y no se recalcula ni se autentica matemáticamente en Main. El esquema valida su estructura y límites; los tests verifican la correspondencia con resultados e informes. La interfaz carece de acceso genérico a disco, Node o rutas de destino.
 
+### FMT-1: selección de imagen y panel Emoji
+
+`chooseImage` recibe únicamente id, revisión y rango validados, sin ruta del renderer. Main comparte el selector nativo de `locateImage` y las reglas de lectura/activos, comprueba modo lectura, tipo, tamaño y revisión, y reutiliza `insertImageNow`; cancelar no cambia el documento. `application:emoji` no acepta argumentos y solo abre el panel del sistema si está disponible y el documento Markdown es editable. No hay una operación genérica para ejecutar comandos o escribir archivos desde la página.
+
 La sesión local (`session.json`) conserva solo rutas canónicas y posiciones; no guarda contenido, HTML ni instantáneas. El puente de sesión acepta únicamente metadatos de vista con IDs de documentos ya conocidos; Main deriva las rutas y excluye vistas rápidas, análisis y documentos sin ruta. Restaurar acepta un índice del plan local validado, nunca una ruta del renderer. La reapertura de cerradas es una lista de diez entradas solo en memoria. La lectura está acotada, las escrituras son atómicas y agrupadas; un esquema futuro se conserva sin sobrescribir. Con la preferencia desactivada no se consulta ni escribe ese archivo; borrar recientes lo elimina de forma explícita. Se mantienen autorización de documentos y protección de fuentes de proyecto.
