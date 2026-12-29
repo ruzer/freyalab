@@ -1,5 +1,10 @@
 import type {ContentMatch} from '../../shared/content-search'
 
+export function contentMatchText(match:ContentMatch):string|null {
+ const{preview,highlightFrom:from,highlightTo:to}=match
+ return Number.isSafeInteger(from)&&Number.isSafeInteger(to)&&from>=0&&to>from&&to<=preview.length?preview.slice(from,to):null
+}
+
 export function contentMatchSelection(source:string,match:ContentMatch):{anchor:number;head:number}|null {
  const{from,to,preview,highlightFrom,highlightTo}=match
  if(![from,to,highlightFrom,highlightTo].every(Number.isSafeInteger)||from<0||to<=from||to>source.length||highlightFrom<0||highlightTo<=highlightFrom||highlightTo>preview.length)return null

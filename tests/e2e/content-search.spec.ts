@@ -161,3 +161,37 @@ test('BUS-1 J: mide primer resultado y final en una carpeta de dos mil archivos'
  await test.info().attach('bus1-2000-archivos',{body:JSON.stringify(measurement,null,2),contentType:'application/json'})
  if(process.env.FREYALAB_BUS1_EVIDENCE==='1')await writeFile('/private/tmp/freyalab-cola/bus1/measure-2000.json',JSON.stringify(measurement,null,2)+'\n')
 })
+
+for(const [normalization,value]of [['NFC','Índice'],['NFD','I\u0301ndice']]as const){
+ test(`BUS-1 K: abrir CSV con acentos ${normalization} conserva una fila verdadera`,async()=>{
+  const source=`id,valor\r\n001,${value}\r\n002,otro\r\n`,path=join(files,'acentos.csv');await writeFile(path,source);await openFolder();await content('indice')
+  await group('acentos.csv').locator('.content-match').first().click()
+  const search=page.getByRole('textbox',{name:'Buscar en tabla',exact:true});await expect(search).toHaveValue(value)
+  await expect(page.getByRole('grid',{name:'Tabla de datos',exact:true}).getByRole('gridcell',{name:'Fila 1, valor',exact:true})).toHaveText(value)
+  await expect(page.getByRole('status').filter({hasText:'La tabla ignora mayúsculas y distingue acentos.'})).toContainText(value)
+  expect(await readFile(path,'utf8')).toBe(source);expect((await page.evaluate(()=>window.freya.documents())).find(doc=>doc.name==='acentos.csv')).toMatchObject({dirty:false,csvView:'table'})
+ })
+}
+test('BUS-1 L: una coincidencia en comillas serializadas se selecciona en la fuente CSV con aviso',async()=>{
+ const source='id,valor\r\n001,"Dijo ""mundo"" con calma"\r\n002,otro\r\n',path=join(files,'comillas.csv');await writeFile(path,source);await openFolder();await content('""mundo""')
+ await group('comillas.csv').locator('.content-match').first().click()
+ await expect(page.getByRole('textbox',{name:'Editor CSV como texto',exact:true})).toBeVisible();await selected('""mundo""')
+ await expect(page.getByRole('status').filter({hasText:/fuente CSV/})).toBeVisible()
+ expect(await readFile(path,'utf8')).toBe(source);expect((await page.evaluate(()=>window.freya.documents())).find(doc=>doc.name==='comillas.csv')).toMatchObject({dirty:false,csvView:'text',text:source})
+ await page.getByRole('group',{name:'Vista del CSV',exact:true}).getByRole('button',{name:'Tabla',exact:true}).click();await page.getByRole('textbox',{name:'Buscar en tabla',exact:true}).fill('')
+ const grid=page.getByRole('grid',{name:'Tabla de datos',exact:true});await grid.getByRole('gridcell',{name:'Fila 2, valor',exact:true}).dblclick();const edit=page.getByRole('textbox',{name:'Editar celda',exact:true});await edit.fill('Adición no guardada');await edit.press('Enter')
+ await search().fill('');await content('""mundo""');await group('comillas.csv').locator('.content-match').first().click()
+ const confirm=page.getByRole('dialog',{name:'Cambiar vista del CSV',exact:true});await expect(confirm).toBeVisible();expect(await readFile(path,'utf8')).toBe(source)
+ await confirm.getByRole('button',{name:'Cancelar',exact:true}).click();expect((await page.evaluate(()=>window.freya.documents())).find(doc=>doc.name==='comillas.csv')).toMatchObject({dirty:true,csvView:'table'})
+ await group('comillas.csv').locator('.content-match').first().click();await confirm.getByRole('button',{name:'Guardar y cambiar',exact:true}).click();await selected('""mundo""')
+ const saved=await readFile(path,'utf8');expect(saved).toContain('002,Adición no guardada\r\n');expect(saved).toContain('001,"Dijo ""mundo"" con calma"\r\n')
+ await content('valor');await group('comillas.csv').locator('.content-match').first().click();await selected('valor');await expect(page.getByRole('status').filter({hasText:/fuente CSV/})).toBeVisible();expect(await readFile(path,'utf8')).toBe(saved)
+})
+
+test('BUS-1 M: la vista CSV indexada confirma la fila antes de interpretar un recuento vacío',async()=>{
+ const headers=Array.from({length:200},(_,index)=>`c${index}`).join(','),empty=','.repeat(199)+'\n',source=headers+'\n'+empty.repeat(10000)+'Índice'+empty,path=join(files,'indexado.csv');await writeFile(path,source);await openFolder();await content('indice')
+ await group('indexado.csv').locator('.content-match').first().click();await expect(page.getByRole('textbox',{name:'Buscar en tabla',exact:true})).toHaveValue('Índice')
+ await expect(page.getByRole('grid',{name:'Tabla de datos',exact:true}).getByRole('gridcell',{name:'Fila 10001, c0',exact:true})).toHaveText('Índice')
+ await expect(page.getByRole('status').filter({hasText:'La tabla ignora mayúsculas y distingue acentos.'})).toContainText('Índice')
+ expect((await page.evaluate(()=>window.freya.documents())).find(doc=>doc.name==='indexado.csv')).toMatchObject({large:true,dirty:false,csvView:'table',rowCount:10001});expect(await readFile(path,'utf8')).toBe(source)
+})

@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest'
-import {contentMatchSelection} from '../src/renderer/lib/content-search-navigation'
+import {contentMatchSelection,contentMatchText} from '../src/renderer/lib/content-search-navigation'
 import type {ContentMatch} from '../src/shared/content-search'
 const match=(from:number,to:number,text:string):ContentMatch=>({from,to,line:2,preview:'…'+text+'…',highlightFrom:1,highlightTo:1+text.length})
 it('BUS-1: convierte offsets originales CRLF a la selección del editor sin cambiar el texto',()=>{
@@ -16,4 +16,12 @@ it.each([[NaN,1],[0,100],[-1,1],[1,0],[0.5,1],[1,2],[4,5]])('BUS-1: rechaza rang
 })
 it('BUS-1: no corta CRLF ni pares sustitutos aunque el fragmento coincida',()=>{
  expect(contentMatchSelection('a\r\n🦄z',match(1,2,'\r'))).toBeNull();expect(contentMatchSelection('a\r\n🦄z',match(4,5,'\udd84'))).toBeNull()
+})
+it.each(['Índice','I\u0301ndice','""mundo""'])('BUS-1: el adaptador conserva el fragmento fuente %s sin normalizar datos ni desescapar CSV',literal=>{
+ expect(contentMatchText(match(10,10+literal.length,literal))).toBe(literal)
+})
+it('BUS-1: el adaptador rechaza un contexto de coincidencia vacío o fuera de rango',()=>{
+ expect(contentMatchText({...match(0,1,'x'),highlightFrom:1,highlightTo:1})).toBeNull()
+ expect(contentMatchText({...match(0,1,'x'),highlightTo:20})).toBeNull()
+ expect(contentMatchText({...match(0,1,'x'),highlightFrom:NaN})).toBeNull()
 })

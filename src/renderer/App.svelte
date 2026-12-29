@@ -24,6 +24,8 @@
  import Editor from './components/Editor.svelte'
  import ContentSearchResults from './components/ContentSearchResults.svelte'
  import type {ContentSearchFile,ContentMatch} from '../shared/content-search'
+ import {contentMatchText} from './lib/content-search-navigation'
+ type ContentSearchJump={query:string;match:ContentMatch;exact?:boolean;source?:boolean}
  import MarkdownToolbar from './components/MarkdownToolbar.svelte'
  import TextStats from './components/TextStats.svelte'
  import TextEncodingControl from './components/TextEncodingControl.svelte'
@@ -260,7 +262,7 @@
  let textMenu=$state<TextMenu|null>(null)
  let formatSubmenu=$state<{group:'format'|'insert';origin:HTMLElement}|null>(null)
 
- let csvChange=$state<{id:string;name:string;view:CsvView;busy:boolean;message:string;contentQuery?:string;analysis?:{section:AnalysisSection;statistics?:AnalysisStatistics}}|null>(null)
+ let csvChange=$state<{id:string;name:string;view:CsvView;busy:boolean;message:string;content?:ContentSearchJump;analysis?:{section:AnalysisSection;statistics?:AnalysisStatistics}}|null>(null)
  let textCommands=$state(false)
  async function closeTextCommands(){textCommands=false;await tick();editor?.focus()}
  async function chooseTextAnalysis(){await closeTextCommands();if(active)await openAnalysis(active.id)}
@@ -605,7 +607,7 @@
   cancelQuickRequest();await action(async()=>{await settingsReady;await window.freya.closeQuickView();forgetQuickDocuments();for(const doc of await window.freya.openPaths([path]))merge(doc,true)})
  }
  async function openContentMatch(file:ContentSearchFile,match:ContentMatch){
-  const query=filterFiles
+  const query=filterFiles,exact=contentExact
   await openPath(file.path)
   const target=documents.find(doc=>doc.path===file.path)
   if(!target)return
@@ -614,9 +616,9 @@
   if(target.kind==='csv'){
    if(target.csvView==='text'){
     await chooseCsvView('table',file.path)
-    if(csvChange?.id===target.id){csvChange={...csvChange,contentQuery:query};return}
+    if(csvChange?.id===target.id){csvChange={...csvChange,content:{query,match,exact}};return}
    }
-   await searchContentTable(target.id,query);return
+   await searchContentTable(target.id,{query,match,exact});return
   }
   if(target.kind==='markdown'||target.kind==='mermaid'){
    if(target.locked)contentSourceId=target.id
@@ -625,7 +627,25 @@
   await tick()
   if(activeId===target.id&&!editor?.goToContentMatch(match))notify(t('contentSearch.unavailable'),'warning')
  }
- async function searchContentTable(id:string,query:string){await activate(id);await tick();if(activeId===id&&!activeAnalysis&&!csvText&&!await csv?.searchContent(query))notify(t('contentSearch.unavailable'),'warning')}
+ async function selectContentSource(id:string,match:ContentMatch){
+  await activate(id);await tick()
+  if(activeId!==id||activeAnalysis)return
+  if(!csvText||!editor?.goToContentMatch(match)){notify(t('contentSearch.unavailable'),'warning');return}
+  notify(t('contentSearch.csvSource'),'info')
+ }
+ async function searchContentTable(id:string,jump:ContentSearchJump){await action(async()=>{
+  await activate(id);await tick();if(activeId!==id||activeAnalysis||csvText)return
+  const literal=contentMatchText(jump.match)
+  if(!literal){notify(t('contentSearch.unavailable'),'warning');return}
+  const found=await csv?.searchContent(literal)
+  if(activeId!==id||activeAnalysis||csvText)return
+  if(found===true){if(literal!==jump.query||jump.exact)notify(t('contentSearch.tableLiteral',{text:literal}),'info');return}
+  if(found!==false||!active?.path){notify(t('contentSearch.unavailable'),'warning');return}
+  await chooseCsvView('text',active.path)
+  if(csvChange?.id===id){csvChange={...csvChange,content:{...jump,source:true}};return}
+  if(activeId!==id||activeAnalysis||!csvText)return
+  await selectContentSource(id,jump.match)
+ })}
  async function returnToReading(){contentSourceId='';await tick();document.querySelector<HTMLElement>('.preview-pane [tabindex="0"]')?.focus()}
  async function focusFolderSearch(){sidebar=true;remember({barraLateral:{visible:true}});await selectSidebarTab('files');if(!folderPath)await openFolder();await tick();document.querySelector<HTMLInputElement>('.sidebar-search input')?.focus()}
  async function finishCsvView(doc:DocumentInfo){merge(doc,true);notify(t('csvText.viewAnnouncement',{view:t(doc.csvView==='text'?'csvText.text':'csvText.table')}),'info');await tick();document.querySelector<HTMLButtonElement>('[data-csv-view] button[aria-pressed="true"]')?.focus()}
@@ -641,7 +661,7 @@
   if(decision==='cancel'){csvChange=null;await tick();document.querySelector<HTMLButtonElement>('[data-csv-view] button[aria-pressed="true"]')?.focus();return}
   csvChange={...request,busy:true,message:''}
   clearCsvError()
-  try{await pending.get(request.id);const doc=await window.freya.csvView(request.id,request.view,decision);csvChange=null;await finishCsvView(doc);if(request.analysis)await openAnalysis(doc.id,request.analysis.section,request.analysis.statistics);if(request.contentQuery!==undefined)await searchContentTable(doc.id,request.contentQuery)}
+  try{await pending.get(request.id);const doc=await window.freya.csvView(request.id,request.view,decision);csvChange=null;await finishCsvView(doc);if(request.analysis)await openAnalysis(doc.id,request.analysis.section,request.analysis.statistics);if(request.content){if(request.content.source)await selectContentSource(doc.id,request.content.match);else await searchContentTable(doc.id,request.content)}}
   catch(error){
    const document=await window.freya.documents().then(values=>values.find(value=>value.id===request.id),()=>undefined)
    if(document)merge(document)
