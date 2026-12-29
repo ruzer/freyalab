@@ -98,7 +98,12 @@ async function captureFamily(info:TestInfo,family:Family,origin:Locator,expected
  expect(await structure(menu)).toEqual(expected)
  measurements[family]=await measure(menu,referenceHeight)
  await page.screenshot({path:info.outputPath(`sim1h-${family}-${variant.locale}-${variant.theme}-${variant.width}x${variant.height}.png`),animations:'disabled'})
- await page.keyboard.press('Escape');await expect(page.getByRole('menu')).toHaveCount(0);await expect(origin).toBeFocused()
+ if(family==='markdown'){
+  const format=menu.getByRole('menuitem',{name:label('menu.format'),exact:true});await format.press('ArrowRight')
+  const child=page.getByRole('menu',{name:label('menu.format'),exact:true});await expect(child).toBeVisible();await child.press('Home');await expect(child.getByRole('menuitem').first()).toBeFocused()
+  await page.keyboard.press('Escape');await expect(child).toHaveCount(0);await expect(page.getByRole('menu')).toHaveCount(1);await expect(menu).toBeVisible();await expect(format).toBeFocused()
+ }
+ await menu.press('Escape');await expect(page.getByRole('menu')).toHaveCount(0);await expect(origin).toBeFocused()
  await origin.press('Shift+F10');menu=rootMenu();await expect(menu).toBeVisible();expect(await structure(menu)).toEqual(expected)
  if(family==='files')await expect(menu.getByRole('menuitem',{name:label('csvText.openText'),exact:true})).toBeEnabled()
  await walkKeyboard(menu,origin)
