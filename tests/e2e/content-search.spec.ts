@@ -82,6 +82,15 @@ test('BUS-1 E: CSV multilínea busca valores actuales ocultos y entrega la consu
  expect(await readFile(join(files,'datos.csv'),'utf8')).toBe('id,valor\r\n001,"unicornio\r\nmultilínea"\r\n002,visible\r\n')
  expect((await page.evaluate(()=>window.freya.documents())).find(doc=>doc.name==='datos.csv')).toMatchObject({dirty:true,csvView:'table'})
  await content('multilínea');await expect(group('datos.csv').locator('.content-line')).toHaveText('3');await group('datos.csv').locator('.content-match').first().click();await expect(tableSearch).toHaveValue('multilínea');await expect(grid.getByRole('gridcell',{name:'Fila 1, valor',exact:true})).toHaveText('unicornio\nmultilínea')
+ await page.getByRole('group',{name:'Vista del CSV',exact:true}).getByRole('button',{name:'Texto',exact:true}).click()
+ const confirm=page.getByRole('dialog',{name:'Cambiar vista del CSV',exact:true});await confirm.getByRole('button',{name:'Descartar cambios y cambiar',exact:true}).click()
+ const text=page.getByRole('textbox',{name:'Editor CSV como texto',exact:true});await expect(text).toHaveAttribute('contenteditable','true');await text.focus();await page.keyboard.press('ControlOrMeta+End');await page.keyboard.insertText('003,unicornio borrador\r\n')
+ await content('borrador');await group('datos.csv').locator('.content-match').first().click();await expect(confirm).toBeVisible()
+ expect(await readFile(join(files,'datos.csv'),'utf8')).not.toContain('borrador');await confirm.getByRole('button',{name:'Cancelar',exact:true}).click();await expect(text).toContainText('003,unicornio borrador')
+ expect((await page.evaluate(()=>window.freya.documents())).find(doc=>doc.name==='datos.csv')).toMatchObject({dirty:true,csvView:'text'})
+ await group('datos.csv').locator('.content-match').first().click();await confirm.getByRole('button',{name:'Guardar y cambiar',exact:true}).click()
+ await expect(tableSearch).toHaveValue('borrador');await expect(tableSearch).toBeFocused();await expect(grid.getByRole('gridcell',{name:'Fila 1, id',exact:true})).toHaveText('003');await expect(grid.getByRole('gridcell',{name:'Fila 1, valor',exact:true})).toHaveText('unicornio borrador')
+ expect(await readFile(join(files,'datos.csv'),'utf8')).toContain('003,unicornio borrador\r\n')
 })
 
 for(const [name,source]of [['lectura.md','# Lectura\n\nunicornio primero\n\nunicornio segundo\n'],['lectura.mmd','flowchart LR\n A[unicornio primero] --> B[unicornio segundo]\n'],['lectura.txt','unicornio primero\r\nunicornio segundo\r\n']]as const){
