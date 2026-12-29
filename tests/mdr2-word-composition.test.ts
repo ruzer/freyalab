@@ -1,9 +1,11 @@
 import './pandoc-assets'
-import {expect,it} from 'vitest'
+import {describe,expect,it} from 'vitest'
 import {createHash} from 'node:crypto'
 import {prepareReportMarkdown} from '../src/main/report-markdown'
-import {pandocToDocx,type PandocReportOptions} from '../src/main/pandoc'
+import {detectPandoc,pandocToDocx,type PandocReportOptions} from '../src/main/pandoc'
 import {zipFiles} from './docx'
+
+const pandoc=await detectPandoc(process.env.FREYALAB_PANDOC_TEST_PATH)
 
 type Format='sub'|'sup'|'strike'|'bold'|'code'|'link'|'highlight'
 type Values={text:string;characters:{value:string;formats:Set<Format>}[]}
@@ -38,11 +40,12 @@ function span(result:Values,text:string,required:Format[],forbidden:Format[]=[])
 }
 async function output(source:string,options?:PandocReportOptions){
  const prepared=await prepareReportMarkdown(source,{diagrams:[],image:async()=>null})
- const files=zipFiles(await pandocToDocx(process.env.FREYALAB_PANDOC_TEST_PATH??'/opt/homebrew/bin/pandoc',prepared,options))
+ const files=zipFiles(await pandocToDocx(pandoc.available?pandoc.path:'',prepared,options))
  const xml=files.get('word/document.xml')!.toString('utf8')
  return{...documentValues(xml),xml,prepared,paragraphs:[...xml.matchAll(/<w:p\b[^>]*>[\s\S]*?<\/w:p>/g)].map(match=>documentValues(match[0])),footnotes:files.get('word/footnotes.xml')?.toString('utf8')??'',relationships:files.get('word/_rels/document.xml.rels')?.toString('utf8')??''}
 }
 
+describe.skipIf(!pandoc.available)('MDR-2 · Composición Word con Pandoc real',()=>{
 it('MDR2: mark y negrita se conservan en cada carácter sin extenderse a los tramos vecinos',async()=>{
  const result=await output('Antes ==**texto**== después')
  expect(result.text).toBe('Antes texto después')
@@ -142,4 +145,5 @@ it('MDR2: una figura ausente dentro de ^sup^ no se convierte en cita aunque el I
  span(result,'antes [@fig:ausente] después',['sup'],['sub','link','highlight'])
  expect(result.xml).not.toContain('NO_DEBE_CITARSE')
  expect(result.xml).not.toContain('<w:footnoteReference')
+})
 })
