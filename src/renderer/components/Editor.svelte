@@ -20,7 +20,7 @@
  import {markdownFormatChange} from '../lib/markdown-editing'
  import {editorEditingExtensions,editorIndentation} from '../lib/editor-editing'
  import type {Settings} from '../../shared/settings'
- let {text='',readonly=false,kind='markdown',label='Editor de texto',showStatus=true,wrapLines=true,showWhitespace=false,csvDelimiter=',',csvHeader=true,csvColors=true,editing,onchange,onscroll,onformatstate,onselection,session,ontransactions,outlineEnabled=false,onoutline,oncurrentline,onblocks}: {onblocks?:(blocks:DiagramBlock[],source:string,complete:boolean)=>void;outlineEnabled?:boolean;onoutline?:(headings:EditorHeading[],source:string)=>void;oncurrentline?:(from:number)=>void;session?:MarkdownSession;ontransactions?:(transactions:readonly Transaction[])=>void;text:string;label?:string;readonly?:boolean;kind?:string;showStatus?:boolean;wrapLines?:boolean;showWhitespace?:boolean;csvDelimiter?:string;csvHeader?:boolean;csvColors?:boolean;editing?:Settings['editor'];onchange:(text:string)=>void;onscroll?:(ratio:number)=>void;onformatstate?:(state:ReturnType<typeof lineFormatState>)=>void;onselection?:(selection:TextSelection|null)=>void}=$props()
+ let {text='',readonly=false,kind='markdown',label='Editor de texto',showStatus=true,wrapLines=true,showWhitespace=false,csvDelimiter=',',csvHeader=true,csvColors=true,editing,onchange,onscroll,onformatstate,onselection,onimage,session,ontransactions,outlineEnabled=false,onoutline,oncurrentline,onblocks}: {onblocks?:(blocks:DiagramBlock[],source:string,complete:boolean)=>void;outlineEnabled?:boolean;onoutline?:(headings:EditorHeading[],source:string)=>void;oncurrentline?:(from:number)=>void;session?:MarkdownSession;ontransactions?:(transactions:readonly Transaction[])=>void;text:string;label?:string;readonly?:boolean;kind?:string;showStatus?:boolean;wrapLines?:boolean;showWhitespace?:boolean;csvDelimiter?:string;csvHeader?:boolean;csvColors?:boolean;editing?:Settings['editor'];onchange:(text:string)=>void;onscroll?:(ratio:number)=>void;onformatstate?:(state:ReturnType<typeof lineFormatState>)=>void;onselection?:(selection:TextSelection|null)=>void;onimage?:(file:File,selection:TextSelection,source:string)=>void}=$props()
  let host:HTMLDivElement
  let view:EditorView|undefined
  let mountedSession:MarkdownSession|undefined
@@ -150,10 +150,23 @@
  function paste(event:ClipboardEvent,view:EditorView){
   const plain=plainPaste;plainPaste=false
   if(kind==='csv-text'&&!readonly&&!view.state.readOnly&&event.clipboardData){view.dispatch({...insertCsvText(view.state,event.clipboardData.getData('text/plain')),annotations:isolateHistory.of('full'),scrollIntoView:true});return true}
+  const file=!event.clipboardData?.getData('text/plain')?Array.from(event.clipboardData?.files??[]).find(file=>file.type.startsWith('image/')):undefined
+  if(file&&kind==='markdown'&&!plain&&onimage){event.preventDefault();if(!readonly&&!view.state.readOnly&&!isComposing())onimage(file,view.state.selection.main,editorText(view.state));return true}
   if(kind!=='markdown'||readonly||view.state.readOnly||plain||view.composing||view.compositionStarted)return false
   const result=markdownLinkOnPaste(view.state,event.clipboardData?.getData('text/plain')??'')
   if(!result)return false
   view.dispatch({changes:result.changes,selection:EditorSelection.range(result.selection.anchor,result.selection.head),annotations:isolateHistory.of('full'),scrollIntoView:true,userEvent:'input.paste'})
+  return true
+ }
+ function drop(event:DragEvent,view:EditorView){
+  const files=Array.from(event.dataTransfer?.files??[]),file=files.length===1?files[0]:undefined
+  if(!files.length)return false
+  if(kind!=='markdown'||!onimage||!file?.type.startsWith('image/')){event.preventDefault();return true}
+  event.preventDefault();event.stopPropagation()
+  if(!readonly&&!view.state.readOnly&&!isComposing()){
+   const from=view.posAtCoords({x:event.clientX,y:event.clientY})??view.state.selection.main.from
+   onimage(file,{from,to:from},editorText(view.state))
+  }
   return true
  }
  onMount(()=>{
@@ -181,7 +194,7 @@
    if(changed||update.selectionSet||update.startState.field(csvLineEndings,false)!==update.state.field(csvLineEndings,false))publishStatus(update.state)
    if(changed||syntaxTree(update.startState)!==syntaxTree(update.state))publishOutline()
    if(update.geometryChanged||update.viewportChanged)publishVisibleLine()
-  }),EditorView.domEventHandlers({paste,copy:event=>clipboard(event),cut:event=>clipboard(event,true),keydown:()=>{plainPaste=false},blur:()=>{plainPaste=false},scroll:()=>{const el=view!.scrollDOM;onscroll?.(el.scrollTop/Math.max(1,el.scrollHeight-el.clientHeight));publishVisibleLine()},compositionstart:()=>{cancelOutline()},compositionend:()=>{queueMicrotask(publishOutline)}})]
+  }),EditorView.domEventHandlers({paste,drop,copy:event=>clipboard(event),cut:event=>clipboard(event,true),keydown:()=>{plainPaste=false},blur:()=>{plainPaste=false},scroll:()=>{const el=view!.scrollDOM;onscroll?.(el.scrollTop/Math.max(1,el.scrollHeight-el.clientHeight));publishVisibleLine()},compositionstart:()=>{cancelOutline()},compositionend:()=>{queueMicrotask(publishOutline)}})]
   if(sessionAtMount&&dispatch)dispatch([sessionAtMount.state.update({effects:sessionAtMount.ui.reconfigure(extensions)})])
   view=new EditorView({parent:host,state:sessionAtMount?.state??EditorState.create({doc:textDocument?.doc??text,extensions}),...(sessionAtMount&&dispatch?{dispatchTransactions:dispatch}:{})})
   if(sessionAtMount)sessionAtMount.receive=transactions=>view?.update(transactions)

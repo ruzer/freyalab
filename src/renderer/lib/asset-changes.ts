@@ -3,7 +3,7 @@ import {editorText} from './csv-text-model'
 import {isolateHistory} from '@codemirror/commands'
 import type {AssetChange} from '../../shared/types'
 
-export function assetTransaction(state:EditorState,source:string,changes:readonly AssetChange[],expected:string,undoable:boolean):Transaction|undefined{
+export function assetTransaction(state:EditorState,source:string,changes:readonly AssetChange[],expected:string,undoable:boolean,selection?:{anchor:number;head:number}):Transaction|undefined{
  if(editorText(state)!==source)return
  let raw=0,position=0
  const mapped:{from:number;to:number;insert:string}[]=[]
@@ -15,6 +15,6 @@ export function assetTransaction(state:EditorState,source:string,changes:readonl
   mapped.push({from:position,to:end,insert:change.insert});raw=change.to;position=end
  }
  // La interfaz está bloqueada durante la copia; ese readOnly temporal no impide adoptar el resultado validado del guardado.
- const transaction=state.update({changes:mapped,annotations:undoable?isolateHistory.of('full'):Transaction.addToHistory.of(false),...(undoable?{userEvent:'input.image'}:{})})
+ const transaction=state.update({changes:mapped,...selection?{selection}:{},annotations:undoable?isolateHistory.of('full'):Transaction.addToHistory.of(false),...(undoable?{userEvent:'input.image'}:{})})
  return editorText(transaction.state)===expected?transaction:undefined
 }

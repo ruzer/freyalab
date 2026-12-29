@@ -22,7 +22,7 @@ import {decodeCsvText,decodeTextDocument,encodeCsvText,encodedTextFormat,csvText
 import {isCsvTextFormat,isTextFormat,type TextFormat} from '../shared/csv-text'
 import {csvOpenError} from './csv-open-error'
 import {readCalculationError,type CalculateColumnEdit,type CalculatedValue} from '../shared/calculated-column'
-import {isTableDocument,CSV_TEXT_LIMIT,type CsvView,type CsvViewDecision,type AppEvent,type DocumentInfo,type Kind,type RecoveryEntry,type TableOptions,type TableEdit,type TableExport,type TreeEntry,type TextEncoding} from '../shared/types'
+import {isTableDocument,CSV_TEXT_LIMIT,type InsertImageRequest,type SaveOutcome,type CsvView,type CsvViewDecision,type AppEvent,type DocumentInfo,type Kind,type RecoveryEntry,type TableOptions,type TableEdit,type TableExport,type TreeEntry,type TextEncoding} from '../shared/types'
 import type {RecipeAnalysisContext} from '../shared/recipe-operation'
 interface RecordDoc { info:DocumentInfo; hash?:string; text:string; textFormat?:TextFormat; encodingOverride?:TextEncoding;undo:string[]; redo:string[]; root:string; saving:boolean; timer?:ReturnType<typeof setTimeout>; watcher?:FSWatcher }
 const extensions:Record<string,Kind>={'.md':'markdown','.markdown':'markdown','.txt':'text','.mmd':'mermaid','.mermaid':'mermaid','.csv':'csv','.tsv':'csv'}
@@ -333,6 +333,23 @@ export class Documents {
   }finally{release()}
  }
 
+ async insertImage(id:string,request:InsertImageRequest):Promise<SaveOutcome>{this.rejectDuringReload(id);return this.serial(id,()=>this.insertImageNow(id,request))}
+ private async insertImageNow(id:string,request:InsertImageRequest):Promise<SaveOutcome>{
+  this.assertContentEditable(id)
+  const r=this.get(id)
+  if(r.info.kind!=='markdown')throw new Error(t('image.insert.kind'))
+  if(r.info.readonly)throw new Error(t('image.insert.readonly'))
+  if(!r.info.path)throw new Error(t('image.insert.unsaved'))
+  if(r.info.encodingPending)throw new Error(t('textEncoding.error.confirm'))
+  const source=r.text,path=r.info.path,revision=r.info.revision
+  const assertCurrent=()=>{this.assertContentEditable(id);if(this.records.get(id)!==r||r.info.path!==path||r.info.readonly||r.text!==source||r.info.revision!==revision||revision!==request.revision)throw new Error(t('image.insert.changed'))}
+  assertCurrent()
+  const boundary=(offset:number)=>!(source[offset-1]==='\r'&&source[offset]==='\n'||/[\uD800-\uDBFF]/.test(source[offset-1]??'')&&/[\uDC00-\uDFFF]/.test(source[offset]??''))
+  if(!Number.isSafeInteger(request.from)||!Number.isSafeInteger(request.to)||request.from<0||request.to<request.from||request.to>source.length||!boundary(request.from)||!boundary(request.to))throw new Error(t('image.insert.range'))
+  const {insertMarkdownImage}=await import('./document-assets')
+  const result=await insertMarkdownImage(source,path,request,assertCurrent,text=>checkTextSize(text,r.textFormat),r.root)
+  return{...await this.updateNow(id,result.text),assets:result.assets}
+ }
  async locateImage(id:string,missingURL:string){return this.serial(id,()=>this.locateImageNow(id,missingURL))}
  private async locateImageNow(id:string,missingURL:string){
   this.assertContentEditable(id)
