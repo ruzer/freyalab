@@ -18,27 +18,30 @@ import {presentCitations} from '../renderer/lib/remark-citations'
 import { atomicWrite,digest } from './files'
 import type { Documents } from './documents'
 import type { ExportRequest,ExportOutcome,GraphicExportRequest } from '../shared/types'
+import cjkFont from './fonts/NotoSansCJKsc-Regular.otf?asset'
 const CSP="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; object-src 'none'; base-uri 'none'"
 export function cleanSVG(svg:string){return sanitize(svg,{allowedTags:svgTags,allowedAttributes:{'*':['id','class','style','transform','fill','fill-opacity','stroke','stroke-width','stroke-dasharray','stroke-linecap','stroke-linejoin','opacity','x','y','x1','x2','y1','y2','dx','dy','width','height','viewBox','xmlns','xmlns:xlink','d','points','r','rx','ry','cx','cy','text-anchor','dominant-baseline','font-size','font-family','font-weight','marker-start','marker-end','marker-mid','orient','refX','refY','markerWidth','markerHeight','markerUnits','clip-path','preserveAspectRatio','offset','stop-color','stop-opacity','gradientUnits','gradientTransform','role','aria-labelledby','aria-roledescription','href','xlink:href']},parser:{lowerCaseTags:false,lowerCaseAttributeNames:false},allowedSchemes:['data'],allowProtocolRelative:false,allowVulnerableTags:true,transformTags:{use:(tag,attrs)=>({tagName:tag,attribs:Object.fromEntries(Object.entries(attrs).filter(([k,v])=>!['href','xlink:href'].includes(k)||v.startsWith('#')))}),image:(tag,attrs)=>({tagName:tag,attribs:Object.fromEntries(Object.entries(attrs).filter(([k,v])=>!['href','xlink:href'].includes(k)||v.startsWith('data:image/')))})}})}
 const assets=join(fileURLToPath(new URL('.',import.meta.url)),'../renderer/assets')
-async function embeddedFonts(files:string[]){
+async function embeddedFonts(files:string[],content:string){
  let css=''
  for(const [prefix,family,weight] of [['inter-latin-400','Inter','400'],['inter-latin-600','Inter','600'],['jetbrains-mono-latin-400','JetBrains Mono','400']]){const file=files.find(f=>f.startsWith(prefix)&&f.endsWith('.woff2'));if(file)css+=`@font-face{font-family:'${family}';font-weight:${weight};src:url(data:font/woff2;base64,${(await readFile(join(assets,file))).toString('base64')}) format('woff2')}`}
+ // Only CJK glyphs use this face; Latin typography and exports without CJK stay unchanged.
+ if(/[\u1100-\u11ff\u2e80-\u9fff\ua960-\ua97f\uac00-\ud7ff\uf900-\ufaff\uff00-\uffef\u{20000}-\u{3ffff}]/u.test(content))css+=`@font-face{font-family:'Noto Sans CJK SC';font-weight:400;unicode-range:U+1100-11FF,U+2E80-9FFF,U+A960-A97F,U+AC00-D7FF,U+F900-FAFF,U+FF00-FFEF,U+20000-3FFFF;src:url(data:font/otf;base64,${(await readFile(cjkFont)).toString('base64')}) format('opentype')}`
  return css
 }
 export async function autonomousSVG(input:string){
  const svg=cleanSVG(input),end=svg.lastIndexOf('</svg>');if(end<0)throw new Error('No hay un SVG válido para exportar.')
  // Un SVG cargado como imagen no hereda las fuentes declaradas por el HTML que lo contiene.
- const fonts=await embeddedFonts(await readdir(assets).catch(()=>[]))
+ const fonts=await embeddedFonts(await readdir(assets).catch(()=>[]),svg)
  return fonts?svg.slice(0,end)+`<style>${fonts}</style>`+svg.slice(end):svg
 }
 export async function autonomousHTML(html:string,metadata:ExportPageMetadata={title:'Documento FreyaLab',lang:'es'}){
  const files=await readdir(assets).catch(()=>[])
  const urls=[...html.matchAll(/url\(\s*['"]?([^)'"\s]+)['"]?\s*\)/g)]
  for(const match of urls){const url=match[1];if(url.startsWith('data:')||url.startsWith('#'))continue;const base=basename(url.split(/[?#]/)[0]);const found=files.find(f=>f===base)||files.find(f=>f.startsWith(base.replace(/\.[^.]+$/,''))&&/\.(woff2?|ttf)$/.test(f));let replacement='';if(found){const mime=found.endsWith('.woff2')?'font/woff2':found.endsWith('.woff')?'font/woff':'font/ttf';replacement=`data:${mime};base64,${(await readFile(join(assets,found))).toString('base64')}`}html=html.split(match[0]).join(`url('${replacement}')`)}
- const bundledFonts=await embeddedFonts(files)
  const cleaned=cleanExportMarkup(html)
- return `<!doctype html><html lang="${escapeDocumentText(metadata.lang)}"><head><meta charset="utf-8"><title>${escapeDocumentText(metadata.title)}</title><meta http-equiv="Content-Security-Policy" content="${CSP}"><style>${bundledFonts}@page{size:A4;margin:18mm}body{font:14px Inter,system-ui;color:#171717;background:white;line-height:1.6}img,svg{max-width:100%}pre{white-space:pre-wrap}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:6px}tr,pre,blockquote,.mermaid{break-inside:avoid}thead{display:table-header-group}${exportPrintCSS}</style></head><body>${cleaned}</body></html>`
+ const bundledFonts=await embeddedFonts(files,cleaned)
+ return `<!doctype html><html lang="${escapeDocumentText(metadata.lang)}"><head><meta charset="utf-8"><title>${escapeDocumentText(metadata.title)}</title><meta http-equiv="Content-Security-Policy" content="${CSP}"><style>${bundledFonts}@page{size:A4;margin:18mm}body{font:14px Inter,'Noto Sans CJK SC',system-ui;color:#171717;background:white;line-height:1.6}img,svg{max-width:100%}pre{white-space:pre-wrap}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:6px}tr,pre,blockquote,.mermaid{break-inside:avoid}thead{display:table-header-group}${exportPrintCSS}</style></head><body>${cleaned}</body></html>`
 }
 function exportWindow(){
  const window=new BrowserWindow({show:false,width:1200,height:900,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,javascript:true,partition:`export-${Date.now()}`}})

@@ -17,3 +17,11 @@ Primer corte: PDF sin cortes, metadatos, marcadores, etiquetas y texto plano. Se
 Primero unidad roja por capacidad; después PDF real con pdfjs ya instalado (páginas, contenido, título, marcadores y etiquetas), medidas de tamaño/tiempo y páginas antes/después de imagen alta/diagrama/tabla ancha. Se conservan portada/pie/TOC/código/notas/enlaces/details y temas. Nuevas pruebas sin package-smoke. Capturas y README corto en docs/evidence; salidas fuera del repositorio.
 
 La impresión real es del propietario. Antes del corte 2 hay que acreditar que el diálogo nativo aparece desde la ventana oculta en tres sistemas; no se declara ese punto aprobado por una simulación. Si no aparece o no puede comprobarse, ese corte se anota como bloqueado y se continúa la cola. No se implementa una segunda pasada para números del índice.
+
+## Excepción posterior aprobada: recurso CJK
+
+La CI de Ubuntu encontró que la lista «Ya funciona» dependía de las fuentes instaladas: 中文 se exportaba como dos glifos NUL. El propietario aprobó incorporar una fuente CJK con licencia compatible y medir su tamaño adicional. Esta excepción añade un recurso, no una dependencia npm: Noto Sans CJK SC Regular 2.004 original, bajo SIL OFL 1.1; revisión, origen y SHA-256 en `src/main/fonts/source.json`. Se conservan copyright y licencia en el recurso y en THIRD_PARTY_NOTICES, sin relicenciar la fuente como MIT.
+
+Se reutiliza el mecanismo `?asset` del empaquetador. La fuente se lee solo al exportar contenido CJK y se incrusta como data URI; no se descarga nada en ejecución. Su familia propia y rango Unicode complementan Inter, también con pesos distintos y Hangul descompuesto, sin sustituir los glifos latinos. El código exportado mantiene JetBrains Mono y usa ese complemento para CJK. CSP y saneamiento siguen iguales; no se cambian las fuentes de la vista previa ni las opciones de Mermaid.
+
+La ruta de impresión del corte B continúa bloqueada por su comprobación nativa pendiente. La incorporación de la fuente no acredita esos diálogos, lectores de pantalla físicos ni una matriz CI que todavía no haya corrido.

@@ -30,8 +30,10 @@ sections.push(`\n${'='.repeat(78)}\nLucide icons (SVG artwork copied into src/re
 sections.push(`\n${'='.repeat(78)}\n${(await readFile(join(root, 'docs/licenses/csl-CC-BY-SA-3.0.txt'), 'utf8')).replace(/\r\n/g, '\n').replace(/[ \t]+$/gm, '')}`)
 // Datos gemoji copiados como aliases Unicode; no son una dependencia npm.
 sections.push(`\n${'='.repeat(78)}\nGitHub gemoji (Unicode aliases copied into src/shared/gemoji-data.json)\nLicense: MIT\nSource: https://github.com/github/gemoji/blob/fadaeaf1f1a9be82b321316a6c5502e43138b2f6/db/emoji.json\nRevision: fadaeaf1f1a9be82b321316a6c5502e43138b2f6\n\n${(await readFile(join(root, 'docs/licenses/gemoji-MIT.txt'), 'utf8')).replace(/\r\n/g, '\n').replace(/[ \t]+$/gm, '')}`)
+// Fuente CJK copiada sin modificar para exportaciones sin fuentes del sistema.
+sections.push(`\n${'='.repeat(78)}\nNoto Sans CJK SC Regular 2.004 (bundled font resource)\nCopyright: © 2014-2021 Adobe (http://www.adobe.com/).\nLicense: SIL Open Font License 1.1\nSource: https://github.com/notofonts/noto-cjk/blob/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf\n\n${(await readFile(join(root, 'docs/licenses/noto-sans-cjk-OFL-1.1.txt'), 'utf8')).replace(/\r\n/g, '\n').replace(/[ \t]+$/gm, '')}`)
 await writeFile(join(root, 'THIRD_PARTY_NOTICES.txt'), sections.join('\n'), 'utf8')
-console.log(`Wrote notices for ${packages} production package installations and the bundled Lucide icons, CSL styles and gemoji data.`)
+console.log(`Wrote notices for ${packages} production package installations and the bundled Lucide icons, CSL styles, gemoji data and CJK font.`)
 if (missing.length) {
   console.error(`Manual license review required:\n${missing.join('\n')}`)
   process.exitCode = 1
