@@ -1,5 +1,6 @@
 import {test,expect,_electron as electron,type ElectronApplication,type Page} from '@playwright/test'
 import { closeElectron } from './close-electron'
+import {runApplicationMenu} from './application-menu'
 import electronPath from 'electron'
 import {t} from '../../src/shared/i18n'
 import {mkdtemp,mkdir,writeFile,readFile,rm,stat} from 'node:fs/promises'
@@ -24,7 +25,7 @@ async function open(text='Freya',name=`documento-${++serial}.md`){const path=joi
 async function replace(text:string){await content().click();await page.keyboard.press('ControlOrMeta+A');if(text)await page.keyboard.insertText(text);else await page.keyboard.press('Backspace');await expect.poll(source).toBe(text)}
 async function selectAll(){await content().focus();await page.keyboard.press('ControlOrMeta+A')}
 async function cursorAt(position:number){await content().focus();await page.keyboard.press('ControlOrMeta+Home');for(let i=0;i<position;i++)await page.keyboard.press('ArrowRight')}
-async function insert(label:string){await toolbar().getByLabel('Insertar',{exact:true}).click();await toolbar().getByRole('button',{name:label,exact:true}).click()}
+async function insert(label:string){const format:Record<string,string>={'Lista con viñetas':'format.list','Lista numerada':'format.ordered','Lista de tareas':'format.task','Cita':'format.quote'};if(format[label]){await runApplicationMenu(app,format[label]);return}await toolbar().getByLabel('Insertar',{exact:true}).click();await toolbar().getByRole('button',{name:label,exact:true}).click()}
 const focusedEditor=()=>expect(content()).toBeFocused()
 
 for(const [name,marker] of [['Negrita','**'],['Cursiva','*'],['Tachado','~~'],['Código en línea','`']]){
@@ -77,19 +78,19 @@ test('estado activo y selector siguen al cursor y se reinician al cambiar de doc
 test('teclado: formatos y títulos tienen atajos; menú, lenguaje y acciones son alcanzables sin ratón',async()=>{
  await open('Freya');await selectAll()
  const accelerators=await app.evaluate(({Menu})=>{
-  const visit=(menu:ReturnType<typeof Menu.getApplicationMenu>):Array<{label:string;accelerator:string}>=>menu?menu.items.flatMap(item=>[...(item.accelerator?[{label:item.label,accelerator:item.accelerator}]:[]),...visit(item.submenu??null)]):[]
+  const visit=(menu:ReturnType<typeof Menu.getApplicationMenu>):Array<{label:string;accelerator:string;registerAccelerator:boolean}>=>menu?menu.items.flatMap(item=>[...(item.accelerator?[{label:item.label,accelerator:item.accelerator,registerAccelerator:item.registerAccelerator}]:[]),...visit(item.submenu??null)]):[]
   return visit(Menu.getApplicationMenu())
  })
  const normalize=(value:string)=>value.toLowerCase().split('+').map(token=>/^(commandorcontrol|cmdorctrl|command|control|cmd|ctrl|meta)$/.test(token)?'mod':token==='option'?'alt':token).sort().join('+')
  const shortcuts=['Mod+Alt+0','Mod+Alt+1','Mod+Alt+2','Mod+Alt+3','Mod+Shift+X'].map(normalize)
- expect(accelerators.filter(item=>shortcuts.includes(normalize(item.accelerator)))).toEqual([])
+ expect(accelerators.filter(item=>item.registerAccelerator&&shortcuts.includes(normalize(item.accelerator)))).toEqual([])
  await test.info().attach('md001-aceleradores-electron',{body:Buffer.from(JSON.stringify(accelerators,null,2)),contentType:'application/json'})
  for(const [key,expected] of [['ControlOrMeta+B','**Freya**'],['ControlOrMeta+B','Freya'],['ControlOrMeta+I','*Freya*'],['ControlOrMeta+I','Freya'],['ControlOrMeta+Shift+X','~~Freya~~'],['ControlOrMeta+Shift+X','Freya'],['ControlOrMeta+Alt+1','# Freya'],['ControlOrMeta+Alt+2','## Freya'],['ControlOrMeta+Alt+3','### Freya'],['ControlOrMeta+Alt+0','Freya']]){await page.keyboard.press(key);await expect.poll(source).toBe(expected)}
  // Recorre el orden real de tabulación desde el selector, no invoca handlers de la aplicación.
  await block().focus();await page.keyboard.press('Tab');await expect(button('Negrita')).toBeFocused()
  await page.keyboard.press('Enter');await expect.poll(source).toBe('**Freya**');await focusedEditor()
  const summary=toolbar().getByLabel('Insertar',{exact:true});await summary.focus();await page.keyboard.press('Enter')
- await page.keyboard.press('Tab');await expect(toolbar().getByRole('button',{name:'Lista con viñetas',exact:true})).toBeFocused()
+ await page.keyboard.press('Tab');await expect(toolbar().getByRole('button',{name:'Salto de línea',exact:true})).toBeFocused()
  await page.keyboard.press('Enter');await focusedEditor()
 })
 
@@ -249,7 +250,7 @@ test('H14-1: las acciones caben a los seis anchos y Más conserva su acceso por 
  const insertItem=menu.getByRole('menuitem',{name:'Insertar',exact:true})
  await insertItem.press('Enter')
  const insertPanel=bar.getByRole('dialog',{name:'Insertar',exact:true})
- await expect(insertPanel.getByRole('button',{name:'Lista con viñetas',exact:true})).toBeFocused()
+ await expect(insertPanel.getByRole('button',{name:'Salto de línea',exact:true})).toBeFocused()
  await insertPanel.getByRole('combobox',{name:'Lenguaje del bloque de código',exact:true}).selectOption('python')
  await insertPanel.getByRole('button',{name:'Bloque de código',exact:true}).click()
  await expect.poll(source).toContain('```python')

@@ -12,11 +12,30 @@ Las citas cuyo primer renglón es `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNIN
 
 Un párrafo que contiene solo `$$…$$` es una fórmula de bloque centrada, también en una sola línea. Dentro de una frase la fórmula continúa en línea. `~texto~` y `~~texto~~` indican tachado, también en Word; para subíndices usa `<sub>texto</sub>`. Mostrar y exportar no reescribe el archivo Markdown.
 
-En **Editar** o **Dividido**, la misma barra permite elegir **Párrafo / Título 1 / Título 2 / Título 3**, aplicar y quitar **negrita**, **cursiva**, **tachado** y **código en línea**. Los botones muestran el formato del cursor; los títulos, listas y citas actúan sobre las líneas de la selección. Repetir un formato lo quita; elegir otro título sustituye su nivel. Párrafo quita el título. Una selección que cruza un bloque de código cercado no cambia al aplicar títulos, listas o citas.
+En **Editar** o **Dividido**, los menús **Formato** e **Insertar**, entre Edición y Ver, permiten escribir sin memorizar las marcas de Markdown. La barra conserva sus posiciones y el menú contextual del editor ofrece ambos grupos. El selector de bloque llega de **Párrafo** a **Título 6**. Los formatos en línea actúan sobre la selección o la palabra del cursor; recortan espacios exteriores y se aplican por segmento de línea. Repetirlos los quita. Los títulos, listas y citas actúan sobre las líneas; una selección que cruza una valla de código permanece intacta.
 
-**Tarea**, **Tabla** y **Mermaid** conservan su lugar. **Insertar** reúne listas con viñetas, numeradas y de tareas, cita, separador, enlace y bloque de código. El selector de lenguaje ofrece `text`, `bash`, `python`, `javascript`, `typescript`, `json`, `yaml`, `sql` y `go`. Tablas y Mermaid conservan sus ejemplos editables. La barra edita el Markdown original; no transforma la vista previa de vuelta a texto.
+| Menú Formato | Atajo macOS | Windows/Linux |
+| --- | --- | --- |
+| Párrafo; Títulos 1–6 | ⌘⌥0; ⌘⌥1…6 | Ctrl+Alt+0; Ctrl+Alt+1…6 |
+| Negrita; Cursiva; Subrayado | ⌘B; ⌘I; ⌘U | Ctrl+B; Ctrl+I; Ctrl+U |
+| Tachado; Resaltado; Código | ⌘⇧X; ⌘⇧H; ⌘E | Ctrl+Mayús+X; Ctrl+Mayús+H; Ctrl+E |
+| Subíndice; Superíndice; Tecla | Sin atajo | Sin atajo |
+| Lista numerada; viñetas; tareas | ⌘⌥7; ⌘⌥8; ⌘⌥9 | Ctrl+Alt+7; Ctrl+Alt+8; Ctrl+Alt+9 |
+| Cita | ⌘⇧B | Ctrl+Mayús+B |
 
-Los controles son accesibles con Tab, Enter y los controles nativos del selector. Los atajos son **Ctrl/⌘ + B** (negrita), **Ctrl/⌘ + I** (cursiva), **Ctrl/⌘ + Mayús + X** (tachado) y **Ctrl/⌘ + Alt + 0…3** (párrafo/títulos 1…3). Cada acción devuelve el foco al editor y se deshace en un paso. La composición de texto en curso no se interrumpe por un comando de formato.
+| Menú Insertar | Atajo macOS | Windows/Linux |
+| --- | --- | --- |
+| Salto de línea; Separador | Sin atajo | Sin atajo |
+| Enlace; Imagen…; Tabla; Nota al pie | ⌘K; ⌘⇧I; ⌘⌥T; ⌘⌥F | Ctrl+K; Ctrl+Mayús+I; Ctrl+Alt+T; Ctrl+Alt+F |
+| Aviso (Nota, Consejo, Importante, Advertencia, Precaución); Sección desplegable | Sin atajo | Sin atajo |
+| Bloque de código; Fórmula; Diagrama Mermaid | ⌘⌥C para código | Ctrl+Alt+C para código |
+| Índice; Lista de definiciones; Emoji…; Fecha de hoy; Fecha y hora | Sin atajo | Sin atajo |
+
+**Insertar** de la barra ofrece las mismas entradas y agrupación que el menú, con lenguaje para el bloque de código: `text`, `bash`, `python`, `javascript`, `typescript`, `json`, `yaml`, `sql` o `go`. **Tarea**, **Tabla** y **Mermaid** conservan su acceso rápido. La nota al pie elige el siguiente número libre y deja el cursor en su definición al final. **Imagen…** comparte el selector y las validaciones de imágenes locales con la reparación de una imagen; conserva los bytes, escribe bajo la carpeta `.assets` y deja el cursor en el texto alternativo. Un documento sin guardar debe guardarse primero. **Emoji…** solo aparece cuando el sistema admite su panel.
+
+Tab, Enter y las flechas de menú permiten alcanzar las acciones. Ayuda → Atajos de teclado incluye **Markdown**. Todas las etiquetas de atajo se derivan del mismo catálogo. CodeMirror atiende las teclas de formato; Electron las muestra sin registrarlas por duplicado. Así Ctrl+Alt no captura AltGr fuera del editor. ⌘/Ctrl+K sigue siendo la paleta CSV y ⌘/Ctrl+B, el explorador fuera del editor Markdown. ⌘/Ctrl+D y ⌘/Ctrl+Mayús+U conservan la selección múltiple y rehacer selección; ⌘/Ctrl+U subraya en Markdown. ⌘/Ctrl+Intro se reserva a salto de página de la historia PDF-1.
+
+Cada acción devuelve el foco al editor y se deshace en un paso. La composición de texto en curso no se interrumpe. No hay cambios en el renderizador ni reconstrucción del menú por cada movimiento del cursor.
 
 La vista previa oculta la barra. Los documentos de solo lectura desactivan todos sus controles. Se conservan los saltos CRLF o LF del documento Markdown.
 
@@ -26,7 +45,7 @@ Las flechas de los encabezados permiten plegar secciones sin cambiar el texto ni
 
 ## Modo lectura
 
-**Ver → Modo lectura** bloquea los cambios del documento activo sin convertirlo en una muestra. La marca del menú sigue a cada pestaña y no tiene un atajo nuevo. En Markdown y Mermaid muestra la vista previa a todo el ancho; al salir se recupera la vista de edición anterior.
+**Ver → Modo lectura** bloquea los cambios del documento activo sin convertirlo en una muestra. La marca del menú sigue a cada pestaña; ⌘/Ctrl+Mayús+R alterna el modo lectura. En Markdown y Mermaid muestra la vista previa a todo el ancho; al salir se recupera la vista de edición anterior.
 
 El aviso **Modo lectura. Los cambios están bloqueados.** incluye **Editar** para desbloquear el documento. Mientras está activo, puedes buscar, seleccionar y copiar, analizar un CSV, exportar e imprimir, o usar **Guardar como**. **Guardar** solo está disponible si ya había cambios pendientes antes de activar el modo. Los documentos que ya eran de solo lectura conservan su restricción y no ofrecen **Editar**.
 
