@@ -2101,5 +2101,7 @@
  "session.recover": "Recuperar {name}",
  "session.discardRecovery": "Descartar recuperación de {name}",
  "contentSearch.readingSource": "La coincidencia se muestra en la fuente de solo lectura.",
- "contentSearch.returnReading": "Volver a la vista de lectura"
+ "contentSearch.returnReading": "Volver a la vista de lectura",
+ "contentSearch.tableLiteral": "La tabla ignora mayúsculas y distingue acentos. Se busca «{text}».",
+ "contentSearch.csvSource": "La coincidencia se muestra en la fuente CSV porque no es visible con la búsqueda o los filtros de la tabla."
 }
