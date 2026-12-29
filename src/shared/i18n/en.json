@@ -1982,5 +1982,6 @@
  "image.insert.busy": "Inserting image…",
  "image.insert.success": "Image inserted. Save the document to keep the reference.",
  "image.insert.composing": "Finish typing before inserting the image.",
- "quickView.openFromExplorer": "Open Quick View from a file in the explorer."
+ "quickView.openFromExplorer": "Open Quick View from a file in the explorer.",
+ "contentSearch.error.root": "Choose an authorized folder to search its contents."
 }

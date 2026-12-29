@@ -1982,5 +1982,6 @@
  "image.insert.busy": "Insertando imagen…",
  "image.insert.success": "Imagen insertada. Guarda el documento para conservar la referencia.",
  "image.insert.composing": "Termina de escribir antes de insertar la imagen.",
- "quickView.openFromExplorer": "Abre la vista rápida desde un archivo del explorador."
+ "quickView.openFromExplorer": "Abre la vista rápida desde un archivo del explorador.",
+ "contentSearch.error.root": "Elige una carpeta autorizada para buscar su contenido."
 }

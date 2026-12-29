@@ -1,6 +1,7 @@
 import {setImmediate as yieldTurn} from 'node:timers/promises'
+import type {ContentMatch} from '../shared/content-search'
 
-export interface ContentMatch {from:number;to:number;line:number;preview:string;highlightFrom:number;highlightTo:number}
+export type {ContentMatch} from '../shared/content-search'
 interface Position {from:number;to:number;line:number;lineStart:number}
 interface Options {limit?:number;check?:()=>void;pause?:()=>Promise<void>}
 const normalize=(text:string,exact:boolean)=>exact?text.normalize('NFC'):text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
