@@ -36,3 +36,11 @@ E2E locales: 11/11 en `integrated-core.log` (24,8 s: nueve casos nuevos y dos co
 **Precondición heredada incumplida:** tanto el baseline como la salida nueva eliminan `href` HTTPS mediante `cleanExportMarkup`; conservan su texto, pero no se acreditan enlaces externos clicables. Sí se comprobaron los cuatro destinos internos del índice y las notas. No se amplió la política de saneamiento.
 
 La impresión y el salto de página pertenecen al corte B; su preflight nativo en tres sistemas sigue pendiente. Esta evidencia local no acredita CI, paquete, instalador ni impresión física.
+
+## Bloqueo PDF-A Unicode en Ubuntu
+
+El [job Ubuntu 162235678198](https://github.com/ruzer/freyalab/actions/runs/52444478507/job/162235678198), sobre el head `90dd72d3`, falló dos veces en dos casos. El caso TXT conserva sus caracteres, pero PDF.js segmenta palabras y produce espacios adicionales; su comparación normaliza solo ese espaciado, manteniendo frases, línea larga, fuente monoespaciada y originales. La salida real del job reproduce el rojo y pasa las mismas comprobaciones de contenido tras normalizar. La ejecución Electron de esta corrección local queda pendiente; ese replay no la sustituye.
+
+**CJK sigue bloqueado:** las tres lecturas PDF reales (claro, oscuro y lectura) contienen dos U+0000 en la página 2 donde se esperaba `中文`. No es una equivalencia NFKC. Ninguna de las 90 fuentes WOFF/WOFF2 distribuidas cubre U+4E2D o U+6587; se depende del fallback del sistema. La base `3bf7c175` usa el mismo `embeddedFonts`, las mismas importaciones de fuentes y las mismas dependencias. Es evidencia estática de una limitación heredada; no se ha ejecutado el contraste base en Linux y no se afirma que se haya reproducido allí el mismo NUL.
+
+Los hechos del artefacto, inventario de fuentes y replay quedan en `/private/tmp/freyalab-cola/pdf1-ci-272/`. Se conserva la aserción CJK. No se incorporaron fuentes, licencias, dependencias ni cambios de CI. Resolver esta cobertura requiere una decisión de alcance; no se acredita CI verde ni Unicode portátil con este corte.
