@@ -2099,5 +2099,7 @@
  "session.metadataLimit": "The session contains too much data. Your documents have not changed.",
  "session.recovery": "Work to recover",
  "session.recover": "Recover {name}",
- "session.discardRecovery": "Discard recovery of {name}"
+ "session.discardRecovery": "Discard recovery of {name}",
+ "contentSearch.readingSource": "The match is shown in the read-only source.",
+ "contentSearch.returnReading": "Return to reading view"
 }

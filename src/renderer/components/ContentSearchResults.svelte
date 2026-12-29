@@ -3,7 +3,7 @@
  import {t,plural,formatNumber} from '../lib/i18n.svelte'
  import {contentSearchState,receiveContentSearch} from '../lib/content-search-results'
  import type {ContentSearchFile,ContentMatch} from '../../shared/content-search'
- let{root,query,exact,onopen,onquick}:{root:string;query:string;exact:boolean;onopen:(file:ContentSearchFile,match:ContentMatch)=>void;onquick?:(file:ContentSearchFile)=>void}=$props()
+ let{root,query,exact,onopen,onquick,onselect,oncontext,onclosequick,quickVisible=false}:{root:string;query:string;exact:boolean;onopen:(file:ContentSearchFile,match:ContentMatch)=>void;onquick?:(file:ContentSearchFile,origin:HTMLElement,toggle:boolean,delayed:boolean)=>void;onselect?:(file:ContentSearchFile,origin:HTMLElement)=>void;oncontext?:(event:MouseEvent|KeyboardEvent,file:ContentSearchFile)=>void;onclosequick?:()=>void;quickVisible?:boolean}=$props()
  let result=$state(contentSearchState({root:'',query:'',exact:false,generation:0})),message=$state(''),expanded=$state<Record<string,number>>({}),host:HTMLDivElement
  let generation=0
  onMount(()=>window.freya.onEvent(event=>{if(event.type==='content-search'&&event.contentSearch)result=receiveContentSearch(result,event.contentSearch)}))
@@ -16,10 +16,13 @@
  })
  function keydown(event:KeyboardEvent,file:ContentSearchFile){
   if(event.isComposing)return
-  if(event.key===' '&&onquick){event.preventDefault();onquick(file);return}
+  if(event.key==='ContextMenu'||event.key==='F10'&&event.shiftKey){oncontext?.(event,file);return}
+  if(event.key==='Escape'&&quickVisible){event.preventDefault();event.stopPropagation();onclosequick?.();return}
+  if(event.key===' '&&onquick){event.preventDefault();event.stopPropagation();onquick(file,event.currentTarget as HTMLElement,true,false);return}
   if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return
   const buttons=[...host.querySelectorAll<HTMLButtonElement>('.content-match')],index=buttons.indexOf(event.currentTarget as HTMLButtonElement)
-  event.preventDefault();buttons[event.key==='Home'?0:event.key==='End'?buttons.length-1:Math.min(buttons.length-1,Math.max(0,index+(event.key==='ArrowDown'?1:-1)))]?.focus()
+  event.preventDefault();const target=buttons[event.key==='Home'?0:event.key==='End'?buttons.length-1:Math.min(buttons.length-1,Math.max(0,index+(event.key==='ArrowDown'?1:-1)))];target?.focus()
+  if(target&&quickVisible){const next=result.files.find(file=>file.path===target.dataset.path);if(next)onquick?.(next,target,false,true)}
  }
 </script>
 
@@ -36,7 +39,7 @@
    <div class="content-heading" title={file.path}><strong>{file.name}</strong><span class="content-count" aria-label={plural('contentSearch.count',file.matches.length,{count:formatNumber(file.matches.length)})}>{formatNumber(file.matches.length)}</span></div>
    <small class="content-path" title={file.path}>{file.relativePath??file.name}</small>
    {#each file.matches.slice(0,expanded[file.path]??5) as match (match.from)}
-    <button class="content-match" aria-label={t('contentSearch.openMatch',{name:file.name,line:formatNumber(match.line),preview:match.preview})} onclick={()=>onopen(file,match)} onkeydown={event=>keydown(event,file)}><span class="content-line" aria-hidden="true">{formatNumber(match.line)}</span><span class="content-context">{match.preview.slice(0,match.highlightFrom)}<mark>{match.preview.slice(match.highlightFrom,match.highlightTo)}</mark>{match.preview.slice(match.highlightTo)}</span></button>
+    <button class="content-match" data-path={file.path} aria-label={t('contentSearch.openMatch',{name:file.name,line:formatNumber(match.line),preview:match.preview})} onfocus={event=>onselect?.(file,event.currentTarget)} oncontextmenu={event=>oncontext?.(event,file)} onclick={()=>onopen(file,match)} onkeydown={event=>keydown(event,file)}><span class="content-line" aria-hidden="true">{formatNumber(match.line)}</span><span class="content-context">{match.preview.slice(0,match.highlightFrom)}<mark>{match.preview.slice(match.highlightFrom,match.highlightTo)}</mark>{match.preview.slice(match.highlightTo)}</span></button>
    {/each}
    {#if file.matches.length>(expanded[file.path]??5)}<button class="content-more" onclick={()=>expanded={...expanded,[file.path]:(expanded[file.path]??5)+5}}>{t('contentSearch.more')}</button>{/if}
   </section>

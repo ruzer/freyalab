@@ -2099,5 +2099,7 @@
  "session.metadataLimit": "La sesión contiene demasiados datos. Tus documentos no cambiaron.",
  "session.recovery": "Trabajo por recuperar",
  "session.recover": "Recuperar {name}",
- "session.discardRecovery": "Descartar recuperación de {name}"
+ "session.discardRecovery": "Descartar recuperación de {name}",
+ "contentSearch.readingSource": "La coincidencia se muestra en la fuente de solo lectura.",
+ "contentSearch.returnReading": "Volver a la vista de lectura"
 }

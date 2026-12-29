@@ -192,6 +192,7 @@
  let folderTags=$state<{tag:string;count:number}[]>([]),tagsBusy=$state(false),tagsLimited=$state(false),tagsRefresh=$state(0),tagGeneration=0,tagFolder=''
  const activeTags=$derived(new Set(tokensFileQuery(filterFiles).filter(token=>token.tag).map(token=>normalizeTag(token.value))))
  let fileSearchMode=$state(initialSettings.barraLateral.busqueda),contentExact=$state(false)
+ let contentSourceId=$state('')
  function setFileSearchMode(value:Settings['barraLateral']['busqueda']){fileSearchMode=value;remember({barraLateral:{busqueda:value}})}
  let fileMatches=$state<TreeEntry[]>([]),fileSearchBusy=$state(false),fileSearchLimited=$state(false),fileSearchGeneration=0
  type ToastKind='success'|'info'|'warning'|'error'
@@ -199,6 +200,8 @@
  let theme=$state<Settings['tema']>(initialSettings.tema),systemDark=$state(matchMedia('(prefers-color-scheme: dark)').matches)
  const dark=$derived(theme==='system'?systemDark:theme==='dark')
  const active=$derived(documents.find(doc=>doc.id===activeId))
+ const contentSourceVisible=$derived(!!active?.locked&&contentSourceId===active.id)
+ $effect(()=>{if(contentSourceId&&(contentSourceId!==activeId||!active?.locked))contentSourceId=''})
  const activeProjectResult=$derived(projectResults.find(result=>result.documentId===active?.id)??active?.projectResult)
  const csvText=$derived(active?.kind==='csv'&&active.csvView==='text')
  const displayStatus=$derived(statusDocumentId&&(statusDocumentId!==activeId||!!selectedAnalysisId||csvText)?active?.name??'':status)
@@ -257,7 +260,7 @@
  let textMenu=$state<TextMenu|null>(null)
  let formatSubmenu=$state<{group:'format'|'insert';origin:HTMLElement}|null>(null)
 
- let csvChange=$state<{id:string;name:string;view:CsvView;busy:boolean;message:string;analysis?:{section:AnalysisSection;statistics?:AnalysisStatistics}}|null>(null)
+ let csvChange=$state<{id:string;name:string;view:CsvView;busy:boolean;message:string;contentQuery?:string;analysis?:{section:AnalysisSection;statistics?:AnalysisStatistics}}|null>(null)
  let textCommands=$state(false)
  async function closeTextCommands(){textCommands=false;await tick();editor?.focus()}
  async function chooseTextAnalysis(){await closeTextCommands();if(active)await openAnalysis(active.id)}
@@ -266,7 +269,7 @@
  let assetWarnings=$state<Record<string,string[]>>({})
  let readingChanging=$state<string|null>(null)
  let applicationClosing=$state(false),closingNotice=$state<ClosingNotice|null>(null),compositionActive=false
- const effectiveMode=$derived(active?.locked&&(active.kind==='markdown'||active.kind==='mermaid')?'preview':mode)
+ const effectiveMode=$derived(active?.locked&&(active.kind==='markdown'||active.kind==='mermaid')?contentSourceVisible?'split':'preview':mode)
  const fileActionsLocked=$derived(!!activeAnalysis||applicationClosing||!!readingChanging||!active||active.readonly||!!assetBusy[active.id]||!!csvChange)
  const editingLocked=$derived(!!activeAnalysis||applicationClosing||!!readingChanging||!active||active.readonly||active.locked||!!assetBusy[active.id]||!!csvChange)
  let saving=$state<Record<string,{primary:boolean}>>({})
@@ -602,12 +605,28 @@
   cancelQuickRequest();await action(async()=>{await settingsReady;await window.freya.closeQuickView();forgetQuickDocuments();for(const doc of await window.freya.openPaths([path]))merge(doc,true)})
  }
  async function openContentMatch(file:ContentSearchFile,match:ContentMatch){
+  const query=filterFiles
   await openPath(file.path)
-  if(active?.path!==file.path)return
-  if(active.kind==='markdown'&&!active.locked)mode='edit'
+  const target=documents.find(doc=>doc.path===file.path)
+  if(!target)return
+  await activate(target.id)
+  if(activeId!==target.id||activeAnalysis)return
+  if(target.kind==='csv'){
+   if(target.csvView==='text'){
+    await chooseCsvView('table',file.path)
+    if(csvChange?.id===target.id){csvChange={...csvChange,contentQuery:query};return}
+   }
+   await searchContentTable(target.id,query);return
+  }
+  if(target.kind==='markdown'||target.kind==='mermaid'){
+   if(target.locked)contentSourceId=target.id
+   else mode='edit'
+  }
   await tick()
-  if(!editor?.goToContentMatch(match))notify(t('contentSearch.unavailable'),'warning')
+  if(activeId===target.id&&!editor?.goToContentMatch(match))notify(t('contentSearch.unavailable'),'warning')
  }
+ async function searchContentTable(id:string,query:string){await activate(id);await tick();if(activeId===id&&!activeAnalysis&&!csvText&&!await csv?.searchContent(query))notify(t('contentSearch.unavailable'),'warning')}
+ async function returnToReading(){contentSourceId='';await tick();document.querySelector<HTMLElement>('.preview-pane [tabindex="0"]')?.focus()}
  async function focusFolderSearch(){sidebar=true;remember({barraLateral:{visible:true}});await selectSidebarTab('files');if(!folderPath)await openFolder();await tick();document.querySelector<HTMLInputElement>('.sidebar-search input')?.focus()}
  async function finishCsvView(doc:DocumentInfo){merge(doc,true);notify(t('csvText.viewAnnouncement',{view:t(doc.csvView==='text'?'csvText.text':'csvText.table')}),'info');await tick();document.querySelector<HTMLButtonElement>('[data-csv-view] button[aria-pressed="true"]')?.focus()}
  async function chooseCsvView(view:CsvView,path?:string){await action(async()=>{
@@ -622,7 +641,7 @@
   if(decision==='cancel'){csvChange=null;await tick();document.querySelector<HTMLButtonElement>('[data-csv-view] button[aria-pressed="true"]')?.focus();return}
   csvChange={...request,busy:true,message:''}
   clearCsvError()
-  try{await pending.get(request.id);const doc=await window.freya.csvView(request.id,request.view,decision);csvChange=null;await finishCsvView(doc);if(request.analysis)await openAnalysis(doc.id,request.analysis.section,request.analysis.statistics)}
+  try{await pending.get(request.id);const doc=await window.freya.csvView(request.id,request.view,decision);csvChange=null;await finishCsvView(doc);if(request.analysis)await openAnalysis(doc.id,request.analysis.section,request.analysis.statistics);if(request.contentQuery!==undefined)await searchContentTable(doc.id,request.contentQuery)}
   catch(error){
    const document=await window.freya.documents().then(values=>values.find(value=>value.id===request.id),()=>undefined)
    if(document)merge(document)
@@ -963,7 +982,7 @@
     <button id="freya-outline-tab" role="tab" onkeydown={sidebarKeydown} aria-selected={effectiveSidebarTab==='outline'} aria-controls="freya-outline-panel" aria-disabled={active?.kind!=='markdown'} {...controlHint(active?.kind!=='markdown'?'markdownOnly':null)} disabled={active?.kind!=='markdown'} title={active?.kind!=='markdown'?'El índice está disponible en documentos Markdown':undefined} tabindex={effectiveSidebarTab==='outline'?0:-1} onclick={()=>selectSidebarTab('outline')}>Índice</button>
     {#if activeProject}<button id="freya-project-tab" role="tab" onkeydown={sidebarKeydown} aria-selected={effectiveSidebarTab==='project'} aria-controls="freya-project-panel" tabindex={effectiveSidebarTab==='project'?0:-1} onclick={()=>selectSidebarTab('project')}>{t('project.tab')}</button>{/if}
    </div>
-   <div id="freya-files-panel" class="sidebar-tab-panel" role="tabpanel" aria-label="Archivos" hidden={effectiveSidebarTab!=='files'}><div class="sidebar-label">EXPLORADOR <button aria-label={"Abrir carpeta"} class="icon-button" title="Abrir carpeta" onclick={openFolder}><Icon name="plus" size={14}/></button></div><div class="file-search-options"><label>{t('contentSearch.mode')}<select aria-label={t('contentSearch.mode')} value={fileSearchMode} onchange={event=>setFileSearchMode(event.currentTarget.value as Settings['barraLateral']['busqueda'])}><option value="nombre">{t('contentSearch.name')}</option><option value="contenido">{t('contentSearch.content')}</option></select></label></div><div class="sidebar-search"><Icon name="search" size={14}/><input aria-label={fileSearchMode==='contenido'?t('contentSearch.query'):t('contentSearch.nameQuery')} placeholder={fileSearchMode==='contenido'?t('contentSearch.placeholder'):t('contentSearch.namePlaceholder')} maxlength={fileSearchMode==='contenido'?500:undefined} bind:value={filterFiles}/></div>{#if fileSearchMode==='contenido'}<label class="content-exact"><input type="checkbox" bind:checked={contentExact}/>{t('contentSearch.exact')}</label>{/if}{#if folderPath}<div class="folder-root" title={folderPath}><Icon name="chevron-down" size={12}/> <span class="folder-icon"><Icon name="folder-open" size={14}/></span> {folderPath.split(/[\\/]/).at(-1)}</div><div class="tree-scroll" bind:this={filesScroll} onscroll={event=>{if(event.currentTarget.clientHeight)sidebarScroll.files=event.currentTarget.scrollTop}}>{#if fileSearchMode==='contenido'}<ContentSearchResults root={folderPath} query={filterFiles} exact={contentExact} onopen={(file,match)=>void openContentMatch(file,match)}/>{:else if filterFiles.trim()}<div class="file-search-status" role="status">{fileSearchBusy?'Buscando en la carpeta…':fileSearchLimited?'Resultados limitados; acota la búsqueda.':`${fileMatches.length} archivos encontrados`}</div><Tree entries={fileMatches} results resultRoot={folderPath} open={openPath} onerror={error} oncsvcontext={csvContext} onselect={selectExplorer} onquick={showQuick} onclosequick={()=>void closeQuickView()} {quickVisible}/>{:else}<Tree {entries} open={openPath} onerror={error} oncsvcontext={csvContext} onselect={selectExplorer} onquick={showQuick} onclosequick={()=>void closeQuickView()} {quickVisible}/>{/if}</div>{#if tagsBusy}<p class="file-tag-status" role="status">Leyendo etiquetas…</p>{/if}{#if tagsLimited}<p class="file-tag-status" role="status">Lista parcial: la carpeta tiene demasiados archivos</p>{/if}{#if folderTags.length&&fileSearchMode==='nombre'}<section class="file-tags" role="group" aria-label="Etiquetas"><div class="sidebar-label">ETIQUETAS <button class="icon-button" aria-label="Actualizar" title="Volver a leer las etiquetas guardadas" onclick={()=>tagsRefresh++}><span aria-hidden="true">↻</span></button></div><div class="file-tags-scroll">{#each folderTags as item (normalizeTag(item.tag))}<button aria-label={`${item.tag}, ${item.count} documentos`} aria-pressed={activeTags.has(normalizeTag(item.tag))} title={item.tag} onclick={()=>toggleTag(item.tag)}><span>{item.tag}</span><small>{item.count}</small></button>{/each}</div></section>{/if}{:else}<div class="sidebar-empty"><p>Explora tus archivos<br/>en un solo lugar.</p><button onclick={openFolder}>Abrir carpeta</button></div>{/if}
+   <div id="freya-files-panel" class="sidebar-tab-panel" role="tabpanel" aria-label="Archivos" hidden={effectiveSidebarTab!=='files'}><div class="sidebar-label">EXPLORADOR <button aria-label={"Abrir carpeta"} class="icon-button" title="Abrir carpeta" onclick={openFolder}><Icon name="plus" size={14}/></button></div><div class="file-search-options"><label>{t('contentSearch.mode')}<select aria-label={t('contentSearch.mode')} value={fileSearchMode} onchange={event=>setFileSearchMode(event.currentTarget.value as Settings['barraLateral']['busqueda'])}><option value="nombre">{t('contentSearch.name')}</option><option value="contenido">{t('contentSearch.content')}</option></select></label></div><div class="sidebar-search"><Icon name="search" size={14}/><input aria-label={fileSearchMode==='contenido'?t('contentSearch.query'):t('contentSearch.nameQuery')} placeholder={fileSearchMode==='contenido'?t('contentSearch.placeholder'):t('contentSearch.namePlaceholder')} maxlength={fileSearchMode==='contenido'?500:undefined} bind:value={filterFiles}/></div>{#if fileSearchMode==='contenido'}<label class="content-exact"><input type="checkbox" bind:checked={contentExact}/>{t('contentSearch.exact')}</label>{/if}{#if folderPath}<div class="folder-root" title={folderPath}><Icon name="chevron-down" size={12}/> <span class="folder-icon"><Icon name="folder-open" size={14}/></span> {folderPath.split(/[\\/]/).at(-1)}</div><div class="tree-scroll" bind:this={filesScroll} onscroll={event=>{if(event.currentTarget.clientHeight)sidebarScroll.files=event.currentTarget.scrollTop}}>{#if fileSearchMode==='contenido'}<ContentSearchResults root={folderPath} query={filterFiles} exact={contentExact} onopen={(file,match)=>void openContentMatch(file,match)} onselect={(file,origin)=>selectExplorer({...file,directory:false},origin)} oncontext={(event,file)=>{selectExplorer({...file,directory:false},event.currentTarget as HTMLElement);csvContext(event,file.path)}} onquick={(file,origin,toggle,delayed)=>showQuick({...file,directory:false},origin,toggle,delayed)} onclosequick={()=>void closeQuickView()} {quickVisible}/>{:else if filterFiles.trim()}<div class="file-search-status" role="status">{fileSearchBusy?'Buscando en la carpeta…':fileSearchLimited?'Resultados limitados; acota la búsqueda.':`${fileMatches.length} archivos encontrados`}</div><Tree entries={fileMatches} results resultRoot={folderPath} open={openPath} onerror={error} oncsvcontext={csvContext} onselect={selectExplorer} onquick={showQuick} onclosequick={()=>void closeQuickView()} {quickVisible}/>{:else}<Tree {entries} open={openPath} onerror={error} oncsvcontext={csvContext} onselect={selectExplorer} onquick={showQuick} onclosequick={()=>void closeQuickView()} {quickVisible}/>{/if}</div>{#if tagsBusy}<p class="file-tag-status" role="status">Leyendo etiquetas…</p>{/if}{#if tagsLimited}<p class="file-tag-status" role="status">Lista parcial: la carpeta tiene demasiados archivos</p>{/if}{#if folderTags.length&&fileSearchMode==='nombre'}<section class="file-tags" role="group" aria-label="Etiquetas"><div class="sidebar-label">ETIQUETAS <button class="icon-button" aria-label="Actualizar" title="Volver a leer las etiquetas guardadas" onclick={()=>tagsRefresh++}><span aria-hidden="true">↻</span></button></div><div class="file-tags-scroll">{#each folderTags as item (normalizeTag(item.tag))}<button aria-label={`${item.tag}, ${item.count} documentos`} aria-pressed={activeTags.has(normalizeTag(item.tag))} title={item.tag} onclick={()=>toggleTag(item.tag)}><span>{item.tag}</span><small>{item.count}</small></button>{/each}</div></section>{/if}{:else}<div class="sidebar-empty"><p>Explora tus archivos<br/>en un solo lugar.</p><button onclick={openFolder}>Abrir carpeta</button></div>{/if}
     {#if !activeProject}<div class="project-start">
      <button onclick={openProjectDialog}>{t('project.create')}</button>
      {#if projectRecents.length}<div class="sidebar-label">{t('menu.file.projectRecents')}</div>
@@ -989,6 +1008,7 @@
    {#if active}
     {#if !active.analysisSubset}<div class="document-workspace" id={'workspace-panel-'+active.id} role="tabpanel" aria-labelledby={'workspace-tab-'+active.id} hidden={!!activeAnalysis} inert={readingChanging===active.id} aria-busy={readingChanging===active.id}>
     {#if active.locked}<div class="reading-banner"><span>{t('reading.banner')}</span>{#if !active.readonly}<button onclick={()=>changeReading(false)}>{t('reading.edit')}</button>{/if}</div>{/if}
+    {#if contentSourceVisible}<div class="warning-banner content-source-notice" role="status"><span>{t('contentSearch.readingSource')}</span><button onclick={returnToReading}>{t('contentSearch.returnReading')}</button></div>{/if}
     {#if external.includes(active.id)}<div class="warning-banner external-banner"><span>{t('app.external.banner')}</span><button onclick={()=>reload(active!.id)}>Recargar</button><button onclick={()=>save(true)}>Guardar copia</button><button onclick={()=>external=external.filter(value=>value!==active!.id)}>Conservar mi edición</button></div>{/if}
     {#if assetWarnings[active.id]}<AssetWarnings warnings={assetWarnings[active.id]} ondismiss={()=>{delete assetWarnings[active!.id];if(effectiveMode==='preview')preview?.focus();else editor?.focus()}}/>{/if}
     {#snippet csvViewControls()}<div class="mode-switch" role="group" data-csv-view aria-label={t('csvText.viewGroup')}><button class:active={!csvText} aria-pressed={!csvText} aria-label={t('csvText.table')} title={t('csvText.table')} onclick={()=>{if(csvText)void chooseCsvView('table')}}><Icon name="table" size={14}/> <span>{t('csvText.table')}</span></button><button class:active={csvText} aria-pressed={csvText} aria-label={t('csvText.text')} disabled={!!csvTextReason} {...controlHint(csvTextReason,t('csvText.text'))} {...csvTextReason==='textLimit'?{title:t('csvText.limit')}: {}} onclick={()=>chooseCsvView('text')}><Icon name="file-text" size={14}/> <span>{t('csvText.text')}</span></button></div>{/snippet}

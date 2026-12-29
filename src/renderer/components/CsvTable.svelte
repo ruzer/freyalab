@@ -83,7 +83,7 @@
   onanalysis(section,statistics)
  }
  const initialView=untrack(()=>csvAnalysisViews.get(doc.id)),initialQuery=initialView?.query
- let firstLoad=true
+ let firstLoad=true,viewInitialization:Promise<void>=Promise.resolve()
  let reloadTimer:ReturnType<typeof setTimeout>|undefined
  let conditions=$state<TableFilter[]>(initialQuery?.conditions??[]),order=$state<TableSort[]>(initialQuery?.order??[]),filterMode=$state<'all'|'any'>(initialQuery?.filterMode??'all'),showQuery=$state(false),queryError=$state(''),filterError=$state(''),queryButton=$state<HTMLElement>()
  const subsetReason=$derived(!sourceInfo?t('subset.addSource'):project?.readonly?t('project.future',{version:project.version}):sourceInfo.status!=='verified'?t('subset.sourceUnavailable',{reason:t('project.source.status.'+sourceInfo.status)}):queryError?t('ui.reason.query'):'')
@@ -432,7 +432,7 @@
   const id=doc.id,revision=doc.revision;if(!large)return
   const generation=++viewGeneration;requestId++;let alive=true
   untrack(()=>{viewReady=false;largeView=null;search='';showFilters=false;queryError='';busy=false;changingView=false;resetViewPosition();page={rows:[],total:doc.rowCount??0,matched:0,revision,requestId,sample:false,large:true}})
-  void window.freya.tableViewState(id).then(async next=>{
+  viewInitialization=window.freya.tableViewState(id).then(async next=>{
    if(!alive||generation!==viewGeneration)return
    if(next){receiveView(next);search=next.query.search??''}
    viewReady=true
@@ -575,6 +575,11 @@
   if(input){input.focus({preventScroll:true});input.blur();const failure=await pendingEdit;if(failure)throw new Error(failure)}
  }
  export function focusDocument(){if(selection)focusCell(selection.end.row,selection.end.column,true);else scrollElement?.querySelector<HTMLElement>('[role="gridcell"]')?.focus()}
+ export async function searchContent(value:string){
+  await flushEditing();await viewInitialization
+  search=value;await tick();searchInput?.focus()
+  return large?startView():true
+ }
  export function exportOptions(scope:'all'|'filtered'|'selection'='all'):TableExport{
   return{scope,range:scope==='selection'&&cellRange?$state.snapshot(cellRange):undefined,query:query(),rowIds:scope==='selection'?$state.snapshot(selectedRows):undefined,columns:scope==='selection'&&selectedColumns.length?$state.snapshot(selectedColumns):undefined}
  }
