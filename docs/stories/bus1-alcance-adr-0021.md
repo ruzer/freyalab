@@ -23,3 +23,9 @@ Se lee H13-4 como antecedente recortado por BUS-1, H14-3/SES-1 para la sesión y
 Fixtures sintéticos: unicornio en alfa.md; acentos y mayúsculas; CRLF; UTF-16 y Windows-1252; línea larga y emoji; CSV con una celda multilínea; cambios sin guardar; enlaces fuera de raíz, permisos y borrado durante la búsqueda; cancelación/reinicio/cambio de raíz; límites y resultados parciales. La medida de dos mil archivos registra primer resultado y fin, sin inventar un umbral CI.
 
 Entrega local con tipos, unitarias y flujos consumidores afectados; suite integral y CI al cierre de la cola. Capturas pedidas 1280×720 claro/oscuro: resultados, vacío y omitidos. Logs y medidas completos fuera del repositorio. Textos nuevos en es/en y en-XA generado, sin etiqueta package-smoke. El primer commit solo conserva historia y este alcance; no acredita implementación ni pruebas verdes.
+
+## Resolución implementada de la navegación
+
+La apertura del resultado espera `activate(target.id)` después de `openPath`, por lo que conserva el drenaje de SES-1 antes de seleccionar. En Markdown y Mermaid bloqueados se muestra temporalmente la fuente de sólo lectura junto a la vista previa, con aviso y retorno a la lectura renderizada; se mantiene `locked` y el modo global guardado. Esto permite seleccionar los offsets verificados sin atribuir a Markdown o SVG una correspondencia de posiciones que no tienen.
+
+CSV recibe la consulta en la tabla. Un borrador CSV Texto conserva la confirmación normal de guardar, descartar o cancelar antes del cambio, y sólo después se entrega la consulta pendiente. Los resultados usan la selección, vista rápida y menú contextual existentes de VIS-1. Las comprobaciones y la medida de dos mil archivos están en [la evidencia local](../evidence/bus1/README.md).
