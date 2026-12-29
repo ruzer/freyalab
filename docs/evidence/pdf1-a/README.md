@@ -44,3 +44,22 @@ El [job Ubuntu 162235678198](https://github.com/ruzer/freyalab/actions/runs/5244
 **CJK sigue bloqueado:** las tres lecturas PDF reales (claro, oscuro y lectura) contienen dos U+0000 en la página 2 donde se esperaba `中文`. No es una equivalencia NFKC. Ninguna de las 90 fuentes WOFF/WOFF2 distribuidas cubre U+4E2D o U+6587; se depende del fallback del sistema. La base `3bf7c175` usa el mismo `embeddedFonts`, las mismas importaciones de fuentes y las mismas dependencias. Es evidencia estática de una limitación heredada; no se ha ejecutado el contraste base en Linux y no se afirma que se haya reproducido allí el mismo NUL.
 
 Los hechos del artefacto, inventario de fuentes y replay quedan en `/private/tmp/freyalab-cola/pdf1-ci-272/`. Se conserva la aserción CJK. No se incorporaron fuentes, licencias, dependencias ni cambios de CI. Resolver esta cobertura requiere una decisión de alcance; no se acredita CI verde ni Unicode portátil con este corte.
+
+
+## Cobertura CJK aprobada y corrección local
+
+El propietario aprobó incorporar el recurso CJK y medir su tamaño. La limitación anterior queda reproducida, pero ya tiene una corrección local pendiente de nueva CI: Noto Sans CJK SC Regular 2.004 original, revisión `f8d157532fbfaeda587e826d4cd5b21a49186f7c`, bajo SIL OFL 1.1. Se conservan copyright, licencia completa y procedencia; el código continúa MIT. `package.json` y el lockfile no cambian.
+
+La prueba unitaria del recurso falló antes del cambio. La revisión adicional descubrió dos defectos del primer intento: Hangul descompuesto no activaba el respaldo y los títulos en negrita seguían usando PingFang del sistema. Se conservan ambos rojos y el rojo del PDF real. La solución final usa una familia de respaldo propia en el HTML exportado y cubre Jamo descompuesto; no cambia las fuentes de la vista previa, el saneamiento, CSP ni Mermaid. La fuente se lee desde el paquete solo al exportar contenido que la necesita.
+
+Sobre la fuente final: `npx vitest run tests/export.test.ts tests/pdf1-metadata.test.ts tests/render.test.ts tests/report-metadata.test.ts` aprobó 112 pruebas en 4 archivos (709 ms). Los tres consumidores afectados de `pdf-export.spec.ts` —CJK local por contexto, TXT literal e informe completo— aprobaron 3/3 (13,1 s), sin reintentos. El PDF CJK real conserva textos distintos en título, negrita, párrafo y código; contiene la fuente Noto y ninguna fuente CJK del sistema. `npm run check`: 0 errores y 0 avisos; `npm run build` y la generación de licencias aprobaron. No se repitió la suite completa en este ajuste; corresponde al cierre de integración. Logs y PDF reales: `/private/tmp/freyalab-cola/pdf1-cjk/`.
+
+| Tamaño medido localmente | Antes (`e5914cdc`) | Con respaldo CJK | Diferencia |
+| --- | ---: | ---: | ---: |
+| Archivos de build de main | 2.726.487 B | 19.164.505 B | +16.438.018 B |
+| Archivos de build del renderer | 57.028.089 B | 57.028.146 B | +57 B |
+| Total de ambos | 59.754.576 B | 76.192.651 B | +16.438.075 B |
+
+El OTF original y el emitido por el build tienen 16.437.364 B y SHA-256 `2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b`. El PDF CJK final pesa 79.628 B; no se calcula un delta con la muestra anterior, porque el fixture se amplió para distinguir pesos y contextos. El tamaño de la aplicación empaquetada se mide aparte, todavía pendiente al escribir esta sección.
+
+No verificado todavía: nueva CI de Ubuntu/Windows/macOS sobre el head corregido, paquete en esos sistemas, todos los caracteres CJK posibles ni CJK dentro de SVG con una familia propia. El preflight de impresión del corte B y los enlaces HTTPS heredados siguen pendientes; no se declaran resueltos por añadir una fuente.

@@ -36,6 +36,21 @@ async function keep(name:string,path:string,facts:Awaited<ReturnType<typeof pdfF
  const output=process.env.FREYALAB_PDF1_CAPTURE_ROOT
  if(output){await mkdir(output,{recursive:true});await copyFile(path,join(output,name+'.pdf'));await writeFile(join(output,name+'.json'),JSON.stringify(facts,null,2))}
 }
+test('PDF-1: CJK en títulos, párrafos y código usa la fuente local sin depender del sistema',async()=>{
+ const source='# 中文标题\n\n**漢字段落** y 한글본문.\n\n`中文代码 漢字程式 한글코드`\n', {path}=await open('cjk.md',source)
+ await expect(page.locator('.preview article')).toContainText('漢字')
+ await page.getByRole('button',{name:'Exportar',exact:true}).click();await page.getByRole('button',{name:'Documento PDF',exact:true}).click()
+ const output=await exported('cjk.md'),facts=await pdfFacts(output),bytes=await readFile(output)
+ await keep('cjk-fuente-local',output,facts)
+ expect(facts.pageCount).toBe(1)
+ const text=facts.pages.map(page=>page.text).join(' ').normalize('NFKC').replace(/\s/g,'')
+ for(const value of ['中文标题','漢字段落','한글본문','中文代码','漢字程式','한글코드'])expect(text).toContain(value)
+ expect(bytes.includes(Buffer.from('NotoSansCJKsc-Regular'))).toBe(true)
+ const names=[...bytes.toString('latin1').matchAll(/\/(?:BaseFont|FontName)\s*\/([^\s<>]+)/g)].map(match=>match[1].replace(/^[A-Z]{6}\+/,''))
+ expect(names.length).toBeGreaterThan(0)
+ expect(names.filter(name=>!/^(?:Inter|JetBrainsMono|NotoSansCJKsc|Arial|LiberationSans)/.test(name))).toEqual([])
+ expect(await readFile(path,'utf8')).toBe(source)
+})
 const tallDiagram='flowchart TD\n'+Array.from({length:13},(_,i)=>` N${i+1}[Paso ${String(i+1).padStart(2,'0')}] --> N${i+2}[Paso ${String(i+2).padStart(2,'0')}]`).join('\n')
 const wideTable='| '+Array.from({length:14},(_,i)=>`Columna${i+1}`).join(' | ')+' |\n| '+Array(14).fill('---').join(' | ')+' |\n'+Array.from({length:8},()=>`| ${Array.from({length:14},(_,i)=>'Valor'+String(i+1).padStart(2,'0')).join(' | ')} |`).join('\n')
 
