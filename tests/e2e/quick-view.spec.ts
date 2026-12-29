@@ -25,7 +25,7 @@ test.beforeEach(async({},info)=>{
  app=await electron.launch({chromiumSandbox:true,executablePath:process.env.FREYALAB_EXECUTABLE||electronPath as unknown as string,args:process.env.FREYALAB_EXECUTABLE?[]:[resolve('out/main/index.js')],env:{...env as Record<string,string>,FREYALAB_TEST:'1',FREYALAB_LANG:locale,FREYALAB_USER_DATA:join(folder,'profile'),FREYALAB_TEST_FOLDER:join(folder,'files')}})
  const child=app.process();child.on('exit',(code,signal)=>diagnostics.push(`exit pid=${child.pid} code=${code} signal=${signal}`));child.stderr?.on('data',chunk=>{diagnostics.push(String(chunk));if(diagnostics.length>100)diagnostics.shift()})
  page=await app.firstWindow();page.on('crash',()=>diagnostics.push('renderer-crash'));page.on('pageerror',error=>diagnostics.push(error.stack??error.message));page.on('close',()=>diagnostics.push('window-close'));stopTrace=await traceElectronFailure(page.context(),info);await page.waitForFunction(()=>!!window.freya);await page.setViewportSize({width:1280,height:720})
- await page.locator('.toolbar-left').getByRole('button',{name:'Abrir carpeta',exact:true}).click();await expect(entry('01-archivo.md')).toBeVisible()
+ await page.locator('.toolbar-left').getByRole('button',{name:t('dialog.folder.title',{},locale),exact:true}).click();await expect(entry('01-archivo.md')).toBeVisible()
 })
 test.afterEach(async({},info)=>{try{await stopTrace();if(info.status!==info.expectedStatus)await info.attach('electron-lifecycle',{body:diagnostics.join('\n'),contentType:'text/plain'})}finally{await closeElectron(app);await rm(folder,{recursive:true,force:true,maxRetries:5,retryDelay:200})}})
 test('VIS-1: Espacio y flechas recorren diez archivos en una pestaña sin cambios ni recientes',async()=>{
@@ -156,6 +156,7 @@ for(const locale of ['es','en','en-XA'] as const)test(`VIS-1: idiomas y Ayuda de
 })
 
 for(const theme of ['light','dark'] as const)test(`VIS-1: cuatro formatos y accesos visibles en tema ${theme}`,async()=>{
+ await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setContentSize(1280,720));await expect.poll(()=>app.evaluate(({BrowserWindow})=>{const{width,height}=BrowserWindow.getAllWindows()[0].getContentBounds();return{width,height}})).toEqual({width:1280,height:720})
  await runApplicationMenu(app,`view.theme.${theme}`)
  await expect.poll(()=>page.locator('html').evaluate(element=>element.classList.contains('dark'))).toBe(theme==='dark');await expect.poll(()=>page.evaluate(()=>({width:innerWidth,height:innerHeight}))).toEqual({width:1280,height:720});await page.evaluate(async()=>{await document.fonts.ready;await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))})
  const evidence=process.env.FREYALAB_VIS1_EVIDENCE
@@ -166,7 +167,7 @@ for(const theme of ['light','dark'] as const)test(`VIS-1: cuatro formatos y acce
   else if(kind==='texto')await expect(page.locator('.cm-content')).toHaveAttribute('contenteditable','false')
   else if(kind==='mermaid')await expect(page.locator('.diagram-svg svg')).toBeVisible()
   else await expect(page.getByRole('gridcell',{name:'Fila 1, ID',exact:true})).toHaveText('001')
-  if(evidence)await page.screenshot({path:join(evidence,`${theme}-${kind}.png`)})
+  if(evidence){if(kind==='markdown'||kind==='texto')await expect(page.locator('.text-stats')).toHaveAttribute('aria-busy','false');await page.screenshot({path:join(evidence,`${theme}-${kind}.png`)})}
  }
  await entry('04-archivo.csv').click({button:'right'});const menu=page.getByRole('menu');await expect(menu).toBeVisible();await expect(menu.getByRole('menuitem',{name:/^Vista rápida/})).toBeVisible();await expect(menu.getByRole('menuitem',{name:'Abrir como tabla',exact:true})).toBeVisible();await expect(menu.getByRole('menuitem',{name:'Abrir como texto',exact:true})).toBeVisible()
  if(evidence)await page.screenshot({path:join(evidence,`${theme}-contexto.png`)})
@@ -176,7 +177,8 @@ for(const theme of ['light','dark'] as const)test(`VIS-1: cuatro formatos y acce
   if(process.platform!=='darwin')throw new Error('La captura nativa usa el ayudante macOS de evidencia local.')
   const bounds=await app.evaluate(({Menu,BrowserWindow})=>{const target=BrowserWindow.getFocusedWindow()??BrowserWindow.getAllWindows()[0],item=Menu.getApplicationMenu()?.items.find(item=>item.label==='Ver');if(!item?.submenu)throw new Error('Falta menú Ver');item.submenu.popup({window:target,x:48,y:46});return{pid:process.pid,...target.getContentBounds()}})
   await promisify(execFile)('/private/tmp/freyalab-cola/fmt1/capture-app',[String(bounds.pid),String(bounds.x),String(bounds.y),String(bounds.width),String(bounds.height),join(evidence,`${theme}-ver.png`)])
-  // El cierre del proceso de prueba cierra también este único popup nativo.
+  await app.evaluate(({Menu})=>Menu.getApplicationMenu()?.items.find(item=>item.label==='Ver')?.submenu?.closePopup())
+  // Hay un único popup nativo por proceso de prueba.
  }
 })
 
