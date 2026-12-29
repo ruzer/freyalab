@@ -72,3 +72,31 @@ it('limita celdas lógicas de tablas irregulares antes de devolver un resumen pa
  await expect(engine.stats('a',Array.from({length:count},(_,i)=>String(i+1)),columns)).rejects.toThrow('dos millones')
  expect(await engine.snapshot('a')).toEqual(before);expect(await engine.stats('a',['1'],columns)).toMatchObject({cells:2000,missing:1999,empty:1999,numeric:1,median:1})
 })
+
+it('CEL-1: el rango del pie y el panel calculan a la vez sin cancelarse',async()=>{
+ await open('A,B\n'+'2,3\n'.repeat(5000))
+ const panel=await options(),footer={...await options({top:0,bottom:1,left:0,right:1,revision:0,query}),lane:'selection' as const}
+ const results=await Promise.all([engine.stats('a',null,[0],panel),engine.stats('a',null,[],footer)])
+ expect(results[0]).toMatchObject({cells:5000,sum:10000,average:2})
+ expect(results[1]).toMatchObject({cells:4,sum:10,average:2.5,min:2,max:3})
+})
+it('CEL-1: cancelar el pie conserva el análisis de columna en curso',async()=>{
+ await open('A\n'+'4\n'.repeat(5000));const snapshot=await engine.snapshot('a'),footerId=randomUUID()
+ engine=new TableEngine(progress=>{if(progress.requestId===footerId&&progress.rows>0)void engine.cancelAnalysis('a',footerId)})
+ await engine.restore('a',snapshot)
+ const panel=engine.analyzeColumn('a',{column:0,revision:(await engine.info('a')).revision,requestId:randomUUID(),frequencyOffset:0,duplicatesOnly:false,bins:10})
+ const footer=engine.stats('a',null,[0],{...await options(),requestId:footerId,lane:'selection'})
+ const [analysis,selection]=await Promise.allSettled([panel,footer])
+ expect(analysis.status).toBe('fulfilled');if(analysis.status==='fulfilled')expect(analysis.value).toMatchObject({cells:5000,numeric:5000,average:4})
+ expect(selection.status).toBe('rejected');if(selection.status==='rejected')expect(String(selection.reason)).toContain('se cancelaron')
+})
+it('CEL-1: una selección nueva invalida solo la selección anterior y no modifica el archivo',async()=>{
+ const source='A\n'+'4\n'.repeat(5000);await open(source)
+ const panel=engine.stats('a',null,[0],await options())
+ const old=engine.stats('a',null,[0],{...await options(),lane:'selection'})
+ const last=engine.stats('a',null,[],{...await options({top:0,bottom:1,left:0,right:0,revision:0,query}),lane:'selection'})
+ const results=await Promise.allSettled([panel,old,last])
+ expect(results.map(result=>result.status)).toEqual(['fulfilled','rejected','fulfilled'])
+ if(results[2].status==='fulfilled')expect(results[2].value).toMatchObject({cells:2,sum:8})
+ expect((await engine.serialize('a')).toString()).toBe(source)
+})

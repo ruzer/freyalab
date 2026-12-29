@@ -67,7 +67,7 @@ test('SIM-1h texto Markdown tiene edición contextual y no usa el menú de cuadr
 
 test('SIM-1h pestaña de documento muestra cerrar y revelar',async()=>{
  const tab=page.getByRole('tab',{name:'encuesta.csv',exact:true});await tab.click({button:'right'});const menu=rootMenu();await expect(menu).toBeVisible()
- expect(await structure(menu)).toEqual(['encuesta.csv','Cerrar','|','Mostrar en la carpeta'])
+ expect(await structure(menu)).toEqual(['encuesta.csv','Reabrir pestaña cerrada','Cerrar','|','Mostrar en la carpeta'])
  await page.keyboard.press('Escape');await expect(tab).toBeFocused()
 })
 

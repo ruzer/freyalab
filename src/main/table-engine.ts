@@ -21,6 +21,7 @@ import {analyzeColumn,numeric,descriptive} from './table-analysis'
 import type {CalculatedColumnPreview,ColumnAnalysisRequest,ColumnAnalysis,ColumnProfileRequest,ColumnProfileHint,TableTransformEdit,TableTransformPreview,TableEmptyEdit,TableEmptyPreview,SqlProgress} from '../shared/types'
 import {CalculationError,readCalculationError,type CalculateColumnEdit,type CalculatedValue} from '../shared/calculated-column'
 import {t} from '../shared/i18n'
+import {CONTENT_SEARCH_BYTES,type ContentTableSnapshot} from '../shared/content-search'
 import {RecipeOperationError,type RecipeOperationResult,type RecipeOperationSource} from '../shared/recipe-operation'
 import type { Encoding, TableEdit, TableExport, TableOptions, TablePage, TableQuery, TableConditionGroup, TableRow, TableStats, TableRange, TableRangeEdit, TableRangePreview,TableStatsOptions,LargeViewRequest } from '../shared/types'
 
@@ -67,6 +68,7 @@ export class TableEngine {
  private openings = new Map<string, number>()
  private views = new Map<string,{key:string;indices:number[]}>()
  private analyses = new Map<string,string>()
+ private selectionAnalyses = new Map<string,string>()
  private streams=new Map<string,{id:string;iterator:AsyncGenerator<{data:Buffer;rows:number},void>}>()
  private serial = 0
  // Un archivo grande no tiene `rows` en memoria: todo lo que lea o cambie datos debe rechazarlo (solo `info` y `page` lo admiten).
@@ -668,15 +670,15 @@ export class TableEngine {
   }
   finally{if(this.analyses.get(id)===request.requestId)this.analyses.delete(id)}
  }
- async cancelAnalysis(id:string,requestId:string){if(this.analyses.get(id)===requestId)this.analyses.delete(id)}
+ async cancelAnalysis(id:string,requestId:string){for(const lane of [this.analyses,this.selectionAnalyses])if(lane.get(id)===requestId)lane.delete(id)}
  async stats(id:string,rowIds:string[]|null,columns:number[],options?:TableStatsOptions):Promise<TableStats>{
-  const s=this.get(id),revision=s.revision,requestId=options?.requestId
+  const s=this.get(id),revision=s.revision,requestId=options?.requestId,lane=options?.lane==='selection'?this.selectionAnalyses:this.analyses
   if(options&&options.revision!==revision)throw new Error('La tabla cambió. Vuelve a analizar.')
   if(columns.some(col=>!Number.isInteger(col)||col<0||col>=s.headers.length))throw new Error('Columna no válida.')
   if(options?.range&&rowIds!==null)throw new Error('Elige filas marcadas o un rango, sin combinar ambos alcances.')
-  // Footer queries keep working without replacing the panel's cancelable request.
-  if(requestId)this.analyses.set(id,requestId)
-  const ensure=()=>{if(this.states.get(id)!==s||s.revision!==revision||requestId&&this.analyses.get(id)!==requestId)throw new Error('Las estadísticas se cancelaron porque cambió la tabla o la solicitud.')}
+  // El pie tiene su propio carril cancelable; nunca sustituye las solicitudes del panel.
+  if(requestId)lane.set(id,requestId)
+  const ensure=()=>{if(this.states.get(id)!==s||s.revision!==revision||requestId&&lane.get(id)!==requestId)throw new Error('Las estadísticas se cancelaron porque cambió la tabla o la solicitud.')}
   const progress=async(rows:number)=>{if(requestId)this.progress({requestId,phase:'Calculando estadísticas',rows});await yieldTurn();ensure()}
   try{
    await progress(0)
@@ -701,7 +703,7 @@ export class TableEngine {
    await progress(range?.indices.length??s.rows.length)
    const result={...descriptive(nums),cells,empty,missing,whitespace,unique:unique.size,numeric:nums.length,excluded:cells-empty-nums.length,revision,sample:s.readonly&&!s.analysisOnly}
    await yieldTurn();ensure();return result
-  }finally{if(requestId&&this.analyses.get(id)===requestId)this.analyses.delete(id)}
+  }finally{if(requestId&&lane.get(id)===requestId)lane.delete(id)}
  }
 
  async markdown(id:string,options:TableExport){const {rows,headers}=await this.selected(id,options);const escape=(v:string)=>v.replace(/\\/g,'\\\\').replace(/\|/g,'\\|').replace(/\r\n|\r|\n/g,'<br>');return[headers,headers.map(()=>'---'),...rows].map(row=>'| '+row.map(escape).join(' | ')+' |').join('\n')}
@@ -733,6 +735,7 @@ export class TableEngine {
   if(used)parts.push(chunk.subarray(0,used))
   return Buffer.concat(parts,length)
  }
+ async contentSnapshot(id:string):Promise<ContentTableSnapshot>{const bytes=await this.serialize(id);return bytes.byteLength>CONTENT_SEARCH_BYTES?{tooLarge:true}:{bytes}}
  async serialize(id:string,options?:TableExport):Promise<Buffer>{const s=this.editable(id),revision=s.revision;if(!options&&this.lossless.has(s))return this.serializeCalculated(id,s,revision);let records:string[][];if(options){const selection=await this.selected(id,options);records=s.header?[selection.headers,...selection.rows]:selection.rows}else records=s.header?[s.headers.slice(0,s.headerWidth),...s.rows.map(row=>row.cells)]:s.rows.map(row=>row.cells)
   if(this.states.get(id)!==s||s.revision!==revision)throw new Error('La tabla cambió durante la exportación.');
   const text=stringify(records,{delimiter:validDelimiter(options?.delimiter??s.delimiter),record_delimiter:s.eol,eof:options?true:s.finalEol,quoted_match:/[\r\n]/})
@@ -782,5 +785,5 @@ export class TableEngine {
   }
   s.savedToken=-1;s.readonly=false;s.warning=undefined;this.serial=Math.max(this.serial,s.token,s.nextId);this.openings.set(id,++this.serial);this.queries.delete(id);this.views.delete(id);s.revision=Math.max(s.revision,this.states.get(id)?.revision??-1)+1;this.states.set(id,s);return this.info(id)
  }
- async close(id:string){await this.diskViews.clear(id);for(const [ticket,source] of this.streams)if(source.id===id)await this.analysisClose(ticket);this.analyses.delete(id);this.states.delete(id);this.queries.delete(id);this.views.delete(id);this.openings.delete(id);if(!this.states.size)await this.diskViews.stop()}
+ async close(id:string){await this.diskViews.clear(id);for(const [ticket,source] of this.streams)if(source.id===id)await this.analysisClose(ticket);this.analyses.delete(id);this.selectionAnalyses.delete(id);this.states.delete(id);this.queries.delete(id);this.views.delete(id);this.openings.delete(id);if(!this.states.size)await this.diskViews.stop()}
 }

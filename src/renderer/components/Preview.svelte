@@ -14,9 +14,13 @@
  import {presentCitations} from '../lib/remark-citations'
  import {t} from '../lib/i18n.svelte'
  import PreviewSearch from './PreviewSearch.svelte'
- let {text,id,path=null,dark=false,readonly=true,renderEnabled=true,ontask,onheadings,onerror,oncurrent,onfiltertag,candidates,ondiagnostics,onlocateimage}:{path?:string|null;onlocateimage?:(id:string,snapshot:string,source:string)=>void|Promise<void>;candidates?:{source:string;blocks:DiagramBlock[];complete:boolean};ondiagnostics?:(value:DiagramDiagnostics)=>void;text:string;id:string;dark?:boolean;readonly?:boolean;renderEnabled?:boolean;ontask?:(id:string,snapshot:string,reference:TaskReference)=>boolean;onfiltertag?:(tag:string)=>void;oncurrent?:(id:string|undefined)=>void;onheadings:(headings:Heading[],source:string)=>void;onerror:(message:string)=>void}=$props()
+ let {text,id,path=null,dark=false,readonly=true,renderEnabled=true,ontask,onheadings,onerror,oncurrent,onfiltertag,candidates,ondiagnostics,onlocateimage,initialScroll,onsession}:{initialScroll?:number;onsession?:(ratio:number)=>void;path?:string|null;onlocateimage?:(id:string,snapshot:string,source:string)=>void|Promise<void>;candidates?:{source:string;blocks:DiagramBlock[];complete:boolean};ondiagnostics?:(value:DiagramDiagnostics)=>void;text:string;id:string;dark?:boolean;readonly?:boolean;renderEnabled?:boolean;ontask?:(id:string,snapshot:string,reference:TaskReference)=>boolean;onfiltertag?:(tag:string)=>void;oncurrent?:(id:string|undefined)=>void;onheadings:(headings:Heading[],source:string)=>void;onerror:(message:string)=>void}=$props()
  let busy=$state(false),announcement=$state(''),container:HTMLElement,article=$state<HTMLElement>(null!)
  let renderForExport=$state(false)
+ let pendingScroll=untrack(()=>initialScroll)
+ export function sessionPosition(){return container?container.scrollTop/Math.max(1,container.scrollHeight-container.clientHeight):0}
+ function sessionScrolled(){publishCurrent();if(pendingScroll===undefined)onsession?.(sessionPosition())}
+ function stopRestoringScroll(){pendingScroll=undefined}
  // Cambiar el estado de guardado no vuelve a preparar contenido y recursos idénticos.
  const renderText=$derived(text),renderId=$derived(id),renderPath=$derived(path),renderTheme=$derived(dark),shouldRender=$derived(renderEnabled||renderForExport)
  let frontMatter=$state<string|undefined>(undefined),documentWarnings=$state<string[]>([])
@@ -81,7 +85,7 @@
    const rect=heading.getBoundingClientRect()
    if(rect.height>0)metrics.push({id:heading.id,top:rect.top-origin})
   }
-  viewportHeight=container.clientHeight;scrollHeight=container.scrollHeight;publishCurrent()
+  viewportHeight=container.clientHeight;scrollHeight=container.scrollHeight;if(pendingScroll!==undefined&&!busy&&(article.childElementCount||!text.trim())){const ratio=pendingScroll;pendingScroll=undefined;scrollRatio(ratio)}publishCurrent()
  }
  function scheduleMetrics(){if(!metricFrame&&!disposed)metricFrame=requestAnimationFrame(measureHeadings)}
  export function scrollToHeading(anchor:string){
@@ -217,17 +221,17 @@
     }
     await Promise.all([loadImages(),loadDiagrams(),loadReferences()])
    }catch(error){if(token===generation){renderError=error instanceof Error?error.message:String(error);onerror(renderError)}}
-   finally{if(token===generation){busy=false;searchControl?.refresh()}finish()}
+   finally{if(token===generation){busy=false;searchControl?.refresh();scheduleMetrics()}finish()}
   },150)
   return()=>{clearTimeout(timer);finish()}
  })
  onDestroy(()=>{disposed=true;generation++;diagnosticGeneration++;cancelAnimationFrame(metricFrame)})
  onMount(()=>{
   const observer=new ResizeObserver(scheduleMetrics);observer.observe(container);observer.observe(article)
-  container.addEventListener('scroll',publishCurrent,{passive:true});container.addEventListener('toggle',scheduleMetrics,true)
+  container.addEventListener('scroll',sessionScrolled,{passive:true});container.addEventListener('toggle',scheduleMetrics,true);container.addEventListener('wheel',stopRestoringScroll,{passive:true});container.addEventListener('pointerdown',stopRestoringScroll);container.addEventListener('keydown',stopRestoringScroll)
   document.fonts.addEventListener('loadingdone',scheduleMetrics);void document.fonts.ready.then(scheduleMetrics)
   container.addEventListener('click',linkClick);article.addEventListener('click',expandDiagram);article.addEventListener('click',locateMissingImage);article.addEventListener('change',taskChanged);article.addEventListener('keydown',taskKeydown)
-  return()=>{observer.disconnect();container.removeEventListener('scroll',publishCurrent);container.removeEventListener('toggle',scheduleMetrics,true);document.fonts.removeEventListener('loadingdone',scheduleMetrics);container.removeEventListener('click',linkClick);article.removeEventListener('click',expandDiagram);article.removeEventListener('click',locateMissingImage);article.removeEventListener('change',taskChanged);article.removeEventListener('keydown',taskKeydown)}
+  return()=>{observer.disconnect();container.removeEventListener('scroll',sessionScrolled);container.removeEventListener('toggle',scheduleMetrics,true);container.removeEventListener('wheel',stopRestoringScroll);container.removeEventListener('pointerdown',stopRestoringScroll);container.removeEventListener('keydown',stopRestoringScroll);document.fonts.removeEventListener('loadingdone',scheduleMetrics);container.removeEventListener('click',linkClick);article.removeEventListener('click',expandDiagram);article.removeEventListener('click',locateMissingImage);article.removeEventListener('change',taskChanged);article.removeEventListener('keydown',taskKeydown)}
  })
  function taskChanged(event:Event){
   const input=event.target;if(!(input instanceof HTMLInputElement))return

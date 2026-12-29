@@ -1,6 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, shell, clipboard, Menu } from 'electron'
 import { fileURLToPath } from 'node:url'
-import {realpath} from 'node:fs/promises'
+import {realpath,stat} from 'node:fs/promises'
 import {contained} from './files'
 import { dirname, join, resolve, relative, isAbsolute, extname, basename } from 'node:path'
 import { z } from 'zod'
@@ -21,6 +21,9 @@ import {initializeLanguage,languageState,changeLanguage} from './language'
 import {t,formatList} from '../shared/i18n'
 import {applicationInfo,copyApplicationInfo,thirdPartyNotices} from './app-info'
 import {SettingsStore} from './settings'
+import {SessionStore} from './session-store'
+import {SessionController,SessionReferenceError} from './session-controller'
+import {sessionViewSchema,type SessionStartup} from '../shared/session'
 import {UpdatesService,releaseUrl} from './updates'
 import {resetSettings,clearRecents,showDataFolder} from './settings-actions'
 import {legacySettingsInputSchema,type SettingsState} from '../shared/settings'
@@ -40,11 +43,13 @@ import { operationRequest } from './operation-schema'
 import {viewRequest} from './large-view-schema'
 import {isTableDocument} from '../shared/types'
 import {textEncodings} from '../shared/csv-text'
+import {contentSearchRequestSchema} from '../shared/content-search'
 import type { Kind,TableEdit,TableOptions,TableExport,TableQuery,ExportRequest,TableRange,TableRangeEdit,TableTransformEdit } from '../shared/types'
 const here=dirname(fileURLToPath(import.meta.url))
 if(process.env.FREYALAB_USER_DATA)app.setPath('userData',resolve(process.env.FREYALAB_USER_DATA))
 let window:BrowserWindow|undefined,windowReady:Promise<void>|undefined,docs:Documents,analytics:SqlService,presets:ChartPresets,settings:SettingsStore,updates:UpdatesService,settingsStartupNotice:string|undefined,quitting=false,quitRequested=false,closingWindow=false
 let menuState:ApplicationUiState={activeId:null,mode:'split',focus:'none',locked:false,canEdit:false},menuSettings:SettingsState,menuRecents:string[]=[],menuSignature=''
+let session:SessionController,sessionStartup:Promise<SessionStartup>|undefined,systemOpening=false
 let projects:ProjectStore,projectSources:ProjectSourceRegistry,projectDraftFolder:string|undefined,menuProjectRecents:ProjectRecent[]=[]
 let projectSubsets:ProjectSubsets
 let projectExports:ProjectExports
@@ -57,6 +62,22 @@ const menuPandoc=new MenuPandocAvailability(detectPandoc,()=>docs?.pandocPath,va
 const nativeEdits=new MenuNativeEdits()
 const closePreparation=new WindowClosePreparation(),applicationClose=new ApplicationWindowClose(closePreparation)
 const waiting:string[]=[]
+function sessionChanged(){window?.webContents.send('freya:event',{type:'session',closedTabs:session.closedCount});refreshApplicationMenu()}
+async function startSession():Promise<SessionStartup>{
+ if(!sessionStartup)sessionStartup=(async()=>{
+  const state=await session.initial(),failures:string[]=[]
+  if(state?.project){
+   try{await projects.open(state.project);await publishProject()}
+   catch{failures.push(basename(state.project));delete state.project}
+  }
+  if(state?.folder){
+   try{const folder=await realpath(state.folder);if(!(await stat(folder)).isDirectory())throw new Error();docs.roots.add(folder);filesRoot=folder;state.folder=folder}
+   catch{failures.push(basename(state.folder));delete state.folder}
+  }
+  return{session:state,systemOpening,failures,closedCount:session.closedCount}
+ })()
+ return sessionStartup
+}
 const id=z.uuid(),path=z.string().min(1).max(32768), text=z.string().max(20*1024*1024), rows=z.array(z.string().max(100)).max(2000000)
 const csvView=z.enum(['table','text'])
 const textEncoding=z.enum(textEncodings)
@@ -174,7 +195,7 @@ function applicationContext():ApplicationMenuContext {
   const{id,name,kind,readonly,locked,dirty,csvView,projectSource}=docs.info(key)
   return{id,name,kind,readonly,locked,dirty,projectSource,...(kind==='csv'?{csvView:csvView??'table'}:{})}
  }):[]
- return{...menuState,documents,recents:menuRecents,projectRecents:menuProjectRecents,projectActive:!!projects.active&&!projects.active.readonly,theme:menuSettings.values.tema,sidebar:menuSettings.values.barraLateral.visible,development:!app.isPackaged,showDevTools:menuSettings.values.avanzado.herramientasDeDesarrollo,updatesReady:true,docxAvailable:menuPandocAvailable,emojiSupported:app.isEmojiPanelSupported?.()??false}
+ return{...menuState,documents,closedTabs:session?.closedCount??0,recents:menuRecents,projectRecents:menuProjectRecents,projectActive:!!projects.active&&!projects.active.readonly,theme:menuSettings.values.tema,sidebar:menuSettings.values.barraLateral.visible,development:!app.isPackaged,showDevTools:menuSettings.values.avanzado.herramientasDeDesarrollo,updatesReady:true,docxAvailable:menuPandocAvailable,emojiSupported:app.isEmojiPanelSupported?.()??false}
 }
 function refreshApplicationMenu(){
  const context=applicationContext(),signature=languageState().language+'\n'+menuFingerprint(context)
@@ -203,6 +224,7 @@ async function dispatchApplicationCommand(id:string,argument?:string|number,rece
 }
 function changedSettings(state:SettingsState,explicitLanguage=false):SettingsState {
  menuSettings=state
+ session?.preferenceChanged()
  if(explicitLanguage||state.values.idioma!==languageState().preference){const language=changeLanguage(state.values.idioma);window?.webContents.send('freya:event',{type:'language',language})}
  window?.webContents.send('freya:event',{type:'settings',settings:state})
  refreshApplicationMenu()
@@ -234,10 +256,16 @@ async function handle(operation:string,args:unknown[]){
  case'updates:remind':z.tuple([]).parse(args);return changedSettings(await updates.remind())
  case'updates:open':{const[url]=z.tuple([z.string().max(2048)]).parse(args);if(!releaseUrl(url))throw new Error(t('updates.error.invalid'));await shell.openExternal(url);return}
  case'settings:get':{z.tuple([]).parse(args);const state=await settings.get();return changedSettings(settingsStartupNotice&&!state.notice?{...state,notice:settingsStartupNotice}:state)}
- case'settings:set':{const [patch]=z.tuple([z.unknown()]).parse(args),state=await settings.set(patch);settingsStartupNotice=undefined;return changedSettings(state,typeof patch==='object'&&patch!==null&&Object.hasOwn(patch,'idioma'))}
+ case'settings:set':{const [patch]=z.tuple([z.unknown()]).parse(args),state=await settings.set(patch);settingsStartupNotice=undefined;const result=changedSettings(state,typeof patch==='object'&&patch!==null&&Object.hasOwn(patch,'idioma'));if(!state.values.reabrirUltimo)await session.flush();return result}
  case'settings:migrate':{const [previous]=z.tuple([legacySettingsInputSchema]).parse(args);return changedSettings(await settings.migrate(previous))}
  case'settings:reset':{z.tuple([]).parse(args);const state=await resetSettings(settings,window);if(!state)return null;settingsStartupNotice=undefined;return changedSettings(state,true)}
- case'recents:clear':z.tuple([]).parse(args);return clearRecents(window)
+ case'recents:clear':{z.tuple([]).parse(args);const cleared=await clearRecents(window);if(cleared){await session.clear();sessionStartup=Promise.resolve({session:null,systemOpening:false,failures:[],closedCount:0});sessionChanged()}return cleared}
+ case'session:initial':z.tuple([]).parse(args);return startSession()
+ case'session:ready':z.tuple([]).parse(args);session.ready();return
+ case'session:update':{const[view]=z.tuple([sessionViewSchema]).parse(args);session.update(view);return}
+ case'session:restore':{const[index]=z.tuple([z.number().int().min(0).max(19)]).parse(args);await startSession();return session.restore(index)}
+ case'session:reopen':{z.tuple([]).parse(args);const result=await session.reopen();sessionChanged();return result}
+ case'session:flush':z.tuple([]).parse(args);await session.flush();return
  case'settings:showDataFolder':z.tuple([]).parse(args);return showDataFolder()
  case'setLanguage':{const [preference]=z.tuple([z.enum(['sistema','es','en'])]).parse(args);changedSettings(await settings.set({idioma:preference}),true);settingsStartupNotice=undefined;return languageState()}
  case'pandocStatus':z.tuple([]).parse(args);return menuPandoc.refresh()
@@ -326,6 +354,8 @@ async function handle(operation:string,args:unknown[]){
  case'tree':return docs.tree(path.parse(a))
  case'findFiles':return docs.findFiles(path.parse(a),z.string().min(1).max(500).parse(b))
  case'cancelFileSearch':return docs.cancelFileSearch()
+ case'findContent':{const[request]=z.tuple([contentSearchRequestSchema]).parse(args);return docs.findContent(request)}
+ case'cancelContentSearch':{z.tuple([]).parse(args);return docs.cancelContentSearch()}
  case'listTags':return docs.listTags(path.parse(a))
  case'cancelTagList':return docs.cancelTagList()
  case'quickView':{const[target]=z.tuple([path]).parse(args),before=[...docs.records.keys()];const result=await docs.quickView(target);for(const key of before)if(!docs.records.has(key))analytics.forget(key);return result}
@@ -336,7 +366,7 @@ async function handle(operation:string,args:unknown[]){
  case'setLocked':{const[documentId,locked]=z.tuple([id,z.boolean()]).parse(args);return docs.setLocked(documentId,locked)}
  case'update':return docs.update(id.parse(a),text.parse(b))
  case'save':return docs.save(id.parse(a),z.boolean().optional().parse(b))
- case'close':{const key=id.parse(a),closed=await docs.close(key);if(closed)analytics.forget(key);return closed}
+ case'close':{const key=id.parse(a),record=docs.get(key),closed=await docs.close(key);if(closed){analytics.forget(key);session.closed(record.info);sessionChanged()}return closed}
  case'reload':return docs.reload(id.parse(a))
  case'reopenTextEncoding':{const[key,encoding]=z.tuple([id,textEncoding]).parse(args);return docs.reopenTextEncoding(key,encoding)}
  case'saveTextEncoding':{const[key,encoding]=z.tuple([id,textEncoding]).parse(args);return docs.saveTextEncoding(key,encoding)}
@@ -364,7 +394,7 @@ async function handle(operation:string,args:unknown[]){
  case'operation':{const key=id.parse(a),outcome=await operateDocument(docs,key,operationRequest.parse(b));if(outcome?.document)window?.webContents.send('freya:event',{type:'opened',document:outcome.document});return outcome}
  case'cancelOperation':docs.requireTable(id.parse(a));return docs.table.call('cancelOperation',z.uuid().parse(b))
  case'cancelOpen':return docs.table.call('cancelOpen',id.parse(a)) // el documento aún no está en `records`: se está abriendo
- case'stats':docs.requireTable(id.parse(a));return docs.table.call('stats',a,rows.nullable().parse(b),z.array(col).max(100000).parse(c),z.object({requestId:z.uuid(),revision:z.number().int().nonnegative(),range:range.optional()}).optional().parse(d))
+ case'stats':docs.requireTable(id.parse(a));return docs.table.call('stats',a,rows.nullable().parse(b),z.array(col).max(100000).parse(c),z.object({requestId:z.uuid(),revision:z.number().int().nonnegative(),range:range.optional(),lane:z.literal('selection').optional()}).strict().optional().parse(d))
  case'markdown':docs.requireTable(id.parse(a));return docs.table.call('markdown',a,tableExport.parse(b) as TableExport)
  case'exportChartResult':return exportChartResult(docs,analytics,id.parse(a),z.object({requestId:id,revision:z.number().int().nonnegative(),configuration:chartConfiguration,format:z.enum(['csv','json','md']),protectFormulas:z.boolean()}).strict().parse(b))
  case'exportStatisticsResult':return exportStatisticsResult(docs,id.parse(a),b)
@@ -384,6 +414,7 @@ async function handle(operation:string,args:unknown[]){
 }
 function openSystemPaths(paths:string[],focus=false){
  if(quitting)return
+ if(paths.length)systemOpening=true
  if(!docs||closingWindow){waiting.push(...paths);return}
  for(const path of paths)docs.grants.add(resolve(path))
  void createApplicationWindow().then(target=>{if(focus){target.show();target.focus()}return openPaths(paths,true)}).then(()=>refreshMenuRecents()).catch(error=>{try{window?.webContents.send('freya:event',{type:'error',message:error.message})}catch{}})
@@ -407,6 +438,9 @@ app.whenReady().then(async()=>{
  projectSources=new ProjectSourceRegistry(projects,path=>docs.allowed(path),path=>docs.assertProjectSourceClean(path),path=>[...docs.records.values()].find(record=>record.info.path===path)?.info)
  projectSubsets=new ProjectSubsets(projects,projectSources,docs.table,docs)
  projectExports=new ProjectExports(projects,projectSources,docs.table,docs,undefined,error=>{if(error)window?.webContents.send('freya:event',{type:'error',message:error.message});else void publishProject().catch(error=>window?.webContents.send('freya:event',{type:'error',message:error.message}))})
+ session=new SessionController({enabled:()=>menuSettings.values.reabrirUltimo,documents:()=>[...docs.records.keys()].map(id=>docs.info(id)),folderAllowed:path=>docs.roots.has(resolve(path)),project:()=>projects.active?.path??null,
+  restore:async state=>{docs.grants.add(resolve(state.path));return docs.restoreSession(state.path,state.view,state.locked,!!state.readonly)},
+  store:new SessionStore(join(app.getPath('userData'),'session.json'),()=>window?.webContents.send('freya:event',{type:'error',message:t('session.saveFailed')}))})
  docs.table.recipeProgress=recipeProgress=>window?.webContents.send('freya:event',{type:'project-recipe-progress',recipeProgress})
  if(process.env.FREYALAB_TEST==='1'&&process.env.FREYALAB_TEST_PANDOC_PATH)docs.pandocPath=process.env.FREYALAB_TEST_PANDOC_PATH
  void menuPandoc.refresh().catch(error=>window?.webContents.send('freya:event',{type:'error',message:error.message}))
@@ -414,7 +448,7 @@ app.whenReady().then(async()=>{
  const analysisTimings:SqlTiming[]|undefined=process.env.FREYALAB_TEST==='1'&&process.env.FREYALAB_TEST_ANALYSIS_PROFILE==='1'?[]:undefined
  if(analysisTimings)Reflect.set(globalThis,'freyaSQLTimings',analysisTimings)
  analytics=new SqlService(docs,progress=>window?.webContents.send('freya:event',{type:'analysis',progress}),analysisTimings?value=>{analysisTimings.push(value);if(analysisTimings.length>100)analysisTimings.shift()}:undefined)
- ipcMain.handle('freya',async(event,operation,...args)=>{assertSender(event);try{const result=await handle(z.string().max(100).parse(operation),args);if(['open','openPaths','save','saveTextEncoding','recover','recents:clear','promoteQuickView','setLocked'].includes(operation)){await refreshMenuRecents();if(projects.active&&projects.results.length)await publishProject();if(operation==='recents:clear')window?.webContents.send('freya:event',{type:'recents'})}else if(['new','close','reload','reopenTextEncoding','quickView','closeQuickView'].includes(operation))refreshApplicationMenu();return result}catch(e){throw new Error(e instanceof z.ZodError?t('error.invalidOperation'):(e as Error).message)}})
+ ipcMain.handle('freya',async(event,operation,...args)=>{assertSender(event);try{const result=await handle(z.string().max(100).parse(operation),args);if(['open','openPaths','save','saveTextEncoding','recover','recents:clear','promoteQuickView','setLocked'].includes(operation)){await refreshMenuRecents();if(projects.active&&projects.results.length)await publishProject();if(operation==='recents:clear')window?.webContents.send('freya:event',{type:'recents'})}else if(['new','close','reload','reopenTextEncoding','quickView','closeQuickView'].includes(operation))refreshApplicationMenu();return result}catch(e){throw new Error(e instanceof z.ZodError?t('error.invalidOperation'):e instanceof SessionReferenceError?e.message:(e as Error).message)}})
  ipcMain.on('freya:drop',(event,paths)=>{assertSender(event);for(const p of z.array(path).max(100).parse(paths))docs.grants.add(resolve(p))})
  ipcMain.on('freya:paste-plain',event=>{
   try{assertSender(event);if(!event.sender.isDestroyed())event.sender.pasteAndMatchStyle()}
@@ -423,9 +457,10 @@ app.whenReady().then(async()=>{
  ipcMain.on('freya:menu-native',(event,...args)=>{try{assertSender(event);const[nonce]=nativeEditArguments.parse(args),method=nativeEdits.take(event.sender.id,nonce);if(method)event.sender[method]()}catch{window?.webContents.send('freya:event',{type:'error',message:t('menu.edit.error')})}})
  ipcMain.on('freya:close-prepared',(event,...args)=>{try{assertSender(event);const[nonce,ready]=closePreparedArguments.parse(args);closePreparation.complete(event.sender.id,nonce,ready)}catch{}})
  ipcMain.on('freya:menu-native-done',(event,...args)=>{try{assertSender(event);const[nonce]=nativeEditArguments.parse(args);nativeEdits.finish(event.sender.id,nonce)}catch{}})
- await refreshMenuRecents();await createApplicationWindow()
- void updates.startup().then(async result=>{changedSettings(await settings.get());if(result)window?.webContents.send('freya:event',{type:'updates',update:result})}).catch(()=>{})
  const initial=process.env.FREYALAB_TEST==='1'&&process.env.FREYALAB_TEST_OPEN?JSON.parse(process.env.FREYALAB_TEST_OPEN):process.argv.slice(1).filter(p=>/\.(md|markdown|csv|tsv|mmd|mermaid|txt)$/i.test(p))
+ systemOpening=systemOpening||waiting.length>0||initial.length>0
+ await refreshMenuRecents();await createApplicationWindow();await startSession()
+ void updates.startup().then(async result=>{changedSettings(await settings.get());if(result)window?.webContents.send('freya:event',{type:'updates',update:result})}).catch(()=>{})
  for(const p of [...waiting.splice(0),...initial]){docs.grants.add(resolve(p));await openPaths([p],true).catch(e=>window?.webContents.send('freya:event',{type:'error',message:e.message}))}
  await refreshMenuRecents()
 }).catch(e=>{console.error(e);app.exit(1)})
@@ -459,6 +494,7 @@ async function closeApplicationWindow(){
   failed:message=>{quitRequested=false;closingNotice(owner,'error',message)},
   cancelled:saved=>{quitRequested=false;closingNotice(owner,'notice',saved.length===1?t('menu.close.cancelledSaved',{name:saved[0]}):saved.length?t('menu.close.cancelledSavedMany',{names:formatList(saved.map(name=>`«${name}»`))}):t('menu.close.cancelled'))},
   finish:async ids=>{
+   await session.flush()
    for(const id of ids)analytics.forget(id)
    analytics.stop();await docs.shutdown()
    if(window!==owner||owner?.isDestroyed())throw new Error(t('menu.close.changed'))
