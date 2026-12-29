@@ -11,33 +11,37 @@ import {detectPandoc,pandocToDocx,pandocCitationsToHtml,validateReportMetadata,t
 import {loadBibliography} from './bibliography'
 import {bibliographyPath} from '../shared/bibliography-source'
 import {frontMatterOf} from '../shared/front-matter'
-import {reportMetadataOf,reportTOCTitle} from '../renderer/lib/report-metadata'
+import {reportMetadataOf,reportTOCTitle,escapeDocumentText,exportPrintCSS} from '../renderer/lib/report-metadata'
+import {exportPageMetadata,plainTextHTML,type ExportPageMetadata} from './export-metadata'
 import {prepareReport,citationMarkdown,reportCitationGroups} from './report-markdown'
 import {presentCitations} from '../renderer/lib/remark-citations'
 import { atomicWrite,digest } from './files'
 import type { Documents } from './documents'
 import type { ExportRequest,ExportOutcome,GraphicExportRequest } from '../shared/types'
+import cjkFont from './fonts/NotoSansCJKsc-Regular.otf?asset'
 const CSP="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; object-src 'none'; base-uri 'none'"
 export function cleanSVG(svg:string){return sanitize(svg,{allowedTags:svgTags,allowedAttributes:{'*':['id','class','style','transform','fill','fill-opacity','stroke','stroke-width','stroke-dasharray','stroke-linecap','stroke-linejoin','opacity','x','y','x1','x2','y1','y2','dx','dy','width','height','viewBox','xmlns','xmlns:xlink','d','points','r','rx','ry','cx','cy','text-anchor','dominant-baseline','font-size','font-family','font-weight','marker-start','marker-end','marker-mid','orient','refX','refY','markerWidth','markerHeight','markerUnits','clip-path','preserveAspectRatio','offset','stop-color','stop-opacity','gradientUnits','gradientTransform','role','aria-labelledby','aria-roledescription','href','xlink:href']},parser:{lowerCaseTags:false,lowerCaseAttributeNames:false},allowedSchemes:['data'],allowProtocolRelative:false,allowVulnerableTags:true,transformTags:{use:(tag,attrs)=>({tagName:tag,attribs:Object.fromEntries(Object.entries(attrs).filter(([k,v])=>!['href','xlink:href'].includes(k)||v.startsWith('#')))}),image:(tag,attrs)=>({tagName:tag,attribs:Object.fromEntries(Object.entries(attrs).filter(([k,v])=>!['href','xlink:href'].includes(k)||v.startsWith('data:image/')))})}})}
 const assets=join(fileURLToPath(new URL('.',import.meta.url)),'../renderer/assets')
-async function embeddedFonts(files:string[]){
+async function embeddedFonts(files:string[],content:string){
  let css=''
  for(const [prefix,family,weight] of [['inter-latin-400','Inter','400'],['inter-latin-600','Inter','600'],['jetbrains-mono-latin-400','JetBrains Mono','400']]){const file=files.find(f=>f.startsWith(prefix)&&f.endsWith('.woff2'));if(file)css+=`@font-face{font-family:'${family}';font-weight:${weight};src:url(data:font/woff2;base64,${(await readFile(join(assets,file))).toString('base64')}) format('woff2')}`}
+ // Only CJK glyphs use this face; Latin typography and exports without CJK stay unchanged.
+ if(/[\u1100-\u11ff\u2e80-\u9fff\ua960-\ua97f\uac00-\ud7ff\uf900-\ufaff\uff00-\uffef\u{20000}-\u{3ffff}]/u.test(content))css+=`@font-face{font-family:'Noto Sans CJK SC';font-weight:400;unicode-range:U+1100-11FF,U+2E80-9FFF,U+A960-A97F,U+AC00-D7FF,U+F900-FAFF,U+FF00-FFEF,U+20000-3FFFF;src:url(data:font/otf;base64,${(await readFile(cjkFont)).toString('base64')}) format('opentype')}`
  return css
 }
 export async function autonomousSVG(input:string){
  const svg=cleanSVG(input),end=svg.lastIndexOf('</svg>');if(end<0)throw new Error('No hay un SVG válido para exportar.')
  // Un SVG cargado como imagen no hereda las fuentes declaradas por el HTML que lo contiene.
- const fonts=await embeddedFonts(await readdir(assets).catch(()=>[]))
+ const fonts=await embeddedFonts(await readdir(assets).catch(()=>[]),svg)
  return fonts?svg.slice(0,end)+`<style>${fonts}</style>`+svg.slice(end):svg
 }
-export async function autonomousHTML(html:string){
+export async function autonomousHTML(html:string,metadata:ExportPageMetadata={title:'Documento FreyaLab',lang:'es'}){
  const files=await readdir(assets).catch(()=>[])
  const urls=[...html.matchAll(/url\(\s*['"]?([^)'"\s]+)['"]?\s*\)/g)]
  for(const match of urls){const url=match[1];if(url.startsWith('data:')||url.startsWith('#'))continue;const base=basename(url.split(/[?#]/)[0]);const found=files.find(f=>f===base)||files.find(f=>f.startsWith(base.replace(/\.[^.]+$/,''))&&/\.(woff2?|ttf)$/.test(f));let replacement='';if(found){const mime=found.endsWith('.woff2')?'font/woff2':found.endsWith('.woff')?'font/woff':'font/ttf';replacement=`data:${mime};base64,${(await readFile(join(assets,found))).toString('base64')}`}html=html.split(match[0]).join(`url('${replacement}')`)}
- const bundledFonts=await embeddedFonts(files)
  const cleaned=cleanExportMarkup(html)
- return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${CSP}"><style>${bundledFonts}@page{size:A4;margin:18mm}body{font:14px Inter,system-ui;color:#171717;background:white;line-height:1.6}img,svg{max-width:100%}pre{white-space:pre-wrap}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:6px}tr,pre,blockquote,.mermaid{break-inside:avoid}thead{display:table-header-group}</style></head><body>${cleaned}</body></html>`
+ const bundledFonts=await embeddedFonts(files,cleaned)
+ return `<!doctype html><html lang="${escapeDocumentText(metadata.lang)}"><head><meta charset="utf-8"><title>${escapeDocumentText(metadata.title)}</title><meta http-equiv="Content-Security-Policy" content="${CSP}"><style>${bundledFonts}@page{size:A4;margin:18mm}body{font:14px Inter,'Noto Sans CJK SC',system-ui;color:#171717;background:white;line-height:1.6}img,svg{max-width:100%}pre{white-space:pre-wrap}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:6px}tr,pre,blockquote,.mermaid{break-inside:avoid}thead{display:table-header-group}${exportPrintCSS}</style></head><body>${cleaned}</body></html>`
 }
 function exportWindow(){
  const window=new BrowserWindow({show:false,width:1200,height:900,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,javascript:true,partition:`export-${Date.now()}`}})
@@ -46,11 +50,20 @@ function exportWindow(){
  window.webContents.session.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false))
  return window
 }
-async function loadExportPage(window:BrowserWindow,html:string){
- const document=await autonomousHTML(html)
+async function loadExportPage(window:BrowserWindow,html:string,metadata?:ExportPageMetadata){
+ const document=await autonomousHTML(html,metadata)
  await window.loadURL('data:text/html,<!doctype html>')
  await window.webContents.executeJavaScript(`document.open();document.write(${JSON.stringify(document)});document.close();true`)
  await window.webContents.executeJavaScript(`Promise.all([document.fonts.ready,...Array.from(document.images,i=>i.complete?Promise.resolve():new Promise((resolve,reject)=>{i.onload=resolve;i.onerror=()=>reject(new Error('Una imagen no pudo cargarse'))}))]).then(()=>true)`)
+}
+async function preparePrintPage(window:BrowserWindow){
+ await window.webContents.executeJavaScript(`(()=>{
+  for(const element of document.querySelectorAll('details'))element.open=true;
+  for(const table of document.querySelectorAll('table')){
+   if(Array.from(table.rows).some(row=>Array.from(row.cells).reduce((sum,cell)=>sum+cell.colSpan,0)>=9))table.classList.add('export-wide-table');
+  }
+  return true;
+ })()`)
 }
 async function wordImage(window:BrowserWindow,svg:string):Promise<string>{
  const safe=await autonomousSVG(svg)
@@ -134,8 +147,8 @@ export function exportDocument(docs:Documents,id:string,request:ExportRequest&{f
 export function exportDocument(docs:Documents,id:string,request:ExportRequest):Promise<ExportOutcome>
 export async function exportDocument(docs:Documents,id:string,request:ExportRequest):Promise<ExportOutcome>{
  const record=docs.get(id);if(record.info.encodingPending)throw new Error(t('textEncoding.error.confirm'));if(record.info.readonly)throw new Error('No se exporta un archivo completo desde una muestra limitada.')
- if(request.format==='docx'&&record.info.kind!=='markdown')throw new Error(t('error.invalidOperation'))
- if(record.info.kind==='markdown'){
+ if(request.format==='docx'&&record.info.kind!=='markdown'||record.info.kind==='text'&&request.format!=='pdf')throw new Error(t('error.invalidOperation'))
+ if(record.info.kind==='markdown'||record.info.kind==='text'&&request.format==='pdf'){
   const revision=request.revision??record.info.revision,source=record.text,path=record.info.path
   const validate=()=>{if(docs.records.get(id)!==record||record.info.revision!==revision||record.text!==source||record.info.path!==path)throw new Error(t('bibliography.error.changedDocument'))}
   validate();const result=await writeExport(docs,id,request,validate);return result?.mathWarnings?{path:result.path,mathWarnings:result.mathWarnings}:result?.path??null
@@ -148,24 +161,24 @@ export async function exportGraphic(docs:Documents,id:string,request:GraphicExpo
  return(await writeExport(docs,id,request,validateGraphic))?.path??null
 }
 async function writeExport(docs:Documents,id:string,request:ExportRequest,validateSource?:()=>void){
- const record=docs.get(id),destination=await exportDestination(record.info.name,request.format)
+ const record=docs.get(id),metadata=exportPageMetadata(record.text??'',record.info.name,record.info.kind),destination=await exportDestination(record.info.name,request.format)
  if(!destination)return null
  validateSource?.()
  await validateDestination(docs,destination,request.format)
  const academic=record.info.kind==='markdown'&&['docx','html','pdf'].includes(request.format)?await academicExport(docs,id,request,destination,()=>validateSource?.()):undefined
  if(academic?.html)request={...request,html:academic.html}
- const svg=request.svg&&['svg','png','pdf'].includes(request.format)?await autonomousSVG(request.svg):undefined
+ const svg=record.info.kind!=='text'&&request.svg&&['svg','png','pdf'].includes(request.format)?await autonomousSVG(request.svg):undefined
  let data:Buffer|string
  if(request.format==='docx'){if(!academic?.word)throw new Error(t('pandoc.invalidDocx'));data=academic.word}
  else if(request.format==='csv'||request.format==='tsv'){if(!isTableDocument(record.info))throw new Error('Exportación tabular requiere CSV/TSV.');data=Buffer.from(await docs.table.call('serialize',id,{...request.table,delimiter:request.format==='tsv'?'\t':','}))}
  else if(request.format==='svg'){if(!svg)throw new Error('No hay un diagrama renderizado.');data=svg}
- else if(request.format==='html'){if(!request.html)throw new Error('No hay contenido renderizado.');data=await autonomousHTML(request.html)}
+ else if(request.format==='html'){if(!request.html)throw new Error('No hay contenido renderizado.');data=await autonomousHTML(request.html,metadata)}
  else{
   const window=exportWindow()
   try{
-   const html=svg?`<style>body{margin:0}img{width:100%;height:100%;object-fit:contain}</style><img src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}">`:request.html
-   if(!html)throw new Error('No hay contenido para exportar.');await loadExportPage(window,html)
-   if(request.format==='pdf')await window.webContents.executeJavaScript(`document.querySelectorAll('details').forEach(element=>element.open=true);true`)
+   const html=svg?`<style>body{margin:0}img{width:100%;height:100%;object-fit:contain}</style><img src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}">`:record.info.kind==='text'&&request.format==='pdf'?plainTextHTML(record.text):request.html
+   if(!html)throw new Error('No hay contenido para exportar.');await loadExportPage(window,html,metadata)
+   if(request.format==='pdf')await preparePrintPage(window)
    await window.webContents.executeJavaScript(`Promise.all([document.fonts.ready,...Array.from(document.images,i=>i.complete?Promise.resolve():new Promise((resolve,reject)=>{i.onload=resolve;i.onerror=()=>reject(new Error('Una imagen no pudo cargarse'))}))]).then(()=>true)`)
    if(request.format==='pdf'&&record.info.kind==='markdown'){
     const cover=reportMetadataOf(frontMatterOf(record.text).frontMatter??'').get('portada')==='true'
@@ -173,7 +186,7 @@ async function writeExport(docs:Documents,id:string,request:ExportRequest,valida
     const footer='@page{@bottom-center{content:counter(page) " / " counter(pages);font:9px Arial,sans-serif;color:#555}}'+(cover?'@page:first{@bottom-center{content:none}}':'')
     await window.webContents.executeJavaScript(`(()=>{const style=document.createElement('style');style.textContent=${JSON.stringify(footer)};document.head.append(style);return true})()`)
    }
-   if(request.format==='pdf')data=await window.webContents.printToPDF({printBackground:true,preferCSSPageSize:!svg,pageSize:'A4',landscape:!!svg,...(record.info.kind==='markdown'?{displayHeaderFooter:false}:{})})
+   if(request.format==='pdf')data=await window.webContents.printToPDF({printBackground:true,generateDocumentOutline:true,generateTaggedPDF:true,preferCSSPageSize:!svg,pageSize:'A4',landscape:!!svg,...(record.info.kind==='markdown'?{displayHeaderFooter:false}:{})})
    else{if(!svg)throw new Error('PNG requiere un diagrama.');const png=await window.webContents.executeJavaScript(`(async()=>{const img=document.images[0];if(!img)throw new Error('Falta el diagrama');const source=new DOMParser().parseFromString(${JSON.stringify(svg)},'image/svg+xml').documentElement;const viewBox=(source.getAttribute('viewBox')||'').split(/[ ,]+/).map(Number);const w=viewBox.length===4?viewBox[2]:img.naturalWidth,h=viewBox.length===4?viewBox[3]:img.naturalHeight;const width=Math.ceil(w*2),height=Math.ceil(h*2);if(!Number.isFinite(width)||!Number.isFinite(height)||width<1||height<1||width>8192||height>8192||width*height>32000000)throw new Error('El PNG excede 8192 píxeles por lado o 32 megapíxeles. Exporta SVG.');const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const context=canvas.getContext('2d');${record.info.kind==='mermaid'?"context.fillStyle='#fff';context.fillRect(0,0,width,height);":''}context.drawImage(img,0,0,width,height);return canvas.toDataURL('image/png')})()`);data=Buffer.from(png.split(',')[1],'base64')}
 
   }finally{window.destroy()}

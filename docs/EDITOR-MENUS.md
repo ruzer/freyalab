@@ -47,9 +47,17 @@ Las flechas de los encabezados permiten plegar secciones sin cambiar el texto ni
 
 **Ver → Modo lectura** bloquea los cambios del documento activo sin convertirlo en una muestra. La marca del menú sigue a cada pestaña; ⌘/Ctrl+Mayús+R alterna el modo lectura. En Markdown y Mermaid muestra la vista previa a todo el ancho; al salir se recupera la vista de edición anterior.
 
-El aviso **Modo lectura. Los cambios están bloqueados.** incluye **Editar** para desbloquear el documento. Mientras está activo, puedes buscar, seleccionar y copiar, analizar un CSV, exportar e imprimir, o usar **Guardar como**. **Guardar** solo está disponible si ya había cambios pendientes antes de activar el modo. Los documentos que ya eran de solo lectura conservan su restricción y no ofrecen **Editar**.
+El aviso **Modo lectura. Los cambios están bloqueados.** incluye **Editar** para desbloquear el documento. Mientras está activo, puedes buscar, seleccionar y copiar, analizar un CSV, exportar o usar **Guardar como**. **Guardar** solo está disponible si ya había cambios pendientes antes de activar el modo. Los documentos que ya eran de solo lectura conservan su restricción y no ofrecen **Editar**.
 
 En **Ajustes → Archivos**, **Al abrir un archivo desde fuera de FreyaLab** permite elegir **Editar** o **Leer**. Solo afecta a la apertura desde el sistema; **Abrir…**, recientes, explorador, proyectos, arrastrar archivos y recuperación conservan la apertura editable.
+
+## Exportación PDF
+
+**Archivo → Exportar → Documento PDF** y el botón **Exportar** crean una copia del contenido actual de Markdown, Mermaid o texto plano, también en modo lectura y con cambios sin guardar. Exportar no guarda ni modifica el original. Texto plano ofrece solo PDF: conserva sus espacios y líneas con letra monoespaciada, y ajusta las líneas largas.
+
+El PDF y el HTML autónomo usan el `title` y el `lang` del encabezado YAML. Sin título, Markdown usa su primer título de nivel 1; después se usa el nombre del archivo sin extensión. Los PDF incluyen marcadores y etiquetas semánticas. Las imágenes y los diagramas altos se ajustan a la página; las tablas de nueve columnas o más usan un tamaño compacto al imprimir el HTML o generar el PDF. La vista previa mantiene su tamaño habitual.
+
+El diálogo **Imprimir** y la inserción de saltos de página pertenecen al segundo corte de PDF-1 y todavía no están disponibles.
 
 ## Barra de estado del editor de texto
 
