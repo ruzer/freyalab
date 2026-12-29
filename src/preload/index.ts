@@ -53,7 +53,7 @@ const api:FreyaAPI={
  sessionInitial:()=>invoke('session:initial'),sessionRestore:index=>invoke('session:restore',index),sessionReady:()=>invoke('session:ready'),sessionUpdate:view=>invoke('session:update',view),sessionFlush:()=>invoke('session:flush'),reopenClosed:()=>invoke('session:reopen'),
  language:()=>invoke('language'),setLanguage:preference=>invoke('setLanguage',preference),
  quickView:path=>invoke('quickView',path),promoteQuickView:(id,edit)=>invoke('promoteQuickView',id,edit),closeQuickView:()=>invoke('closeQuickView'),
- open:()=>invoke('open'),openPaths:paths=>invoke('openPaths',paths),newDocument:kind=>invoke('new',kind),folder:()=>invoke('folder'),tree:path=>invoke('tree',path),findFiles:(root,query)=>invoke('findFiles',root,query),cancelFileSearch:()=>invoke('cancelFileSearch'),listTags:root=>invoke('listTags',root),cancelTagList:()=>invoke('cancelTagList'),
+ open:()=>invoke('open'),openPaths:paths=>invoke('openPaths',paths),newDocument:kind=>invoke('new',kind),folder:()=>invoke('folder'),tree:path=>invoke('tree',path),findFiles:(root,query)=>invoke('findFiles',root,query),cancelFileSearch:()=>invoke('cancelFileSearch'),findContent:request=>invoke('findContent',request),cancelContentSearch:()=>invoke('cancelContentSearch'),listTags:root=>invoke('listTags',root),cancelTagList:()=>invoke('cancelTagList'),
  csvOpen:(path,view)=>invoke('csvOpen',path,view),csvView:(id,view,decision)=>invoke('csvView',id,view,decision),csvViewInfo:path=>invoke('csvViewInfo',path),
  documentShow:id=>invoke('documentShow',id),fileShow:path=>invoke('fileShow',path),
  setLocked:(id,locked)=>invoke('setLocked',id,locked),

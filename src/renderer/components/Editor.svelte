@@ -8,6 +8,8 @@
  import {searchKeymap,highlightSelectionMatches,openSearchPanel,gotoLine} from '@codemirror/search'
  import {csvTextDocument,csvLineEndings,csvTextRange,replaceCsvText,insertCsvText,editorText,editorTextChanged,editorLineEnding,convertLineEndings} from '../lib/csv-text-model'
  import {editorPosition} from '../lib/editor-status'
+ import {contentMatchSelection} from '../lib/content-search-navigation'
+ import type {ContentMatch} from '../../shared/content-search'
  import {csvColumnExtensions,type CsvColumnPosition} from '../lib/csv-column-colors'
  import EditorStatus from './EditorStatus.svelte'
  import {t,getUILanguage} from '../lib/i18n.svelte'
@@ -161,6 +163,12 @@
   if(!view||!Number.isSafeInteger(line)||line<1||line>view.state.doc.lines||isComposing())return false
   const position=view.state.doc.line(line).from
   view.dispatch({selection:EditorSelection.cursor(position),effects:EditorView.scrollIntoView(position,{y:'center'}),annotations:Transaction.addToHistory.of(false)});view.focus();return true
+ }
+ export function goToContentMatch(match:ContentMatch){
+  if(!view||isComposing())return false
+  const selection=contentMatchSelection(editorText(view.state),match)
+  if(!selection)return false
+  view.dispatch({selection:EditorSelection.range(selection.anchor,selection.head),effects:EditorView.scrollIntoView(selection.anchor,{y:'center'}),annotations:Transaction.addToHistory.of(false)});view.focus();return true
  }
  function clipboard(event:ClipboardEvent,cut=false){
   if(!view||!view.state.field(csvLineEndings,false)||!event.clipboardData)return false

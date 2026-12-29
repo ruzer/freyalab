@@ -43,6 +43,7 @@ import { operationRequest } from './operation-schema'
 import {viewRequest} from './large-view-schema'
 import {isTableDocument} from '../shared/types'
 import {textEncodings} from '../shared/csv-text'
+import {contentSearchRequestSchema} from '../shared/content-search'
 import type { Kind,TableEdit,TableOptions,TableExport,TableQuery,ExportRequest,TableRange,TableRangeEdit,TableTransformEdit } from '../shared/types'
 const here=dirname(fileURLToPath(import.meta.url))
 if(process.env.FREYALAB_USER_DATA)app.setPath('userData',resolve(process.env.FREYALAB_USER_DATA))
@@ -353,6 +354,8 @@ async function handle(operation:string,args:unknown[]){
  case'tree':return docs.tree(path.parse(a))
  case'findFiles':return docs.findFiles(path.parse(a),z.string().min(1).max(500).parse(b))
  case'cancelFileSearch':return docs.cancelFileSearch()
+ case'findContent':{const[request]=z.tuple([contentSearchRequestSchema]).parse(args);return docs.findContent(request)}
+ case'cancelContentSearch':{z.tuple([]).parse(args);return docs.cancelContentSearch()}
  case'listTags':return docs.listTags(path.parse(a))
  case'cancelTagList':return docs.cancelTagList()
  case'quickView':{const[target]=z.tuple([path]).parse(args),before=[...docs.records.keys()];const result=await docs.quickView(target);for(const key of before)if(!docs.records.has(key))analytics.forget(key);return result}

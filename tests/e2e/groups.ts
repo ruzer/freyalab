@@ -1,4 +1,4 @@
-export const shellFiles=['session-restore.spec.ts','quick-view.spec.ts','tabs-overflow.spec.ts','reading-mode.spec.ts','context-menus.spec.ts','context-menus-accessibility.spec.ts','context-object-actions.spec.ts','menu-alignment.spec.ts','app.spec.ts','icons.spec.ts','ui.spec.ts','ui-u0.spec.ts','i18n.spec.ts','commands.spec.ts','application-close.spec.ts','updates.spec.ts','mac-download.spec.ts','bootstrap-documents.spec.ts','project.spec.ts','project-source.spec.ts'] as const
+export const shellFiles=['content-search.spec.ts','session-restore.spec.ts','quick-view.spec.ts','tabs-overflow.spec.ts','reading-mode.spec.ts','context-menus.spec.ts','context-menus-accessibility.spec.ts','context-object-actions.spec.ts','menu-alignment.spec.ts','app.spec.ts','icons.spec.ts','ui.spec.ts','ui-u0.spec.ts','i18n.spec.ts','commands.spec.ts','application-close.spec.ts','updates.spec.ts','mac-download.spec.ts','bootstrap-documents.spec.ts','project.spec.ts','project-source.spec.ts'] as const
 
 export const mdFiles=[
  'pdf-export.spec.ts',
