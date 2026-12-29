@@ -254,6 +254,9 @@
  </dialog>
 {/if}
 <style>
+ :global(.markdown-body dl){margin:16px 0}
+ :global(.markdown-body dt){font-weight:600}
+ :global(.markdown-body dd){margin:4px 0 12px 32px}
  :global(.markdown-body .report-cover){padding:40px 24px;text-align:center;border-bottom:1px solid var(--border)}
  :global(.markdown-body .report-cover h1){font-size:32px}
  :global(.markdown-body .report-cover p){margin:12px 0}

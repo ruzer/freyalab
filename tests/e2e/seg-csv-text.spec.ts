@@ -21,7 +21,7 @@ test.beforeEach(async()=>{
 test.afterEach(async()=>{await closeElectron(app);await rm(folder,{recursive:true,force:true,maxRetries:5,retryDelay:200})})
 
 async function fromExplorer(view:'Tabla'|'Texto'){
- await page.getByRole('button',{name:'datos.csv',exact:true}).click({button:'right'})
+ await page.getByRole('treeitem',{name:'datos.csv',exact:true}).click({button:'right'})
  await page.getByRole('menu',{name:'Abrir CSV',exact:true}).getByRole('menuitem',{name:view==='Tabla'?'Abrir como tabla':'Abrir como texto',exact:true}).click()
 }
 

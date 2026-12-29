@@ -1,3 +1,5 @@
+import {reportMetadataOf} from '../renderer/lib/report-metadata'
+import remarkExtended,{extendedContext,resolveExtended,remarkExtendedBlocks} from '../renderer/lib/remark-mdr2'
 import {unified} from 'unified'
 import {win32} from 'node:path'
 import remarkParse from 'remark-parse'
@@ -37,7 +39,8 @@ function reportSource(source:string){
  const{body,frontMatter}=frontMatterOf(source),input=body.charCodeAt(0)===0xfeff?body.slice(1):body,numbering=numberingFor(frontMatter)
  numbering.changes=[]
  const citations:CitationContext={enabled:!!bibliographyPath(frontMatter),groups:[],targets:new Map(),warnings:[]}
- const parser=unified().use(remarkParse).use(remarkGfm).use(remarkMath).use(remarkDetails).use(remarkCompatibleHtml,{language:numbering.language}).use(remarkNumbering,numbering).use(remarkCitations,citations)
+ const extended=extendedContext()
+ const parser=unified().use(remarkParse).use(remarkGfm).use(remarkMath).use(remarkDetails).use(remarkExtendedBlocks,extended).use(remarkCompatibleHtml,{language:numbering.language}).use(remarkNumbering,numbering).use(remarkCitations,citations).use(remarkExtended,extended)
  const tree=parser.runSync(parser.parse(input),{value:input}) as Node,diagrams:Node[]=[]
  function visit(node:Node){if(node.type==='code'&&node.lang==='mermaid')diagrams.push(node);for(const child of node.children??[])visit(child)}
  visit(tree)
@@ -45,14 +48,19 @@ function reportSource(source:string){
   if(citation.from===undefined||citation.to===undefined)throw new Error(t('report.invalidPositions'))
   numbering.changes.push({from:citation.from,to:citation.to,insert:`[${citation.raw}]{#freya-export-${citation.id} .freya-export-citation}`})
  }
- return{input,tree,changes:numbering.changes,diagrams,citations:citations.groups}
+ return{input,tree,extended,changes:numbering.changes,diagrams,citations:citations.groups}
 }
 // El YAML ya se apartó: una frontera inicial del cuerpo no es un segundo metadato.
 function pandocBody(body:string){return /^---[ \t]*\r?\n/.test(body)?'\n'+body:body}
 export function reportCitationGroups(source:string){return reportSource(source).citations}
 export function citationMarkdown(source:string):string {const report=reportSource(source);return pandocBody(applyChanges(report.input,report.changes))}
-export async function prepareReportMarkdown(source:string,resources:{image:(url:string)=>Promise<string|null>;diagrams:string[]}):Promise<string>{
- const{input,tree,changes:resolved,diagrams,citations}=reportSource(source)
+export async function prepareReport(source:string,resources:{image:(url:string)=>Promise<string|null>;diagrams:string[]}):Promise<{markdown:string;toc:boolean}>{
+ const{input,tree,extended,changes:resolved,diagrams,citations}=reportSource(source)
+ await resolveExtended(extended)
+ if(extended.toc)resolved.push({...extended.toc,insert:''})
+ for(const definition of extended.definitions){
+  if(!definition.term)resolved.push({from:definition.from,to:definition.to,insert:':   '})
+ }
  const references=[...resolved],scripts:{from:number;to:number;kind:Script}[]=[],citationPositions=new Map(citations.map(citation=>[citation.from,citation]))
  function translate(node:Node,script?:Script){
   const from=node.position?.start.offset,to=node.position?.end.offset
@@ -66,6 +74,18 @@ export async function prepareReportMarkdown(source:string,resources:{image:(url:
     scripts.push({from:node.data.openEnd,to:node.data.closeStart,kind:script})
    }
   }
+  if(node.type==='text'&&!script&&!node.data?.compatibleHtmlDiscard&&from!==undefined&&to!==undefined){
+   const raw=input.slice(from,to)
+   for(const match of raw.matchAll(/(?:^|\r?\n)[ \t]*(:)[ \t]+/g)){
+    const position=from+match.index+match[0].indexOf(':')
+    if(!extended.definitions.some(definition=>!definition.term&&definition.from===position))resolved.push({from:position,to:position+1,insert:'&#58;'})
+   }
+   for(const match of raw.matchAll(/\^/g)){
+    let slashes=0;for(let index=match.index-1;index>=0&&raw[index]==='\\';index--)slashes++
+    if(!slashes||slashes%2===0)resolved.push({from:from+match.index,to:from+match.index+1,insert:'&#94;'})
+   }
+  }
+  if(node.type==='text'&&!script&&from!==undefined&&to!==undefined){const emoji=extended.emojis.find(candidate=>candidate.node===node);if(emoji?.node.data?.emojiValue)resolved.push({from,to,insert:emoji.node.data.emojiValue})}
   if(node.type==='delete'&&from!==undefined&&to!==undefined&&input[from]==='~'&&input[from+1]!=='~')resolved.push({from,to:from+1,insert:'~~'},{from:to-1,to,insert:'~~'})
   if(node.type==='image'&&from!==undefined&&to!==undefined&&/^<img\b/i.test(input.slice(from,to))){
    const alt=(node.data?.numberedLabel?`${node.data.numberedLabel}. `:'')+(node.alt??'').replace(/[\\[\]]/g,'\\$&').replace(/[\r\n]/g,' '),url=(node.url??'').replace(/[<>\r\n]/g,encodeURIComponent)
@@ -122,5 +142,8 @@ export async function prepareReportMarkdown(source:string,resources:{image:(url:
   changes.push({...reference,insert:image})
  }
  result=applyChanges(result,changes)
- return pandocBody(result)
+ const headings=(node:Node):boolean=>node.type==='footnoteDefinition'?false:node.type==='heading'||!!node.children?.some(headings)
+ return{markdown:pandocBody(result),toc:(!!extended.toc||reportMetadataOf(frontMatterOf(source).frontMatter??'').get('toc')==='true')&&headings(tree)}
 }
+
+export async function prepareReportMarkdown(source:string,resources:{image:(url:string)=>Promise<string|null>;diagrams:string[]}):Promise<string>{return(await prepareReport(source,resources)).markdown}

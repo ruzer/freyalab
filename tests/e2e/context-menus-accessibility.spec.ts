@@ -38,7 +38,7 @@ test.beforeEach(async({},info)=>{
  await expect(page.locator('html')).toHaveAttribute('lang',variant.locale)
  await page.evaluate(async()=>{await document.fonts.ready})
  await page.locator('.toolbar-left').getByRole('button',{name:label('dialog.folder.title'),exact:true}).press('Enter')
- await expect(page.locator('.tree-scroll').getByRole('button',{name:'encuesta.csv',exact:true})).toBeVisible()
+ await expect(page.locator('.tree-scroll').getByRole('treeitem',{name:'encuesta.csv',exact:true})).toBeVisible()
  await page.evaluate(path=>window.freya.openPaths([path]),csv)
  await expect(page.locator('.csv-scroll[role="grid"]')).toHaveAttribute('aria-rowcount','3')
  await expect(page.locator('.csv-cell[data-row="0"][data-column="1"]')).toHaveText('12.50')
@@ -158,9 +158,9 @@ for(const locale of ['es','en-XA'] as const)for(const theme of ['light','dark'] 
   const tab=page.getByRole('tab',{name:'encuesta.csv',exact:true})
   await captureFamily(info,'tab',tab,['encuesta.csv',label('context.close'),'|',label('project.showFolder')],referenceHeight,measurements)
 
-  const file=page.locator('.tree-scroll').getByRole('button',{name:'encuesta.csv',exact:true})
+  const file=page.locator('.tree-scroll').getByRole('treeitem',{name:'encuesta.csv',exact:true})
   // captureFamily espera la disponibilidad de Texto antes de recorrer cada apertura.
-  await captureFamily(info,'files',file,['encuesta.csv',label('csvText.openTable'),label('csvText.openText'),'|',label('project.showFolder')],referenceHeight,measurements)
+  await captureFamily(info,'files',file,['encuesta.csv',label('quickView.menu'),label('quickView.edit'),label('csvText.openTable'),label('csvText.openText'),'|',label('project.showFolder')],referenceHeight,measurements)
 
   // El fixture real sin BOM se abre pendiente de codificación, por tanto de solo lectura.
   await page.evaluate(path=>window.freya.openPaths([path]),readonlyPath)

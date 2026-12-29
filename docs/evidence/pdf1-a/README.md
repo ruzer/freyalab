@@ -1,0 +1,38 @@
+# PDF-1 · Corte A
+
+Refs #252. Evidencia local en macOS 27.0.1 arm64, Node 24.22.1 y Electron 44.9.2. Baseline `9fb0620e6f5bf24d03929e7a6ff21ad28ca9e974` en un worktree separado; producto integrado medido `b28c59c8859db3b322f967c854a8a445501028be` (PDF-1, MDR-2 y FMT-1). Los PDF completos, lecturas pdfjs, trazas y logs permanecen fuera del repositorio en `/private/tmp/freyalab-cola/pdf1-a`.
+
+El cierre final incorpora `128ebcee` de FMT-1 y `bb723fa7` de MDR-2 por merges normales; solo añaden pruebas/documentación al producto medido. El árbol Git de `src` permanece `54d6a63e57d282dbe01d3be828a75ad24399069b`. Los comandos de cierre local son `npm run check`, `npm test` completo y `npm run build`.
+
+## Páginas del PDF real
+
+PNG de páginas completas, renderizadas con `pdftoppm -scale-to 1280 -png`; no son capturas de la vista previa. Imagen sintética de 400×1800 con 18 bloques, Mermaid de 14 pasos y tabla de 14 columnas con datos `Valor01` a `Valor14`.
+
+| Caso | Antes | Después |
+| --- | --- | --- |
+| Imagen alta | [1](antes-imagen-1.png), [2](antes-imagen-2.png), [3](antes-imagen-3.png) | [1](despues-imagen.png) |
+| Mermaid en Markdown | [1](antes-diagrama-1.png), [2](antes-diagrama-2.png) | [1](despues-diagrama.png) |
+| Tabla ancha | [1](antes-tabla-1.png) | [1](despues-tabla.png) |
+
+El baseline falla las cuatro comprobaciones de geometría: imagen 3 páginas, diagrama Markdown 2, Mermaid individual 2 y datos de tabla partidos. La salida nueva conserva cada caso completo en una página; algunas cabeceras de tabla se ajustan en dos líneas, como permite la historia.
+
+## Medida local
+
+Una muestra por versión del mismo Markdown sintético de exactamente 1.000.000 bytes, sin recursos remotos; 399 páginas en ambos. Se mide desde el clic PDF hasta el fin de la operación y la publicación del archivo, con la vista previa ya preparada. No es una media ni un límite de velocidad para CI.
+
+| Medida | Baseline | Integración PDF-1/MDR-2/FMT-1 |
+| --- | ---: | ---: |
+| Tamaño PDF | 464.061 bytes | 1.409.800 bytes |
+| Tiempo | 1,200 s | 1,504 s |
+
+La diferencia es +945.739 bytes y +0,305 s. El informe de regresión de diez páginas pasa de 69.833 a 131.340 bytes (+61.507); ninguna muestra de tamaño normal crece más de 1 MB. Estas muestras no son el documento histórico de 520 páginas de la historia.
+
+## Comprobaciones y límites
+
+E2E locales: 11/11 en `integrated-core.log` (24,8 s: nueve casos nuevos y dos consumidores de título), más 4/4 en `legacy-consumers.log` (11,2 s: informes, índices, plegables anidados y Mermaid/PNG/PDF/tema), sin reintentos. Los rojos funcionales y sus verdes permanecen en el directorio externo indicado; los ajustes iniciales del lector de pruebas (espacios SVG, Map de pdfjs y equivalencia CJK) no se cuentan como fallos de producto.
+
+`tests/e2e/pdf-export.spec.ts` lee los PDF reales: contenido completo, título/idioma, marcadores, etiquetas semánticas, TXT literal monoespaciado con líneas largas, portada sin pie, índice, pies, cabeceras repetidas, código repartido, notas, alfabetos, plegables abiertos y misma geometría en claro/oscuro/lectura. El HTML autónomo comprueba título escapado, idioma y tamaño/padding de tabla al imprimir. Las unitarias cubren prioridad de título, escape, formatos TXT y cambios de fuente durante la conversión.
+
+**Precondición heredada incumplida:** tanto el baseline como la salida nueva eliminan `href` HTTPS mediante `cleanExportMarkup`; conservan su texto, pero no se acreditan enlaces externos clicables. Sí se comprobaron los cuatro destinos internos del índice y las notas. No se amplió la política de saneamiento.
+
+La impresión y el salto de página pertenecen al corte B; su preflight nativo en tres sistemas sigue pendiente. Esta evidencia local no acredita CI, paquete, instalador ni impresión física.

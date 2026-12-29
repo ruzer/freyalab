@@ -1,5 +1,7 @@
 <script lang="ts">
  import {onMount} from 'svelte'
+ import type {ApplicationShortcut} from '../../shared/application'
+ import {markdownApplicationKeys} from '../lib/markdown-application-keys'
  import {EditorState,EditorSelection,Compartment,Transaction} from '@codemirror/state'
  import {EditorView,keymap,lineNumbers,highlightActiveLine,drawSelection,scrollPastEnd,highlightWhitespace} from '@codemirror/view'
  import {defaultKeymap,history,historyKeymap,undo,redo,isolateHistory} from '@codemirror/commands'
@@ -8,7 +10,7 @@
  import {editorPosition} from '../lib/editor-status'
  import {csvColumnExtensions,type CsvColumnPosition} from '../lib/csv-column-colors'
  import EditorStatus from './EditorStatus.svelte'
- import {t} from '../lib/i18n.svelte'
+ import {t,getUILanguage} from '../lib/i18n.svelte'
  import {syntaxHighlighting,defaultHighlightStyle,syntaxTree,syntaxTreeAvailable,forceParsing} from '@codemirror/language'
  import {editorHeadings,type EditorHeading} from '../lib/outline'
  import {markdownDiagramBlocks,type DiagramBlock} from '../lib/diagram-diagnostics'
@@ -20,13 +22,15 @@
  import {markdownFormatChange} from '../lib/markdown-editing'
  import {editorEditingExtensions,editorIndentation} from '../lib/editor-editing'
  import type {Settings} from '../../shared/settings'
- let {text='',readonly=false,kind='markdown',label='Editor de texto',showStatus=true,wrapLines=true,showWhitespace=false,csvDelimiter=',',csvHeader=true,csvColors=true,editing,onchange,onscroll,onformatstate,onselection,onimage,session,ontransactions,outlineEnabled=false,onoutline,oncurrentline,onblocks}: {onblocks?:(blocks:DiagramBlock[],source:string,complete:boolean)=>void;outlineEnabled?:boolean;onoutline?:(headings:EditorHeading[],source:string)=>void;oncurrentline?:(from:number)=>void;session?:MarkdownSession;ontransactions?:(transactions:readonly Transaction[])=>void;text:string;label?:string;readonly?:boolean;kind?:string;showStatus?:boolean;wrapLines?:boolean;showWhitespace?:boolean;csvDelimiter?:string;csvHeader?:boolean;csvColors?:boolean;editing?:Settings['editor'];onchange:(text:string)=>void;onscroll?:(ratio:number)=>void;onformatstate?:(state:ReturnType<typeof lineFormatState>)=>void;onselection?:(selection:TextSelection|null)=>void;onimage?:(file:File,selection:TextSelection,source:string)=>void}=$props()
+ let {commands=[],oncommand,text='',readonly=false,kind='markdown',label='Editor de texto',showStatus=true,wrapLines=true,showWhitespace=false,csvDelimiter=',',csvHeader=true,csvColors=true,editing,onchange,onscroll,onformatstate,onselection,onimage,session,ontransactions,outlineEnabled=false,onoutline,oncurrentline,onblocks}: {commands?:readonly ApplicationShortcut[];oncommand?:(id:string)=>void;onblocks?:(blocks:DiagramBlock[],source:string,complete:boolean)=>void;outlineEnabled?:boolean;onoutline?:(headings:EditorHeading[],source:string)=>void;oncurrentline?:(from:number)=>void;session?:MarkdownSession;ontransactions?:(transactions:readonly Transaction[])=>void;text:string;label?:string;readonly?:boolean;kind?:string;showStatus?:boolean;wrapLines?:boolean;showWhitespace?:boolean;csvDelimiter?:string;csvHeader?:boolean;csvColors?:boolean;editing?:Settings['editor'];onchange:(text:string)=>void;onscroll?:(ratio:number)=>void;onformatstate?:(state:ReturnType<typeof lineFormatState>)=>void;onselection?:(selection:TextSelection|null)=>void;onimage?:(file:File,selection:TextSelection,source:string)=>void}=$props()
  let host:HTMLDivElement
  let view:EditorView|undefined
  let mountedSession:MarkdownSession|undefined
  let applying=false
  let plainPaste=false,diagnosticSummary=$state(''),generalDiagramError=$state(false)
  const permission=new Compartment()
+ const applicationKeys=new Compartment()
+ function applicationKeymap(){return keymap.of(kind==='markdown'?markdownApplicationKeys(commands).map(binding=>({key:binding.key,run:()=>{if(!readonly&&!isComposing())oncommand?.(binding.id);return true}})):[])}
  const accessibility=new Compartment()
  const textDisplay=new Compartment()
  const indentation=new Compartment()
@@ -109,21 +113,22 @@
    if(inside&&current.name==='Emphasis')active.italic=true
    if(inside&&current.name==='InlineCode')active.inline=true
    if(current.name==='FencedCode'||current.name==='CodeBlock'){fenced=true;fenceStartsHere=current.from>=line.from&&current.from<=line.to}
-   if(/^ATXHeading[1-3]$/.test(current.name))active.block=`heading${current.name.at(-1)}` as typeof active.block
+   if(/^ATXHeading[1-6]$/.test(current.name))active.block=`heading${current.name.at(-1)}` as typeof active.block
   }
   // Cuatro tildes también forman una cerca: su centro conserva el tachado vacío recién insertado.
   if(fenced)Object.assign(active,{bold:false,italic:false,strike:fenceStartsHere&&active.strike&&/^ {0,3}~~~~[ \t]*$/.test(line.text),inline:false,block:'paragraph'})
   const signature=JSON.stringify(active)
   if(signature!==lastFormat){lastFormat=signature;onformatstate(active)}
  }
+ export function imageSelection(){if(!view||kind!=='markdown'||readonly||isComposing())return;const {from,to}=view.state.selection.main;return{selection:{from,to},source:editorText(view.state)}}
  export function format(action:MarkdownAction,language:CodeLanguage='text'){
   if(!view||kind!=='markdown'||readonly||view.state.readOnly||view.composing||view.compositionStarted)return
   const now=action==='date'||action==='datetime'?new Date():undefined
-  const result=markdownCommands[action](view.state.doc.toString(),view.state.selection.main,language,now)
+  const result=markdownCommands[action](view.state.doc.toString(),view.state.selection.main,language,now,getUILanguage())
   view.dispatch({...markdownFormatChange(view.state,result),annotations:isolateHistory.of('full'),scrollIntoView:true,userEvent:'input'})
   view.focus()
  }
- function shortcut(action:MarkdownAction){return()=>{if(kind!=='markdown'||!view)return false;if(!view.composing&&!view.compositionStarted)format(action);return true}}
+
  export function undoEdit(){if(view) undo(view)}
  export function redoEdit(){if(view) redo(view)}
  export function insertText(value:string){
@@ -173,7 +178,7 @@
   const sessionAtMount=session,dispatch=ontransactions;mountedSession=sessionAtMount
   const textDocument=!sessionAtMount&&['markdown','text','mermaid','csv-text'].includes(kind)?csvTextDocument(text):undefined
   // Los números van antes del control de plegado para dejarlo fuera del separador lateral.
-  const extensions=[...(textDocument?.extensions??[]),textDisplay.of(displayExtensions(wrapLines,showWhitespace)),...(kind==='csv-text'?[csvDisplay.of(csvExtensions(csvDelimiter,csvHeader,csvColors))]:[]),indentation.of(editorIndentation(editing)),accessibility.of(EditorView.contentAttributes.of({'aria-label':label,tabindex:'0'})),lineNumbers(),editorEditingExtensions(kind),(['markdown','mermaid'].includes(kind)?diagramMarkExtensions:[]),outlinePadding.of(outlineEnabled?[scrollPastEnd(),EditorView.theme({'.cm-scroller':{paddingBottom:'1lh'}})]:[]),highlightActiveLine(),drawSelection(),...(!sessionAtMount?[history()]:[]),highlightSelectionMatches(),keymap.of([{key:'Mod-b',run:shortcut('bold')},{key:'Mod-i',run:shortcut('italic')},{key:'Mod-Shift-x',run:shortcut('strike')},...(['paragraph','heading1','heading2','heading3'] as const).map((action,index)=>({key:`Mod-Alt-${index}`,run:shortcut(action)})),...defaultKeymap,...historyKeymap,...searchKeymap]),syntaxHighlighting(defaultHighlightStyle),permission.of([EditorState.readOnly.of(readonly),EditorView.editable.of(!readonly)]),EditorView.theme({
+  const extensions=[...(textDocument?.extensions??[]),textDisplay.of(displayExtensions(wrapLines,showWhitespace)),...(kind==='csv-text'?[csvDisplay.of(csvExtensions(csvDelimiter,csvHeader,csvColors))]:[]),indentation.of(editorIndentation(editing)),accessibility.of(EditorView.contentAttributes.of({'aria-label':label,tabindex:'0'})),lineNumbers(),editorEditingExtensions(kind),(['markdown','mermaid'].includes(kind)?diagramMarkExtensions:[]),outlinePadding.of(outlineEnabled?[scrollPastEnd(),EditorView.theme({'.cm-scroller':{paddingBottom:'1lh'}})]:[]),highlightActiveLine(),drawSelection(),...(!sessionAtMount?[history()]:[]),highlightSelectionMatches(),applicationKeys.of(applicationKeymap()),keymap.of([...defaultKeymap,...historyKeymap,...searchKeymap]),syntaxHighlighting(defaultHighlightStyle),permission.of([EditorState.readOnly.of(readonly),EditorView.editable.of(!readonly)]),EditorView.theme({
    '&':{height:'100%',fontSize:'13px'},
    '.cm-scroller':{fontFamily:'"JetBrains Mono", monospace',lineHeight:'1.8'},
    '.cm-content':{padding:'20px 0'},
@@ -203,6 +208,7 @@
   publishFormat(view.state);publishSelection(view.state);publishStatus(view.state);publishOutline();publishVisibleLine()
   return()=>{cancelOutline();window.removeEventListener('freya-paste-plain',plain);if(sessionAtMount){sessionAtMount.receive=undefined;dispatch?.([sessionAtMount.state.update({effects:sessionAtMount.ui.reconfigure([])})])}view?.destroy();view=undefined}
  })
+ $effect(()=>{commands;if(view)view.dispatch({effects:applicationKeys.reconfigure(applicationKeymap())})})
  $effect(()=>{const enabled=outlineEnabled;cancelOutline();lastOutlineTree=undefined;lastOutlineDoc=undefined;lastVisibleLine=-1;if(view)view.dispatch({effects:outlinePadding.reconfigure(enabled?[scrollPastEnd(),EditorView.theme({'.cm-scroller':{paddingBottom:'1lh'}})]:[])});publishOutline();if(enabled)publishVisibleLine()})
  $effect(()=>{const name=label;if(view)view.dispatch({effects:accessibility.reconfigure(EditorView.contentAttributes.of({'aria-label':name,tabindex:'0'}))})})
  $effect(()=>{const locked=readonly;if(view)view.dispatch({effects:permission.reconfigure([EditorState.readOnly.of(locked),EditorView.editable.of(!locked)])})})
