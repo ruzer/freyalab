@@ -18,4 +18,8 @@ La tanda de compatibilidad ejecutó `playwright test tests/e2e/selection-statist
 
 Comprobación final local del corte: `npm run check` volvió a dar 0 errores/0 avisos; `vitest run tests/table-selection-statistics.test.ts tests/selection-summary.test.ts tests/table-range.test.ts tests/column-analysis.test.ts` dio 58 aprobadas en cuatro archivos, 911 ms. Un primer intento no arrancó por permisos de escritura en la caché de Vite; se repitió con el acceso habitual a esa caché, sin cambiar las pruebas.
 
-Pendiente al escribir esta evidencia: incorporación final de SES/BUS, CI de este corte, Windows/Linux, lector de pantalla y validación integral de `codex/cola`. Las mediciones locales no acreditan esas comprobaciones. El corte B/C sigue separado.
+La integración final incorpora SES `e8edc610` y BUS `6822c880` mediante merges normales. Conserva las posiciones de sesión, el formato numérico, los carriles independientes de estadísticas y el rango de dos o más celdas tras editar. El único conflicto del último merge conserva tanto la invalidación de resúmenes anteriores como el cierre de la navegación pendiente.
+
+En `43685ed3`, tipos 0/0, build, 58 unitarias de cuatro archivos y 11/11 E2E A/Estadísticas (17,7 s) aprobaron. Tras incorporar la corrección de navegación CSV: tipos 0/0, build, 31 unitarias afectadas en tres archivos y cinco E2E BUS E/K/L/M (10,4 s, sin reintentos) aprobaron. Los cinco cubren CSV multilínea, NFC, NFD, comillas serializadas y vista indexada. No son una nueva suite de dieciséis: se reutilizan los once A; el motor y el coordinador de selección permanecen idénticos. Logs `28` a `35` en `/private/tmp/freyalab-cola/cel1-a/`.
+
+Pendientes: CI de este corte, Windows/Linux, lector de pantalla y validación integral de `codex/cola`. El bloqueo heredado de cobertura CJK en PDF Ubuntu sigue documentado en PDF-1 A y no se califica aquí. El corte B/C y sus mediciones siguen separados.
