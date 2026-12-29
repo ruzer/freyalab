@@ -68,6 +68,7 @@
     <fieldset disabled={busy||settings.readonly}>
      <label>{t('settings.files.systemOpen')}<select aria-label={t('settings.files.systemOpen')} aria-describedby="settings-files-system-open-help" value={settings.values.abrirDesdeSistema} onchange={event=>save({abrirDesdeSistema:event.currentTarget.value as Settings['abrirDesdeSistema']})}><option value="editar">{t('settings.files.systemEdit')}</option><option value="leer">{t('settings.files.systemRead')}</option></select></label>
      <p id="settings-files-system-open-help">{t('settings.files.systemOpenHelp')}</p>
+     <label>{t('settings.files.searchBy')}<select aria-label={t('settings.files.searchBy')} value={settings.values.barraLateral.busqueda} onchange={event=>save({barraLateral:{busqueda:event.currentTarget.value as Settings['barraLateral']['busqueda']}})}><option value="nombre">{t('contentSearch.name')}</option><option value="contenido">{t('contentSearch.content')}</option></select></label>
     </fieldset>
     <p>{t('settings.recents.help')}</p>
     <button {...controlHint(busy?'busy':null)} disabled={busy} onclick={()=>run(onclearrecents,'settings.recentsCleared')}>{t('settings.clearRecents')}</button>

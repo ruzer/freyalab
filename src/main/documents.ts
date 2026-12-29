@@ -1,6 +1,6 @@
 import { app, dialog, BrowserWindow } from 'electron'
 import { readFile, open as openFile, mkdir, readdir, unlink, stat, lstat, realpath } from 'node:fs/promises'
-import { basename, dirname, extname, join, resolve } from 'node:path'
+import { basename, dirname, extname, join, resolve, relative } from 'node:path'
 import { randomUUID, createHash } from 'node:crypto'
 import {constants} from 'node:fs'
 import {frontMatterOf,parseTags,normalizeTag} from '../shared/front-matter'
@@ -567,7 +567,7 @@ export class Documents {
        text=decoded.text
       }
       if(text.includes('\0'))throw new Error()
-      const result:ContentSearchFile={path:canonical,name:entry.name,kind:extensions[extname(entry.name).toLowerCase()],matches:[]},delta:typeof result.matches=[];partial=result
+      const result:ContentSearchFile={path:canonical,name:entry.name,relativePath:relative(root,canonical),kind:extensions[extname(entry.name).toLowerCase()],matches:[]},delta:typeof result.matches=[];partial=result
       for await(const match of contentMatches(text,request.query,request.exact,{limit:CONTENT_SEARCH_MATCHES-total,check:currentRecord})){
        currentRecord();if(!result.matches.length)files.push(result)
        result.matches.push(match);delta.push(match);total++

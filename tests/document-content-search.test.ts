@@ -30,6 +30,10 @@ beforeEach(async()=>{
  Object.assign(io,{reads:0,handles:0,closed:0,fail:new Set<string>(),failDirectories:new Set<string>(),serialized:Buffer.from(''),tableCalls:[],onRead:undefined});events=[];onEvent=undefined;docs=new Documents(event=>{events.push(event);onEvent?.(event)});docs.roots.add(root)
 })
 afterEach(async()=>{for(const release of releases.splice(0))release();docs.records.clear();await docs.shutdown();vi.restoreAllMocks();await rm(io.folder,{recursive:true,force:true});vi.unstubAllEnvs()})
+it('BUS-1: la ruta visible es relativa a la raíz canónica aunque la solicitud use otra forma',async()=>{
+ const path=await file('sub/alfa.md','unicornio'),result=await docs.findContent({...request('unicornio'),root:root+'/.'})
+ expect(result.files[0]).toMatchObject({path,relativePath:join('sub','alfa.md')})
+})
 it('BUS-1: usa scanFiles para todos los formatos y publica el primer resultado antes de terminar',async()=>{
  await file('alfa.md','El unicornio está aquí.');await file('sub/beta.txt','Unicornio');await file('diagrama.mmd','flowchart LR\n A[unicornio]');await file('datos.csv','a,b\n1,"unicornio\ndentro"');await file('datos.tsv','a\tb\n1\tunicornio');await file('.oculto.md','unicornio');await file('node_modules/oculto.md','unicornio');await file('binario.exe','unicornio')
  const result=await docs.findContent(request('unicornio'))
