@@ -33,3 +33,11 @@ Capturas de la app construida, 1280×720; los menús nativos se capturaron aisla
 | Ayuda · Markdown | [captura](help-markdown-light-1280x720.png) | [captura](help-markdown-dark-1280x720.png) |
 
 Pendiente: CI del head final en las tres plataformas, suite E2E completa al cerrar `codex/cola`, teclado físico español y AltGr en Windows/Linux, lector de pantalla y una nueva sesión IME real. El acelerador nativo de Lectura se comprobó como contrato y mediante clic del menú; CDP y `sendInputEvent` no activaron el acelerador del sistema en el autómata de macOS y **no acreditan su pulsación física**. No se modificó el producto para adaptar esa frontera. No se calificaron el paquete, instaladores ni una publicación en este corte.
+
+## Corrección de consumidores de CI · PR #271
+
+Los tres trabajos fallidos de [52427189721](https://github.com/ruzer/freyalab/actions/runs/52427189721), sobre `128ebcee`, se explican por dos expectativas anteriores a FMT-1: APP-01 comparaba la tecla anunciada con un acelerador nativo ausente sin Markdown; SIM-1h omitía los submenús Formato e Insertar. El fallo del paquete Ubuntu repite APP-01. La reproducción local dio **2/2 fallos** antes del ajuste.
+
+Se conserva el bucle de todos los comandos y se comprueban su disponibilidad, el contexto inicial sin registro nativo y la equivalencia del catálogo al activar Markdown. La estructura exacta del menú contextual incorpora ambos submenús; conserva geometría, teclado, foco, motivos y bytes originales. Cambian únicamente esos dos specs y este registro.
+
+`npx playwright test tests/e2e/commands.spec.ts tests/e2e/context-menus-accessibility.spec.ts tests/e2e/markdown-format-menu.spec.ts --workers=1 --retries=0 -g 'APP-01: menú cambia|SIM-1h cinco menús|FMT1'`: **31/31 aprobadas en 53,7 s**, incluidas las ocho variantes de accesibilidad y las 22 de FMT-1. Tras añadir la espera por el estado habilitado real, APP-01 se repitió: **1/1 aprobada en 2,9 s**. La nueva CI sigue pendiente; las pruebas locales se ejecutaron en macOS Apple silicon. Los registros completos están fuera del repositorio, con prefijo `pr271-`.

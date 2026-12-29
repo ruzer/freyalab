@@ -148,7 +148,7 @@ for(const locale of ['es','en-XA'] as const)for(const theme of ['light','dark'] 
 
   await page.evaluate(path=>window.freya.openPaths([path]),markdown)
   const editor=page.locator('.cm-content');await expect(editor).toHaveText('Hola mundo');await editor.focus();await editor.press('ControlOrMeta+Home')
-  await captureFamily(info,'markdown',editor,[...['cut','copy','paste','pastePlain'].map(id=>label('menu.edit.'+id)),'|',label('menu.edit.selectAll')],referenceHeight,measurements)
+  await captureFamily(info,'markdown',editor,[...['cut','copy','paste','pastePlain'].map(id=>label('menu.edit.'+id)),'|',label('menu.edit.selectAll'),'|',label('menu.format'),label('menu.insert')],referenceHeight,measurements)
   await editor.focus();await editor.press('ControlOrMeta+Home');await editor.press('Shift+F10');const text=rootMenu();await expect(text).toBeVisible()
   await disabledWithReason(text.getByRole('menuitem',{name:label('menu.edit.cut'),exact:true}),'selection')
   await disabledWithReason(text.getByRole('menuitem',{name:label('menu.edit.copy'),exact:true}),'selection')
