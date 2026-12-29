@@ -55,3 +55,11 @@ Antes del ajuste se añadió una aserción del evento DOM real: **1/1 falló**, 
 `npx playwright test tests/e2e/markdown-format-menu.spec.ts --workers=1 --retries=0 --grep-invert '@perf|@solo'`: **22/22 aprobadas en 24,9 s**, sin reintentos. Los registros `windows-event-red.log`, `windows-event-green.log`, las matrices Windows/macOS/Linux del despachador y el artefacto remoto están fuera del repositorio. La siguiente CI de Windows debe confirmar la corrección en ese sistema; el evento remoto original no se presenta como observado.
 
 La tanda ampliada integrada previa al último ajuste dio **154 aprobadas, 2 fallidas y 1 omitida**, sin reintentos: los consumidores FMT corregidos aprobaron; los dos fallos de ventana/arranque en accesibilidad todavía no tienen una causa demostrada. No se declara verde esa tanda ni la CI a partir del resultado de estos 22 casos.
+
+## Escape del submenú y de la raíz
+
+La matriz consumidora posterior de SES detectó cuatro fallos a 1440×900: la comprobación antigua esperaba cero menús al pulsar Escape aunque el hijo Formato estaba abierto. La traza Chromium confirma Formato expandido después de la captura y, tras Escape, hijo cerrado, padre conservado y Formato contraído. No se observó una reapertura del menú ni se atribuye este síntoma a los dos incidentes anteriores de ventana/arranque.
+
+Se reprodujo **1/1 fallo** abriendo y enfocando explícitamente el hijo antes de la expectativa antigua. La prueba ahora acredita ambos niveles: Escape del hijo deja un padre y devuelve el foco a Formato; Escape dirigido a la raíz deja cero menús y devuelve el foco al origen. Se conservan estructura exacta, geometría y toda la navegación de los cinco menús.
+
+`npx playwright test tests/e2e/context-menus-accessibility.spec.ts --workers=1 --retries=0 --max-failures=0`: **8/8 aprobadas en 28,6 s**, incluidos los cuatro casos de 1440×900, español/en-XA y claro/oscuro. `npm run check`: 0 errores y 0 avisos. No cambia el producto, el número de casos, sus plazos ni los reintentos. Rojo y verde completos en `fmt1/context-root-child-*.log`, fuera del repositorio; la CI del nuevo head sigue pendiente.
