@@ -61,7 +61,7 @@ test('SIM-1h texto Markdown tiene edición contextual y no usa el menú de cuadr
  await page.evaluate(path=>window.freya.openPaths([path]),markdown)
  const editor=page.locator('.cm-editor .cm-content');await expect(editor).toHaveText('Hola mundo');await editor.click({button:'right'})
  const menu=rootMenu();await expect(menu).toBeVisible()
- expect(await structure(menu)).toEqual(['Cortar','Copiar','Pegar','Pegar sin formato','|','Seleccionar todo'])
+ expect(await structure(menu)).toEqual(['Cortar','Copiar','Pegar','Pegar sin formato','|','Seleccionar todo','|','Formato','Insertar'])
  await page.keyboard.press('Escape');await expect(editor).toBeFocused()
 })
 
