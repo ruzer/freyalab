@@ -39,11 +39,18 @@ for(const [command,key,expected] of [
  ['format.task','ControlOrMeta+Alt+9','- [ ] Salud'],
  ['format.quote','ControlOrMeta+Shift+B','> Salud'],
  ['insert.link','ControlOrMeta+K','[Salud](https://ejemplo.com)'],
- ['insert.table','ControlOrMeta+Alt+T','| Columna 1 | Columna 2 |\n| --- | --- |\n| Dato 1 | Dato 2 |'],
- ['insert.footnote','ControlOrMeta+Alt+F','[^1]\n\n[^1]: Salud'],
- ['insert.code','ControlOrMeta+Alt+C','```text\nSalud\n```'],
+ // Una letra mayúscula en Playwright genera key="T" incluso sin Mayús. En
+ // Windows CodeMirror no usa el fallback de Ctrl+Alt para respetar AltGr.
+ ['insert.table','ControlOrMeta+Alt+t','| Columna 1 | Columna 2 |\n| --- | --- |\n| Dato 1 | Dato 2 |'],
+ ['insert.footnote','ControlOrMeta+Alt+f','[^1]\n\n[^1]: Salud'],
+ ['insert.code','ControlOrMeta+Alt+c','```text\nSalud\n```'],
 ])test(`FMT1 ${command}: tecla real y menú equivalentes, un solo undo`,async()=>{
- await selectAll();await page.keyboard.press(key);await expect.poll(source).toBe(expected)
+ await selectAll()
+ const unshiftedLetter=command.startsWith('insert.')&&key.includes('+Alt+')
+ if(unshiftedLetter)await content().evaluate(node=>{Reflect.set(globalThis,'fmtChord',undefined);node.addEventListener('keydown',event=>{const key=event as KeyboardEvent;if(key.code.startsWith('Key'))Reflect.set(globalThis,'fmtChord',{key:key.key,code:key.code,ctrl:key.ctrlKey,meta:key.metaKey,alt:key.altKey,shift:key.shiftKey})},{capture:true})})
+ await page.keyboard.press(key)
+ if(unshiftedLetter)expect(await page.evaluate(()=>Reflect.get(globalThis,'fmtChord'))).toEqual({key:key.at(-1)!.toLowerCase(),code:'Key'+key.at(-1)!.toUpperCase(),ctrl:process.platform!=='darwin',meta:process.platform==='darwin',alt:true,shift:false})
+ await expect.poll(source).toBe(expected)
  await page.keyboard.press('ControlOrMeta+Z');await expect.poll(source).toBe('Salud')
  await selectAll();await runApplicationMenu(app,command);await expect.poll(source).toBe(expected)
  await page.keyboard.press('ControlOrMeta+Z');await expect.poll(source).toBe('Salud')
