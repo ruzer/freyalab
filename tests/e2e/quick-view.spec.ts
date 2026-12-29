@@ -156,7 +156,9 @@ for(const locale of ['es','en','en-XA'] as const)test(`VIS-1: idiomas y Ayuda de
 })
 
 for(const theme of ['light','dark'] as const)test(`VIS-1: cuatro formatos y accesos visibles en tema ${theme}`,async()=>{
- await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setContentSize(1280,720));await expect.poll(()=>app.evaluate(({BrowserWindow})=>{const{width,height}=BrowserWindow.getAllWindows()[0].getContentBounds();return{width,height}})).toEqual({width:1280,height:720})
+ // El área de trabajo del runner puede limitar la ventana nativa a 686 px;
+ // se comprueba la disposición del renderer a 1280×720, como en el resto de E2E.
+ await page.setViewportSize({width:1280,height:720})
  await runApplicationMenu(app,`view.theme.${theme}`)
  await expect.poll(()=>page.locator('html').evaluate(element=>element.classList.contains('dark'))).toBe(theme==='dark');await expect.poll(()=>page.evaluate(()=>({width:innerWidth,height:innerHeight}))).toEqual({width:1280,height:720});await page.evaluate(async()=>{await document.fonts.ready;await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))})
  const evidence=process.env.FREYALAB_VIS1_EVIDENCE

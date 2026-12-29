@@ -16,3 +16,5 @@ Validación local: tipos 0/0, build, 214 unitarias enfocadas y 18 E2E (16 VIS, m
 Medición fuera de CI: Markdown de 8192 bytes, diez recorridos desde `keyup` hasta dos fotogramas después del contenido visible. Descontando 150 ms del explorador: mediana 172,05 ms y máximo 179 ms; totales 320,9–329 ms. macOS 27.0.1, M2 Max, 32 GiB, arm64, Node 24.22.1. Este dato corresponde al equipo medido; no añade un presupuesto de CI.
 
 Los comandos, rojos, diagnósticos, hashes y mediciones permanecen fuera del repositorio en `/private/tmp/freyalab-cola/vis1`. La suite completa y la CI del lote corresponden al cierre de `codex/cola`.
+
+CI ARM `52444567903`: las dos capturas fallaron porque el tamaño de contenido nativo quedó en 1280×686. La prueba ahora conserva el viewport del renderer 1280×720 y todas las comprobaciones de formato, foco y menú. Repetición local: seis casos aprobados, 13,6 s, sin reintentos. Un intento anterior del caso oscuro falló al conectar con Electron (`socket hang up`, antes de la ventana); su causa no está acreditada y su evidencia se conserva fuera del repositorio. Ubuntu hereda el fallo CJK de PDF-1; no se declara verde global.
