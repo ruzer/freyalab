@@ -24,9 +24,11 @@
  import type {ProjectRecipeView} from '../../shared/project-recipes'
  import {fidelityLabel} from '../../shared/operations'
  import {parse} from 'csv-parse/browser/esm/sync'
+ import {SelectionSummary,type SummaryState} from '../lib/selection-summary'
+ import {formatAnalysisNumber,type AnalysisNumberMode} from '../../shared/analysis-number-format'
  import type {DocumentInfo,TablePage,TableQuery,TableEdit,TableExport,TableStats,Encoding,TableFilter,TableSort,TableRange,TableRangeEdit,TableEmptyEdit,LargeViewState,LargeViewQuery} from '../../shared/types'
  import type {CalculateColumnEdit} from '../../shared/calculated-column'
- let {doc,externalChange=false,onanalysis,analysisHidden=false,onchange,onerror,onstatus,viewControls,project=null,sourceInfo,recipes=[],onexportsubset,commandTitle=(_id:string,label:string)=>label,commandShortcut=(_id:string)=>''}:{doc:DocumentInfo;externalChange?:boolean;onanalysis:(section?:AnalysisSection,statistics?:AnalysisStatistics)=>void;analysisHidden?:boolean;onchange:(doc:DocumentInfo)=>void;onerror:(message:string)=>void;onstatus:(status:string,documentId:string)=>void;viewControls?:Snippet;project?:ProjectInfo|null;sourceInfo?:ProjectSourceView;recipes?:ProjectRecipeView[];onexportsubset?:(recipe:ProjectRecipeView)=>void;commandTitle?:(id:string,label:string)=>string;commandShortcut?:(id:string)=>string}=$props()
+ let {doc,numberMode='auto',externalChange=false,onanalysis,analysisHidden=false,onchange,onerror,onstatus,viewControls,project=null,sourceInfo,recipes=[],onexportsubset,commandTitle=(_id:string,label:string)=>label,commandShortcut=(_id:string)=>''}:{doc:DocumentInfo;numberMode?:AnalysisNumberMode;externalChange?:boolean;onanalysis:(section?:AnalysisSection,statistics?:AnalysisStatistics)=>void;analysisHidden?:boolean;onchange:(doc:DocumentInfo)=>void;onerror:(message:string)=>void;onstatus:(status:string,documentId:string)=>void;viewControls?:Snippet;project?:ProjectInfo|null;sourceInfo?:ProjectSourceView;recipes?:ProjectRecipeView[];onexportsubset?:(recipe:ProjectRecipeView)=>void;commandTitle?:(id:string,label:string)=>string;commandShortcut?:(id:string)=>string}=$props()
  let showExtract=$state(false),extractButton=$state<HTMLButtonElement>()
  let subset=$state<SubsetIntent|null>(null),subsetPanel=$state<SubsetPanel>(),subsetButton=$state<HTMLButtonElement>(),subsetContext=''
  $effect(()=>{
@@ -96,6 +98,7 @@
  const filterCount=$derived(large?(largeView?.query.conditions?.length??0)+(largeView?.query.search?1:0):Object.values(filters).filter(Boolean).length+conditions.length+(search?1:0))
  const viewActive=$derived(large?!!largeView&&largeView.status!=='invalidated':filterCount>0||activeOrder.length>0),gotoTotal=$derived(large?(doc.rowCount??page.total):page.matched)
  let selectedRows=$state<string[]>([]),selectedColumns=$state<number[]>(initialView?.columns??[]),selectionStats=$state<TableStats|null>(null)
+ let rowStatsGeneration=0
  let searchInput=$state<HTMLInputElement>(),replaceInput=$state<HTMLInputElement>()
  let replaceFind=$state(''),replaceWith=$state(''),header=$state(true)
  let sortQueue:Promise<void>=Promise.resolve(),sortMounted=true,sortViewVersion=0,sortProfileRequest:{id:string;requestId:string}|undefined
@@ -116,6 +119,33 @@
  let shortcutPlatform=$state('')
  onMount(()=>{let mounted=true;void window.freya.applicationShortcuts().then(value=>{if(mounted)shortcutPlatform=value.platform}).catch(()=>{});return()=>{mounted=false}})
  const rangeCellCount=$derived(cellRange?(cellRange.bottom-cellRange.top+1)*(cellRange.right-cellRange.left+1):0)
+ let rangeSummary=$state<SummaryState>({status:'idle',cells:0}),summaryMenu=$state<{x:number;y:number}|null>(null),summaryButton=$state<HTMLButtonElement>()
+ const summaryFields=['sum','average','min','max','numeric','cells'] as const
+ const summaryNumber=(value:number,kind:'count'|'number'='number')=>formatAnalysisNumber(value,numberMode,getUILanguage(),kind)
+ const summaryText=$derived(rangeSummary.result?(rangeSummary.result.numeric?[
+  ...(['sum','average','min','max'] as const).map(key=>t('csv.selectionSummary.'+key,{value:summaryNumber(rangeSummary.result![key]!)})),
+  t('csv.selectionSummary.numbers',{numeric:summaryNumber(rangeSummary.result.numeric,'count'),cells:summaryNumber(rangeSummary.result.cells,'count')}),
+ ].join(' · '):plural('csv.status.cells',rangeSummary.result.cells)):'')
+ const rangeCoordinator=new SelectionSummary({
+  run:({id,range,revision,requestId,lane})=>window.freya.stats(id,null,[],{range,revision,requestId,lane}),
+  cancel:(id,requestId)=>window.freya.cancelAnalysis(id,requestId),
+  publish:state=>{rangeSummary=state;summaryMenu=null},
+ })
+ $effect(()=>{rangeCoordinator.set({id:doc.id,revision:doc.revision,range:cellRange?$state.snapshot(cellRange):null,dragging,large})})
+ onDestroy(()=>rangeCoordinator.dispose())
+ function showSummary(){if(!summaryButton)return;const rect=summaryButton.getBoundingClientRect();summaryMenu={x:rect.left,y:rect.top}}
+ function closeSummary(restore:boolean){summaryMenu=null;if(restore)summaryButton?.focus()}
+ async function copySummary(key:typeof summaryFields[number]){
+  const value=rangeSummary.result?.[key];if(value===undefined||value===null)return
+  const field=document.createElement('textarea')
+  field.value=String(value);field.readOnly=true;field.tabIndex=-1
+  field.style.cssText='position:fixed;left:-10000px;top:0'
+  document.body.append(field)
+  try{field.select();if(!document.execCommand('copy'))throw new Error();announcement=t('csv.selectionSummary.copied');closeSummary(true)}
+  catch{onerror(t('csv.selectionSummary.copyError'))}
+  finally{field.remove()}
+ }
+
  const rangeEditable=$derived(!locked&&!busy&&!externalChange)
  const showRangeHint=$derived(rangeCellCount>=2&&rangeEditable)
  function rangeShortcut(action:string){const entry=csvShortcuts.find(entry=>entry.action===action);return entry?formatCsvShortcut(entry.action,shortcutPlatform,getUILanguage()):''}
@@ -235,7 +265,7 @@
  function inside(row:number,column:number){return !!cellRange&&row>=cellRange.top&&row<=cellRange.bottom&&column>=cellRange.left&&column<=cellRange.right}
  function selectCell(row:number,column:number,extend=false){
   if(queryError||page.revision!==doc.revision)return
-  selectedRows=[];selectionStats=null
+  selectedRows=[];selectionStats=null;rowStatsGeneration++
   selection=extend&&selection?{...selection,end:{row,column}}:{anchor:{row,column},end:{row,column},query:$state.snapshot(pageQuery),revision:page.revision}
  }
  function beginSelection(event:PointerEvent,row:number,column:number){if(event.button!==0||(event.target as HTMLElement).tagName==='INPUT'||busy)return;event.preventDefault();selectCell(row,column,event.shiftKey);dragging=true;dragPoint={x:event.clientX,y:event.clientY};(event.currentTarget as HTMLElement).focus()}
@@ -395,7 +425,7 @@
   onstatus(`${describeView(next)} · archivo grande · búsqueda`,doc.id)
   if(next.status==='invalidated')page={...page,rows:[],matched:0}
  }
- function resetViewPosition(){selectedRows=[];selectionStats=null;selection=null;context=null;rangeDialog=null;pendingCell=null;dragging=false;scrollElement?.scrollTo({top:0})}
+ function resetViewPosition(){rowStatsGeneration++;selectedRows=[];selectionStats=null;selection=null;context=null;rangeDialog=null;pendingCell=null;dragging=false;scrollElement?.scrollTo({top:0})}
  const hasViewPage=(view:LargeViewState)=>view.status!=='invalidated'&&(view.status!=='running'||view.matched>=200)
  function query(offset=0):TableQuery{return large?{viewId:activeViewId,offset,limit:200,requestId}:{search,conditions:$state.snapshot(conditions),filterMode,order:order.length?$state.snapshot(order):undefined,filters:$state.snapshot(filters),sort:sort?$state.snapshot(sort):undefined,offset,limit:200,requestId}}
  $effect(()=>{
@@ -449,7 +479,7 @@
   return()=>{alive=false;clearInterval(timer)}
  })
  $effect(()=>{const items=$rowsVirtual.getVirtualItems(),first=items[0]?.index??0,last=items.at(-1)?.index??0;if(items.length&&!busy&&(!large||viewReady&&(!largeView||hasViewPage(largeView)))&&(first<pageOffset||last>=pageOffset+page.rows.length))untrack(()=>void load(Math.floor(first/100)*100))})
- onDestroy(()=>{requestId++;viewGeneration++;sortMounted=false;if(sortProfileRequest)void window.freya.cancelAnalysis(sortProfileRequest.id,sortProfileRequest.requestId).catch(()=>{})}) // Switching tabs preserves the backend job; closing the document releases it there.
+ onDestroy(()=>{rowStatsGeneration++;requestId++;viewGeneration++;sortMounted=false;if(sortProfileRequest)void window.freya.cancelAnalysis(sortProfileRequest.id,sortProfileRequest.requestId).catch(()=>{})}) // Switching tabs preserves the backend job; closing the document releases it there.
  async function startView(nextQuery:LargeViewQuery={search:search||undefined,conditions:$state.snapshot(largeView?.query.conditions),filterMode:largeView?.query.filterMode},fromFilters=false){
   if(!large||!viewReady||changingView||interpreting)return false
   if(!nextQuery.search&&!nextQuery.conditions?.length){const cleared=await clearView();if(cleared)showQuery=false;return cleared}
@@ -517,10 +547,16 @@
  function update(updated:DocumentInfo){if(updated.headers?.length!==doc.headers?.length){filters={};sort=undefined;conditions=[];order=[];showQuery=false;selectedColumns=[]}onchange(updated)}
  let pendingEdit:Promise<string|null>|null=null
  function edit(change:TableEdit|CalculateColumnEdit){const task=editNow(change);pendingEdit=task;void task.finally(()=>{if(pendingEdit===task)pendingEdit=null}).catch(()=>{});return task}
- async function editNow(change:TableEdit|CalculateColumnEdit){if(locked)return 'La vista no permite editar.';try{update(await window.freya.tableEdit(doc.id,$state.snapshot(change)));editing=null;
+ async function editNow(change:TableEdit|CalculateColumnEdit){if(locked)return 'La vista no permite editar.';const selected=change.type==='cell'&&selection&&rangeCellCount>=2?$state.snapshot(selection):null;try{update(await window.freya.tableEdit(doc.id,$state.snapshot(change)));editing=null;
   // La revisión agenda otra carga; la lectura explícita siguiente ya la sustituye.
-  await tick();clearTimeout(reloadTimer);await load(pageOffset);await stats();return null}catch(error){const message=String(error).replace(/^.*Error: /,'');if(!('operation'in change&&['calculate','fillEmpty','fillPrevious','deleteRowsWhere'].includes(change.operation)))onerror(message);return message}}
- async function stats(){if(large||!selectedRows.length){selectionStats=null;return}try{selectionStats=await window.freya.stats(doc.id,$state.snapshot(selectedRows),selectedColumns.length?$state.snapshot(selectedColumns):(doc.headers??[]).map((_,i)=>i))}catch(error){onerror(String(error))}}
+  await tick();clearTimeout(reloadTimer);await load(pageOffset);if(selected&&page.matched&&page.revision===doc.revision)selection={...selected,anchor:{row:Math.min(selected.anchor.row,page.matched-1),column:selected.anchor.column},end:{row:Math.min(selected.end.row,page.matched-1),column:selected.end.column},query:$state.snapshot(pageQuery),revision:page.revision};await stats();return null}catch(error){const message=String(error).replace(/^.*Error: /,'');if(!('operation'in change&&['calculate','fillEmpty','fillPrevious','deleteRowsWhere'].includes(change.operation)))onerror(message);return message}}
+ async function stats(){
+  const generation=++rowStatsGeneration,id=doc.id,revision=doc.revision
+  if(large||!selectedRows.length){selectionStats=null;return}
+  try{const result=await window.freya.stats(id,$state.snapshot(selectedRows),selectedColumns.length?$state.snapshot(selectedColumns):(doc.headers??[]).map((_,i)=>i))
+   if(generation===rowStatsGeneration&&doc.id===id&&doc.revision===revision&&!selection&&selectedRows.length)selectionStats=result
+  }catch(error){if(generation===rowStatsGeneration&&doc.id===id&&doc.revision===revision)onerror(String(error))}
+ }
  function selectRow(id:string,add:boolean){selection=null;context=null;selectedRows=add?(selectedRows.includes(id)?selectedRows.filter(x=>x!==id):[...selectedRows,id]):[id];void stats()}
  function selectColumn(index:number,replace=false){selection=null;context=null;selectedColumns=replace?[index]:selectedColumns.includes(index)?selectedColumns.filter(x=>x!==index):[...selectedColumns,index];void stats()}
  function sortBy(column:number,append=false,descending?:boolean){
@@ -745,10 +781,17 @@
   {#if !page.matched&&!busy&&!viewRunning}<div class="table-empty">{#if large&&largeView}{largeView.status==='complete'?`Sin coincidencias en ${number(largeView.total)} filas`:'No hay coincidencias disponibles en esta vista.'}{:else}No hay filas que coincidan. <button {...controlHint(!commandDisabled('insertRow')?null:doc.readonly?readonlyReason:doc.locked?'reading':busy||interpreting?'busy':'parameters')} onclick={()=>void runCommand('insertRow')} disabled={commandDisabled('insertRow')}>Añadir fila</button>{/if}</div>{/if}
  </div>
  <!-- Se mueve a la barra de estado de la ventana: así hay una sola barra inferior y la tabla conserva el alto. -->
- {#if !analysisHidden}<div class="csv-status" use:portal={'#document-status'}>
+ {#if !analysisHidden}<div class="csv-status" class:with-selection-summary={rangeSummary.status==='ready'} use:portal={'#document-status'}>
   {#if busy&&!large}<span role="status">Procesando…</span>{/if}
   {#if cellRange}<span role="status" class:rel1-range-summary={showRangeHint}>Rango: filas {cellRange.top+1}–{cellRange.bottom+1}, columnas {cellRange.left+1}–{cellRange.right+1}{#if !showRangeHint} · {plural('csv.status.cells',rangeCellCount)}{/if}</span>{#if showRangeHint}<span class="rel1-range-hint"><span class="rel1-hint-essential">{plural('csv.status.cells',rangeCellCount)} · {t('csv.range.hint.start')}</span><span class="rel1-hint-shortcuts">{'\u00a0· '}{rangeShortcut('fill')} {t('csv.range.hint.fill')} · {rangeShortcut('fillDown')} {t('csv.range.hint.fillDown')} · {rangeShortcut('clear')} {t('csv.range.hint.clear')}</span></span>{/if}<details class="insert-menu"><summary aria-label="Acciones del rango">Rango <Icon name="chevron-down" size={12}/></summary><div class="dropdown">{@render rangeButtons()}</div></details>{:else if selectedRows.length}<span>{plural('csv.status.selectedRows',selectedRows.length)}</span>{/if}
-  {#if selectionStats}<span>Vacíos: {selectionStats.empty} · Únicos: {selectionStats.unique}</span>{#if selectionStats.numeric}<span class="truncate">Suma: {selectionStats.sum?.toLocaleString()} · Media: {selectionStats.average?.toLocaleString()} · Mín: {selectionStats.min?.toLocaleString()} · Máx: {selectionStats.max?.toLocaleString()}</span>{/if}{/if}
+  {#if rangeSummary.status==='ready'&&rangeSummary.result}
+   <button class="selection-summary" bind:this={summaryButton} aria-label={t('csv.selectionSummary.open')} title={summaryText} aria-haspopup="menu" aria-expanded={!!summaryMenu} onclick={showSummary}>{#if rangeSummary.result.sample}<span>{t('csv.selectionSummary.partial')} · </span>{/if}{summaryText}</button>
+  {:else if rangeSummary.status==='manual'||rangeSummary.status==='error'}
+   <button onclick={()=>void rangeCoordinator.calculate()} title={rangeSummary.error??t('csv.selectionSummary.manual')}>{t('csv.selectionSummary.calculate')}</button>
+  {:else if rangeSummary.status==='loading'}<span>{t('csv.selectionSummary.loading')}</span>
+  {:else if rangeSummary.status==='unavailable'}<span>{t('csv.selectionSummary.unavailable')}</span>{/if}
+  <span class="sr-only" role="status" aria-live="polite">{rangeSummary.status==='ready'?summaryText:rangeSummary.status==='manual'?t('csv.selectionSummary.manual'):rangeSummary.status==='loading'?t('csv.selectionSummary.loading'):rangeSummary.status==='error'?rangeSummary.error??'':''}</span>
+  {#if selectionStats&&selectedRows.length&&!cellRange}<span>Vacíos: {selectionStats.empty} · Únicos: {selectionStats.unique}</span>{#if selectionStats.numeric}<span class="truncate">Suma: {selectionStats.sum?.toLocaleString()} · Media: {selectionStats.average?.toLocaleString()} · Mín: {selectionStats.min?.toLocaleString()} · Máx: {selectionStats.max?.toLocaleString()}</span>{/if}{/if}
   <details class="insert-menu file-format"><summary aria-label={`${t('project.source.format')}: ${formatSummary}`}><span>{formatSummary}</span><Icon name="chevron-down" size={12}/></summary><div class="dropdown" role="group" aria-label={t('project.source.format')}>
    <span class="dropdown-label">{t('project.source.format')}</span>
    <label><span class="label-text">{t('project.source.encoding')}</span> <select aria-label={t('project.source.encoding')} value={doc.encoding} disabled={doc.locked||!!doc.projectSource||doc.dirty||interpreting} {...controlHint(doc.projectSource?readonlyReason:doc.locked?'reading':null)} onchange={e=>void options({encoding:e.currentTarget.value as Encoding})}><option value="utf8">{t('csvText.encoding.utf8')}</option><option value="utf16le">{t('csvText.encoding.utf16le')}</option><option value="win1252">{t('csvText.encoding.win1252')}</option></select></label>
@@ -758,6 +801,11 @@
  </div>{/if}
   </div>
  </div>
+ {#if summaryMenu&&rangeSummary.result}
+  <ContextMenu x={summaryMenu.x} y={summaryMenu.y} label={t('csv.selectionSummary.copyMenu')} onclose={closeSummary}>
+   {#each summaryFields as key}{#if rangeSummary.result[key]!==null}<button role="menuitem" onclick={()=>void copySummary(key)}>{t('csv.selectionSummary.copy.'+key)}</button>{/if}{/each}
+  </ContextMenu>
+ {/if}
  <p id="dock-announcement" class="sr-only" role="status">{announcement}</p>
 </div>
 <script lang="ts" module>
@@ -769,6 +817,8 @@
 </script>
 
 <style>
+ .selection-summary{min-width:0;max-width:100%;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;background:transparent;border-color:transparent;padding:2px 4px;text-align:left}.selection-summary:focus-visible{outline:2px solid var(--accent)}.with-selection-summary .rel1-hint-shortcuts{display:none}.with-selection-summary .rel1-range-summary{max-width:180px}.with-selection-summary .rel1-range-hint{flex:0 1 auto;min-width:0}
+
  .csv-status .rel1-range-hint{display:grid;grid-template-columns:max-content minmax(0,1fr);flex:1 1 auto;min-width:min-content;overflow:hidden;gap:0}.csv-status .rel1-range-summary{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.rel1-hint-essential{flex-shrink:0}.rel1-hint-shortcuts{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.range-context kbd,.csv-status kbd{margin-left:auto;font:inherit;color:var(--muted)}
 
  .csv-toolbar summary.disabled{opacity:.45;cursor:not-allowed}.large-search-help{margin:0;padding:4px 12px;font-size:var(--font-meta);color:var(--muted);border-bottom:1px solid var(--border)}.large-search-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 12px;border-bottom:1px solid var(--border);font-size:11px;background:var(--panel)}.large-search-status p{margin:0;line-height:1.5}.large-search-status button{font-size:11px;padding:3px 7px}.large-search-status progress{width:110px}.large-search-scope{flex-basis:100%;color:var(--muted)}
