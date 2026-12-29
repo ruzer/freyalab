@@ -241,3 +241,27 @@ it.each(['inválido','desaparecido','fuente ausente'] as const)('LEC-1: ignora u
  expect(await docs.open(path,undefined,true)).toMatchObject({locked:true})
  state.blockedRead='';expect(await readdir(directory)).toEqual(['a.json'])
 })
+
+it('SES-1: restaura lectura antes de publicarse, incluso si hay recuperación, sin cambiar recientes',async()=>{
+ const file=join(state.folder,'sesion.md');await writeFile(file,'# En disco\n')
+ await mkdir(join(state.folder,'recovery'))
+ await writeFile(join(state.folder,'recovery','pendiente.json'),JSON.stringify({version:1,info:{path:file},snapshot:{text:'# Borrador'}}))
+ const document=await docs.restoreSession(file,undefined,true,false)
+ expect(document).toMatchObject({path:file,locked:true,readonly:false,dirty:false,text:'# En disco\n'})
+ expect(await docs.recents()).toEqual([])
+ await expect(docs.update(document.id,'No entra')).rejects.toThrow(message)
+ expect(await readFile(file,'utf8')).toBe('# En disco\n')
+})
+it('SES-1: restaura CSV Texto y la restricción de solo lectura sin recordarlo como una apertura nueva',async()=>{
+ const document=await docs.restoreSession(path,'text',false,true)
+ expect(document).toMatchObject({csvView:'text',readonly:true,locked:false,text:source})
+ expect(await docs.recents()).toEqual([])
+ await expect(docs.update(document.id,'No entra')).rejects.toThrow()
+ expect(await readFile(path,'utf8')).toBe(source)
+})
+it('SES-1: una restauración tardía no cambia una pestaña ya abierta y editada',async()=>{
+ const document=await docs.open(path,'text');await docs.update(document.id,source+'003,22,Arte\n')
+ const before=docs.info(document.id)
+ expect(await docs.restoreSession(path,'table',true,true)).toEqual(before)
+ expect(docs.records.size).toBe(1)
+})

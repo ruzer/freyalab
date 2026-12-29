@@ -184,6 +184,14 @@ export class Documents {
  async open(path:string,view?:CsvView,lockedFromSystem=false):Promise<DocumentInfo>{
   return this.serial(`open:${resolve(path)}`,()=>this.openAuthorized(path,view,lockedFromSystem))
  }
+ async restoreSession(path:string,view:CsvView|undefined,locked:boolean,readonly:boolean):Promise<DocumentInfo>{
+  return this.serial(`open:${resolve(path)}`,async()=>{
+   const canonical=await this.authorize(path)
+   const existing=[...this.records.values()].find(record=>record.info.path===canonical)
+   if(existing)return this.info(existing.info.id)
+   return this.openNew(canonical,view,undefined,false,undefined,{locked,readonly})
+  })
+ }
  private async openAuthorized(path:string,view?:CsvView,lockedFromSystem=false):Promise<DocumentInfo>{
   const canonical=await this.authorize(path)
   if(view&&extensions[extname(canonical).toLowerCase()]!=='csv')throw new Error(t('csvText.chooseFileForView'))
@@ -192,7 +200,7 @@ export class Documents {
   const task=this.openNew(canonical,view,undefined,lockedFromSystem).finally(()=>this.opening.delete(canonical));this.opening.set(canonical,task);return task
  }
  // `records` es lo que ve la interfaz (`documents`, `existing`): un documento entra solo cuando su tabla o su texto ya están listos.
- private async openNew(canonical:string,requested?:CsvView,previous?:RecordDoc,lockedFromSystem=false,quick?:{token:number}):Promise<DocumentInfo>{
+ private async openNew(canonical:string,requested?:CsvView,previous?:RecordDoc,lockedFromSystem=false,quick?:{token:number},restoring?:{locked:boolean;readonly:boolean}):Promise<DocumentInfo>{
   const kind=extensions[extname(canonical).toLowerCase()];if(!kind)throw new Error('Tipo de archivo no compatible. Usa Markdown, texto, Mermaid, CSV o TSV.')
   const size=(await stat(canonical)).size;if(!(await stat(canonical)).isFile())throw new Error('Selecciona un archivo.')
   const projectSource=this.projectSources.get(canonical)
@@ -200,7 +208,7 @@ export class Documents {
   const transient=!!quick||!!previous?.info.quickView
   const view=kind==='csv'?(transient||projectSource?'table':requested??await this.csvViews.get(canonical)):undefined
   if(view==='text'&&size>CSV_TEXT_LIMIT)throw new Error(t('csvText.limit'))
-  const locked=transient||(previous?.info.locked??(lockedFromSystem&&!await this.hasPendingRecovery(canonical)))
+  const locked=transient||(restoring?.locked??previous?.info.locked??(lockedFromSystem&&!await this.hasPendingRecovery(canonical)))
   const id=previous?.info.id??randomUUID();const record:RecordDoc={info:{id,name:basename(canonical),path:canonical,kind,csvView:view,byteLength:kind==='csv'?size:undefined,extract:previous?.info.extract,dirty:false,readonly:false,locked,...(transient?{quickView:true}:{}),revision:previous?previous.info.revision+1:0,encoding:'utf8',delimiter:kind==='csv'&&extname(canonical)==='.tsv'?'\t':','},text:'',undo:[],redo:[],root:dirname(canonical),saving:false}
   try {
    if(isTableDocument(record.info)){const before=size<=50*1024*1024?await digest(canonical):undefined;await this.table.call('open',id,canonical,projectSource?.format??{delimiter:extname(canonical)==='.tsv'?'\t':undefined});Object.assign(record.info,await this.table.call('info',id));if(!record.info.readonly){const after=await digest(canonical);if(before!==after)throw new Error('El archivo cambió durante la apertura. Vuelve a abrirlo.');record.hash=after}}
@@ -214,10 +222,11 @@ export class Documents {
     Object.assign(record.info,{encoding:decoded.format.encoding,readonly:decoded.readonly,warning:decoded.warning,byteLength:bytes.length,delimiter,hasHeader:previous?.info.hasHeader??true})
    }
    else installText(record,await readDocumentText(canonical))
+   if(restoring?.readonly)record.info.readonly=true
    if(quick&&(quick.token!==this.quickGeneration||this.applicationClose))throw new Error('Vista rápida sustituida.')
    record.watcher=watch(canonical,{ignoreInitial:true,awaitWriteFinish:{stabilityThreshold:150,pollInterval:50}}).on('change',()=>{if(!record.saving)this.emit({type:'external',id})}).on('unlink',()=>this.emit({type:'external',id}))
    // La lista de recientes es auxiliar: su fallo no invalida el documento ya leído.
-   if(!transient){await this.addRecent(canonical).catch(()=>this.emit({type:'error',message:t('documents.recentsUnavailable')}));if(requested)await this.csvViews.remember(canonical,requested)}
+   if(!transient&&!restoring){await this.addRecent(canonical).catch(()=>this.emit({type:'error',message:t('documents.recentsUnavailable')}));if(requested)await this.csvViews.remember(canonical,requested)}
    if(previous){await previous.watcher?.close();if(isTableDocument(previous.info)&&!isTableDocument(record.info))await this.table.call('close',id)}
    this.records.set(id,record);return this.info(id)
   }catch(e){await record.watcher?.close();if(!previous)this.records.delete(id);if(isTableDocument(record.info)&&(!previous||!isTableDocument(previous.info)))await this.table.call('close',id).catch(()=>{});const failure=isTableDocument(record.info)?csvOpenError(canonical,size,e):undefined;if(failure&&!transient)this.emit({type:'csv-open-error',csvOpenError:failure});throw e}

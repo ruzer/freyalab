@@ -164,3 +164,10 @@ it('AN-1a permite cerrar o recorrer pestañas de análisis y deshabilita guardar
  for(const id of ['file.close','go.nextTab','go.previousTab'])expect(enabled(menu('active'),id)).toBe(true)
  expect(enabled(menu('open'),'file.save')).toBe(true)
 })
+
+it.each(['darwin','win32','linux'] as const)('SES-1: reabrir cerrada solo con historial y sin ocupar CmdShiftT en %s',platform=>{
+ const empty=flatten(applicationMenu({...base,closedTabs:0},()=>{},platform)).find(item=>item.id==='file.reopenClosed')
+ const ready=flatten(applicationMenu({...base,closedTabs:1},()=>{},platform)).find(item=>item.id==='file.reopenClosed')
+ expect(empty).toMatchObject({enabled:false});expect(ready).toMatchObject({enabled:true})
+ expect(ready?.accelerator).toBeUndefined()
+})

@@ -4,12 +4,12 @@ import {t} from '../shared/i18n'
 import type {ProjectRecent} from '../shared/project'
 
 type Group='app'|'file'|'edit'|'search'|'view'|'mode'|'theme'|'go'|'window'|'help'|'export'|'dynamic'
-type Requirement='always'|'document'|'editable'|'save'|'content'|'markdownView'|'saveAs'|'projectCsv'|'editing'|'textEditing'|'selection'|'markdown'|'csv'|'csvPalette'|'undo'|'redo'|'tabs'|'updates'|'recents'
+type Requirement='always'|'document'|'editable'|'save'|'content'|'markdownView'|'saveAs'|'projectCsv'|'editing'|'textEditing'|'selection'|'markdown'|'csv'|'csvPalette'|'undo'|'redo'|'tabs'|'updates'|'recents'|'closedTabs'
 type Focus='none'|'editor'|'field'|'grid'|'cell'|'sql'
 export interface ApplicationMenuContext {
  documents:readonly {id:string;name:string;kind:'markdown'|'mermaid'|'csv'|'text';readonly:boolean;locked?:boolean;dirty:boolean;projectSource?:'protected'|'closed';csvView?:'table'|'text'}[]
  recents:readonly string[];projectRecents?:readonly ProjectRecent[];projectActive?:boolean;activeId:string|null;mode:'edit'|'split'|'preview';theme:'system'|'light'|'dark';sidebar:boolean;focus:Focus;locked:boolean;development:boolean
- canUndo?:boolean;canRedo?:boolean;canEdit?:boolean;hasSelection?:boolean;inCodeMirror?:boolean;modal?:boolean;showDevTools?:boolean;updatesReady?:boolean;docxAvailable?:boolean;analysis?:'open'|'active'
+ canUndo?:boolean;canRedo?:boolean;canEdit?:boolean;hasSelection?:boolean;inCodeMirror?:boolean;modal?:boolean;showDevTools?:boolean;updatesReady?:boolean;docxAvailable?:boolean;analysis?:'open'|'active';closedTabs?:number
 }
 interface Command {
  id:string;labelKey:string;group:Group;accelerator?:string;requires:Requirement;separator?:boolean;macOnly?:boolean
@@ -29,6 +29,7 @@ export const applicationCommands:readonly Command[]=[
  command('file.newMarkdown','file','CommandOrControl+N'),command('file.newMermaid','file','CommandOrControl+Shift+N'),command('file.newCsv','file','CommandOrControl+Alt+N'),
  command('file.open','file','CommandOrControl+O','always',{separator:true}),command('file.openFolder','file','CommandOrControl+Shift+O'),
  command('file.recents','file',undefined,'always',{submenu:'recent'}),
+ command('file.reopenClosed','file',undefined,'closedTabs'),
  command('file.newProject','file'),command('file.addProjectSource','file',undefined,'projectCsv'),command('file.projectRecents','file',undefined,'always',{submenu:'projectRecent'}),
  command('file.close','file','CommandOrControl+W','document',{separator:true}),command('file.save','file','CommandOrControl+S','save'),command('file.saveAs','file','CommandOrControl+Shift+S','saveAs'),
  command('file.exports','file',undefined,'editable',{submenu:'export'}),
@@ -82,6 +83,7 @@ function enabled(requirement:Requirement,context:ApplicationMenuContext):boolean
   case'tabs':return context.documents.length>1||!!context.analysis
   case'updates':return !!context.updatesReady
   case'recents':return context.recents.length>0
+  case'closedTabs':return(context.closedTabs??0)>0
   default:return true
  }
 }
