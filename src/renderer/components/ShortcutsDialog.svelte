@@ -8,6 +8,8 @@
  let dialog:HTMLDialogElement,origin:HTMLElement|null=null,generation=0
  let data=$state<ApplicationShortcuts>(),query=$state(''),error=$state('')
  const commands=$derived((data?.commands??[]).filter(command=>command.accelerator&&command.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())))
+ const markdownCommands=$derived(commands.filter(command=>['format','insert'].includes(command.group??'')||command.id==='search.document'))
+ const generalCommands=$derived(commands.filter(command=>!['format','insert'].includes(command.group??'')))
  const tableCommands=$derived(csvShortcuts.filter(command=>t(command.labelKey).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())))
  function close(){dialog.close();onclose()}
  $effect(()=>{getUILanguage();const token=++generation;void window.freya.applicationShortcuts().then(value=>{if(token===generation){data=value;error=''}}).catch(()=>{if(token===generation)error=t('shortcuts.error')});return()=>{generation++}})
@@ -18,7 +20,8 @@
  <label>{t('shortcuts.search')}<input bind:value={query}/></label>
  <div class="shortcuts-content">
   {#if error}<p role="status">{error}</p>{:else if !data}<p role="status">{t('shortcuts.loading')}</p>{:else}
-   <table><thead><tr><th scope="col">{t('shortcuts.action')}</th><th scope="col">{t('shortcuts.shortcut')}</th></tr></thead><tbody>{#each commands as command (command.id)}<tr><td>{command.label}</td><td><kbd>{formatApplicationShortcut(command.accelerator!,data.platform)}</kbd></td></tr>{/each}</tbody></table>
+   <table><thead><tr><th scope="col">{t('shortcuts.action')}</th><th scope="col">{t('shortcuts.shortcut')}</th></tr></thead><tbody>{#each generalCommands as command (command.id)}<tr><td>{command.label}</td><td><kbd>{formatApplicationShortcut(command.accelerator!,data.platform)}</kbd></td></tr>{/each}</tbody></table>
+   {#if markdownCommands.length}<h3 id="markdown-shortcuts-title">{t('shortcuts.markdown')}</h3><table aria-labelledby="markdown-shortcuts-title"><thead><tr><th scope="col">{t('shortcuts.action')}</th><th scope="col">{t('shortcuts.shortcut')}</th></tr></thead><tbody>{#each markdownCommands as command (command.id)}<tr><td>{command.label}</td><td><kbd>{formatApplicationShortcut(command.accelerator!,data.platform)}</kbd></td></tr>{/each}</tbody></table>{/if}
    {#if tableCommands.length}<h3 id="csv-shortcuts-title">{t('csv.shortcut.section')}</h3><table aria-labelledby="csv-shortcuts-title"><thead><tr><th scope="col">{t('shortcuts.action')}</th><th scope="col">{t('shortcuts.shortcut')}</th></tr></thead><tbody>{#each tableCommands as command (command.action)}<tr><td>{t(command.labelKey)}</td><td><kbd>{formatCsvShortcut(command.action,data.platform,getUILanguage())}</kbd></td></tr>{/each}</tbody></table>{/if}
    <h3 id="explorer-shortcuts-title">{t('explorer.shortcuts')}</h3><table aria-labelledby="explorer-shortcuts-title"><thead><tr><th scope="col">{t('shortcuts.action')}</th><th scope="col">{t('shortcuts.shortcut')}</th></tr></thead><tbody>{#each explorerShortcuts as shortcut}<tr><td>{t(shortcut.labelKey)}</td><td><kbd>{t(shortcut.keys)}</kbd></td></tr>{/each}</tbody></table>
    {#if !commands.length&&!tableCommands.length}<p>{t('shortcuts.empty')}</p>{/if}

@@ -172,7 +172,11 @@ it('8 MiB exactos conservan sus bytes y un byte adicional se rechaza antes de cr
  expect(await readdir(state.folder)).toEqual(['nota.md','recents.json'])
  await docs.insertImage(doc.id,{revision:0,from:0,to:0,mime:'image/png',data})
  const [name]=await readdir(join(state.folder,'nota.assets'))
- expect(await readFile(join(state.folder,'nota.assets',name))).toEqual(data)
+ const stored=await readFile(join(state.folder,'nota.assets',name))
+ // Buffer.equals compara todos los bytes sin enumerar 8 millones de claves
+ // como el matcher profundo, que agota el heap de 2 GiB del runner macOS.
+ expect(stored.byteLength).toBe(data.byteLength)
+ expect(stored.equals(data)).toBe(true)
 })
 
 it('una firma real con un MIME falso se rechaza sin crear activos',async()=>{

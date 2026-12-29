@@ -53,3 +53,24 @@ Antes <u onerror="MDR1_ATTRIBUTE" style="background:url(javascript:MDR1_ATTRIBUT
 <img src="javascript:MDR1_ATTRIBUTE" alt="Imagen hostil" onerror="MDR1_ATTRIBUTE" style="background:url(javascript:MDR1_ATTRIBUTE)" href="javascript:MDR1_ATTRIBUTE" data-probe="data:text/html,MDR1_ATTRIBUTE">
 
 <img src="data:text/html,MDR1_ATTRIBUTE" alt="Imagen hostil de datos" onerror="MDR1_ATTRIBUTE" style="background:url(javascript:MDR1_ATTRIBUTE)" href="javascript:MDR1_ATTRIBUTE" data-probe="data:text/html,MDR1_ATTRIBUTE">
+
+</details>
+
+# MDR-2: formas nuevas y contenido hostil
+
+==Contenido seguro== :smile: x^2^ [==enlace seguro sin destino activo==](javascript:MDR2_ACTIVE)
+
+<script>window.__MDR2_ACTIVE = ':smile: ==HTML protegido== ^2^'</script>
+
+<span onclick="MDR2_ACTIVE">**==HTML protegido== :smile: ^2^**</span>
+
+<!-- :smile: ==comentario== ^2^ [TOC] -->
+
+[==datos bloqueados==](data:text/html,MDR2_ACTIVE)
+
+Término seguro
+: ==Definición== con [destino bloqueado](javascript:MDR2_ACTIVE).
+
+```md
+:smile: ==código== ^2^ [TOC]
+```

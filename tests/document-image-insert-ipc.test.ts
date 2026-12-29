@@ -7,7 +7,7 @@ import type {DocumentInfo,SaveOutcome} from '../src/shared/types'
 const native=vi.hoisted(()=>({profile:'',ready:async()=>{},handle:vi.fn(),contents:{id:1,mainFrame:{},send:vi.fn(),on:vi.fn(),setWindowOpenHandler:vi.fn(),session:{setPermissionRequestHandler:vi.fn(),webRequest:{onBeforeRequest:vi.fn()}}}}))
 vi.mock('electron',()=>({
  app:{on:vi.fn(),setPath:vi.fn(),setName:vi.fn(),getPath:()=>native.profile,getVersion:()=> '0.1.0-alpha.5',getPreferredSystemLanguages:()=>['es'],requestSingleInstanceLock:()=>true,isPackaged:true,whenReady:()=>({then:(ready:()=>Promise<void>)=>{native.ready=ready;return{catch:vi.fn()}}})},
- BrowserWindow:class{webContents=native.contents;on=vi.fn();isDestroyed=()=>false;setMenuBarVisibility=vi.fn();loadFile=async()=>{}},
+ BrowserWindow:class{static getFocusedWindow=()=>undefined;static getAllWindows=()=>[];webContents=native.contents;on=vi.fn();isDestroyed=()=>false;setMenuBarVisibility=vi.fn();loadFile=async()=>{}},
  dialog:{showOpenDialog:async()=>({canceled:true,filePaths:[]})},ipcMain:{handle:native.handle,on:vi.fn()},shell:{},clipboard:{},Menu:{buildFromTemplate:vi.fn(),setApplicationMenu:vi.fn()},utilityProcess:{},
 }))
 vi.mock('chokidar',()=>({watch:()=>{const watcher={on:()=>watcher,close:async()=>{}};return watcher}}))
@@ -54,4 +54,22 @@ it('rechaza otro remitente y subframes antes de crear activos',async()=>{
  await expect(handler({sender:{},senderFrame:native.contents.mainFrame},'insertImage',document.id,request())).rejects.toThrow('Origen no autorizado.')
  await expect(handler({sender:native.contents,senderFrame:{}},'insertImage',document.id,request())).rejects.toThrow('Origen no autorizado.')
  expect(await readdir(root)).not.toContain('nota.assets')
+})
+
+it('FMT1 selector acepta solo id/revisión/rango y cancelar conserva el documento',async()=>{
+ expect(await invoke('chooseImage',document.id,{revision:0,from:0,to:0})).toBeNull()
+ expect(await readdir(root)).not.toContain('nota.assets')
+})
+it.each([
+ {revision:0,from:0,to:0,path:'/AJENO'},
+ {revision:0,from:0,to:0,data:new Uint8Array()},
+ {revision:-1,from:0,to:0},
+ {revision:0,from:0.5,to:0}
+])('FMT1 selector rechaza propiedades y rangos fuera del contrato: %j',async request=>{
+ await expect(invoke('chooseImage',document.id,request)).rejects.toThrow('Datos de operación no válidos.')
+ expect(await readdir(root)).not.toContain('nota.assets')
+})
+it('FMT1 Emoji no admite argumentos y no expone una ruta genérica de comandos',async()=>{
+ await expect(invoke('application:emoji','file.open')).rejects.toThrow('Datos de operación no válidos.')
+ expect(await invoke('application:emoji')).toBeUndefined()
 })

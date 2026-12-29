@@ -46,3 +46,7 @@ Estas comprobaciones usan rutas y las API portables de Node. No equivalen a una 
 Main revalida identidad, revisión, ruta y encabezados antes y durante la escritura, y reutiliza `exportResult`: selector nativo, protección de fuentes/proyectos/enlaces, escritura atómica y pareja CSV/contexto con reserva y recuperación. Solo el CSV puede proteger texto interpretable como fórmula; los números negativos siguen siendo números y el JSON conserva los valores originales y los nulos.
 
 El snapshot de resultados procede de la interfaz y no se recalcula ni se autentica matemáticamente en Main. El esquema valida su estructura y límites; los tests verifican la correspondencia con resultados e informes. La interfaz carece de acceso genérico a disco, Node o rutas de destino.
+
+### FMT-1: selección de imagen y panel Emoji
+
+`chooseImage` recibe únicamente id, revisión y rango validados, sin ruta del renderer. Main comparte el selector nativo de `locateImage` y las reglas de lectura/activos, comprueba modo lectura, tipo, tamaño y revisión, y reutiliza `insertImageNow`; cancelar no cambia el documento. `application:emoji` no acepta argumentos y solo abre el panel del sistema si está disponible y el documento Markdown es editable. No hay una operación genérica para ejecutar comandos o escribir archivos desde la página.

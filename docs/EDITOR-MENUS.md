@@ -12,11 +12,30 @@ Las citas cuyo primer renglón es `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNIN
 
 Un párrafo que contiene solo `$$…$$` es una fórmula de bloque centrada, también en una sola línea. Dentro de una frase la fórmula continúa en línea. `~texto~` y `~~texto~~` indican tachado, también en Word; para subíndices usa `<sub>texto</sub>`. Mostrar y exportar no reescribe el archivo Markdown.
 
-En **Editar** o **Dividido**, la misma barra permite elegir **Párrafo / Título 1 / Título 2 / Título 3**, aplicar y quitar **negrita**, **cursiva**, **tachado** y **código en línea**. Los botones muestran el formato del cursor; los títulos, listas y citas actúan sobre las líneas de la selección. Repetir un formato lo quita; elegir otro título sustituye su nivel. Párrafo quita el título. Una selección que cruza un bloque de código cercado no cambia al aplicar títulos, listas o citas.
+En **Editar** o **Dividido**, los menús **Formato** e **Insertar**, entre Edición y Ver, permiten escribir sin memorizar las marcas de Markdown. La barra conserva sus posiciones y el menú contextual del editor ofrece ambos grupos. El selector de bloque llega de **Párrafo** a **Título 6**. Los formatos en línea actúan sobre la selección o la palabra del cursor; recortan espacios exteriores y se aplican por segmento de línea. Repetirlos los quita. Los títulos, listas y citas actúan sobre las líneas; una selección que cruza una valla de código permanece intacta.
 
-**Tarea**, **Tabla** y **Mermaid** conservan su lugar. **Insertar** reúne listas con viñetas, numeradas y de tareas, cita, separador, enlace y bloque de código. El selector de lenguaje ofrece `text`, `bash`, `python`, `javascript`, `typescript`, `json`, `yaml`, `sql` y `go`. Tablas y Mermaid conservan sus ejemplos editables. La barra edita el Markdown original; no transforma la vista previa de vuelta a texto.
+| Menú Formato | Atajo macOS | Windows/Linux |
+| --- | --- | --- |
+| Párrafo; Títulos 1–6 | ⌘⌥0; ⌘⌥1…6 | Ctrl+Alt+0; Ctrl+Alt+1…6 |
+| Negrita; Cursiva; Subrayado | ⌘B; ⌘I; ⌘U | Ctrl+B; Ctrl+I; Ctrl+U |
+| Tachado; Resaltado; Código | ⌘⇧X; ⌘⇧H; ⌘E | Ctrl+Mayús+X; Ctrl+Mayús+H; Ctrl+E |
+| Subíndice; Superíndice; Tecla | Sin atajo | Sin atajo |
+| Lista numerada; viñetas; tareas | ⌘⌥7; ⌘⌥8; ⌘⌥9 | Ctrl+Alt+7; Ctrl+Alt+8; Ctrl+Alt+9 |
+| Cita | ⌘⇧B | Ctrl+Mayús+B |
 
-Los controles son accesibles con Tab, Enter y los controles nativos del selector. Los atajos son **Ctrl/⌘ + B** (negrita), **Ctrl/⌘ + I** (cursiva), **Ctrl/⌘ + Mayús + X** (tachado) y **Ctrl/⌘ + Alt + 0…3** (párrafo/títulos 1…3). Cada acción devuelve el foco al editor y se deshace en un paso. La composición de texto en curso no se interrumpe por un comando de formato.
+| Menú Insertar | Atajo macOS | Windows/Linux |
+| --- | --- | --- |
+| Salto de línea; Separador | Sin atajo | Sin atajo |
+| Enlace; Imagen…; Tabla; Nota al pie | ⌘K; ⌘⇧I; ⌘⌥T; ⌘⌥F | Ctrl+K; Ctrl+Mayús+I; Ctrl+Alt+T; Ctrl+Alt+F |
+| Aviso (Nota, Consejo, Importante, Advertencia, Precaución); Sección desplegable | Sin atajo | Sin atajo |
+| Bloque de código; Fórmula; Diagrama Mermaid | ⌘⌥C para código | Ctrl+Alt+C para código |
+| Índice; Lista de definiciones; Emoji…; Fecha de hoy; Fecha y hora | Sin atajo | Sin atajo |
+
+**Insertar** de la barra ofrece las mismas entradas y agrupación que el menú, con lenguaje para el bloque de código: `text`, `bash`, `python`, `javascript`, `typescript`, `json`, `yaml`, `sql` o `go`. **Tarea**, **Tabla** y **Mermaid** conservan su acceso rápido. La nota al pie elige el siguiente número libre y deja el cursor en su definición al final. **Imagen…** comparte el selector y las validaciones de imágenes locales con la reparación de una imagen; conserva los bytes, escribe bajo la carpeta `.assets` y deja el cursor en el texto alternativo. Un documento sin guardar debe guardarse primero. **Emoji…** solo aparece cuando el sistema admite su panel.
+
+Tab, Enter y las flechas de menú permiten alcanzar las acciones. Ayuda → Atajos de teclado incluye **Markdown**. Todas las etiquetas de atajo se derivan del mismo catálogo. CodeMirror atiende las teclas de formato; Electron las muestra sin registrarlas por duplicado. Así Ctrl+Alt no captura AltGr fuera del editor. ⌘/Ctrl+K sigue siendo la paleta CSV y ⌘/Ctrl+B, el explorador fuera del editor Markdown. ⌘/Ctrl+D y ⌘/Ctrl+Mayús+U conservan la selección múltiple y rehacer selección; ⌘/Ctrl+U subraya en Markdown. ⌘/Ctrl+Intro se reserva a salto de página de la historia PDF-1.
+
+Cada acción devuelve el foco al editor y se deshace en un paso. La composición de texto en curso no se interrumpe. No hay cambios en el renderizador ni reconstrucción del menú por cada movimiento del cursor.
 
 La vista previa oculta la barra. Los documentos de solo lectura desactivan todos sus controles. Se conservan los saltos CRLF o LF del documento Markdown.
 
@@ -26,9 +45,9 @@ Las flechas de los encabezados permiten plegar secciones sin cambiar el texto ni
 
 ## Modo lectura
 
-**Ver → Modo lectura** bloquea los cambios del documento activo sin convertirlo en una muestra. La marca del menú sigue a cada pestaña y no tiene un atajo nuevo. En Markdown y Mermaid muestra la vista previa a todo el ancho; al salir se recupera la vista de edición anterior.
+**Ver → Modo lectura** bloquea los cambios del documento activo sin convertirlo en una muestra. La marca del menú sigue a cada pestaña; ⌘/Ctrl+Mayús+R alterna el modo lectura. En Markdown y Mermaid muestra la vista previa a todo el ancho; al salir se recupera la vista de edición anterior.
 
-El aviso **Modo lectura. Los cambios están bloqueados.** incluye **Editar** para desbloquear el documento. Mientras está activo, puedes buscar, seleccionar y copiar, analizar un CSV, exportar e imprimir, o usar **Guardar como**. **Guardar** solo está disponible si ya había cambios pendientes antes de activar el modo. Los documentos que ya eran de solo lectura conservan su restricción y no ofrecen **Editar**.
+El aviso **Modo lectura. Los cambios están bloqueados.** incluye **Editar** para desbloquear el documento. Mientras está activo, puedes buscar, seleccionar y copiar, analizar un CSV, exportar o usar **Guardar como**. **Guardar** solo está disponible si ya había cambios pendientes antes de activar el modo. Los documentos que ya eran de solo lectura conservan su restricción y no ofrecen **Editar**.
 
 En **Ajustes → Archivos**, **Al abrir un archivo desde fuera de FreyaLab** permite elegir **Editar** o **Leer**. Solo afecta a la apertura desde el sistema; **Abrir…**, recientes, explorador, proyectos, arrastrar archivos y recuperación conservan la apertura editable.
 
@@ -41,6 +60,14 @@ El explorador tiene una sola parada de Tab. **↑/↓** recorren los archivos y 
 **Editar** en la franja de lectura, **Intro** en el explorador o doble clic en la pestaña convierten la vista en una pestaña editable, con la misma identidad, contenido y posición. **Analizar** un CSV la fija y mantiene el modo lectura. Si el archivo ya estaba abierto, se activa esa pestaña con su borrador y bloqueo actuales. Un fallo de lectura se explica dentro de la pestaña y permite continuar con las flechas.
 
 El clic normal sigue abriendo para editar. Mientras la vista rápida es la pestaña visible, un clic muestra allí el archivo y un doble clic lo abre para editar. El menú contextual ofrece **Vista rápida (Espacio)** y **Abrir para editar (Intro)** antes de las acciones CSV existentes. **Ver → Vista rápida** necesita un archivo seleccionado; no asigna Espacio como acelerador global.
+
+## Exportación PDF
+
+**Archivo → Exportar → Documento PDF** y el botón **Exportar** crean una copia del contenido actual de Markdown, Mermaid o texto plano, también en modo lectura y con cambios sin guardar. Exportar no guarda ni modifica el original. Texto plano ofrece solo PDF: conserva sus espacios y líneas con letra monoespaciada, y ajusta las líneas largas.
+
+El PDF y el HTML autónomo usan el `title` y el `lang` del encabezado YAML. Sin título, Markdown usa su primer título de nivel 1; después se usa el nombre del archivo sin extensión. Los PDF incluyen marcadores y etiquetas semánticas. Las imágenes y los diagramas altos se ajustan a la página; las tablas de nueve columnas o más usan un tamaño compacto al imprimir el HTML o generar el PDF. La vista previa mantiene su tamaño habitual.
+
+El diálogo **Imprimir** y la inserción de saltos de página pertenecen al segundo corte de PDF-1 y todavía no están disponibles.
 
 ## Barra de estado del editor de texto
 
@@ -276,3 +303,25 @@ La barra de estado muestra la codificación y, cuando existe, la firma BOM. UTF-
 **Guardar** conserva la codificación actual. En el diálogo, **Guardar con codificación…** escribe el documento en la codificación que elegiste. Las conversiones a UTF-16 incluyen BOM para que se detecte al abrir. Si el original tiene BOM, elige una codificación Unicode para conservarlo. Si algún carácter no se puede representar o el resultado supera 10 MiB, se rechaza el guardado antes de escribir. Los saltos de línea del texto guardado se conservan en una conversión de codificación.
 
 Windows-1252 y Latin-1 pueden representar los mismos bytes con caracteres distintos. Confirma cómo leer el archivo la próxima vez que abras uno sin BOM cuando la detección no pueda resolverlo.
+
+## Qué Markdown entiende FreyaLab
+
+| Forma | FreyaLab (vista previa, HTML, PDF y Word) | GitHub |
+| --- | --- | --- |
+| Títulos, énfasis, listas, citas, código y enlaces | Sí | Sí |
+| Tablas, tareas, tachado `~texto~`/`~~texto~~`, notas al pie | Sí | Sí |
+| Fórmulas `$…$` y `$$…$$` | Sí | Sí |
+| Nombres gemoji `:smile:` | Unicode local; desconocidos y `:octocat:` siguen literales | Sí; sus emojis propios pueden usar imágenes |
+| `[TOC]` como párrafo | Primer marcador: índice en ese lugar; segunda marca literal; no duplica `toc: true` | No genera un índice con esta marca |
+| `Término` seguido inmediatamente por `: Definición` | Lista de definiciones; término en negrita, definición de un párrafo con sangría | No |
+| `==resaltado==` | Resaltado | No |
+| `x^2^` | Superíndice, sin espacio interior junto a las marcas | No |
+| `<sub>`, `<sup>`, `<mark>`, `<kbd>`, `<ins>`, `<u>`, `<br>`, `<img>` | Lista HTML restringida; sin eventos ni estilos del documento | Admite parte de este HTML; su filtrado puede diferir |
+| Figuras/tablas numeradas, citas bibliográficas y YAML de reporte | Formato académico de FreyaLab | No aplica esas reglas académicas |
+| `[[wiki]]`, abreviaturas y bloques `:::` | No se convierten | No son formas GFM generales |
+
+Las formas nuevas no se interpretan dentro de código, fórmulas, destinos de enlaces, HTML ni YAML. El formato de la etiqueta Markdown de un enlace sí puede mostrarse. `a == b == c`, `a ^ b ^ c`, las notas `[^1]`, las horas y los nombres emoji desconocidos conservan su significado. El subíndice se escribe con `<sub>`; un solo `~` continúa siendo tachado.
+
+El índice Word es el índice nativo de Pandoc y se coloca al principio, incluso cuando la marca `[TOC]` aparece en otra posición. Word puede actualizar sus campos al abrirlo. Una definición `[TOC]: dirección` es un enlace, no una orden de índice. Mostrar o exportar nunca reescribe el Markdown original.
+
+Los nombres emoji provienen de github/gemoji, revisión `fadaeaf1f1a9be82b321316a6c5502e43138b2f6`, MIT. Sólo se incluyen alias y caracteres; el catálogo se carga cuando aparece un candidato y no se consulta la red.

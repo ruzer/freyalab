@@ -40,3 +40,43 @@ it.each(['revision','texto','cierre'] as const)('AC-04 · no publica un PDF de M
  await expect(exportDocument(docs,'reporte',{format:'pdf',revision:0,html:'<article><h1>Reporte</h1></article>'})).rejects.toThrow(/cambi[oó]|changed/i)
  await expect(access(join(directory,'reporte.pdf'))).rejects.toThrow()
 })
+
+it('PDF-1: todos los PDF generan marcadores y etiquetas semánticas',async()=>{
+ directory=await mkdtemp(join(tmpdir(),'freya-pdf-semantics-'));process.env.FREYALAB_TEST='1';process.env.FREYALAB_TEST_EXPORT_DIR=directory
+ const record={info:{id:'reporte',name:'reporte.md',kind:'markdown',path:null,readonly:false,revision:0},text:'# Título'}
+ const docs={get:()=>record,records:new Map([['reporte',record]])} as unknown as Documents
+ await exportDocument(docs,'reporte',{format:'pdf',html:'<article><h1>Título</h1></article>'})
+ expect(captured.options).toMatchObject({generateDocumentOutline:true,generateTaggedPDF:true})
+})
+
+it('PDF-1: el PDF de texto se prepara desde el documento actual sin interpretar marcas',async()=>{
+ directory=await mkdtemp(join(tmpdir(),'freya-pdf-text-'));process.env.FREYALAB_TEST='1';process.env.FREYALAB_TEST_EXPORT_DIR=directory
+ const record={info:{id:'texto',name:'nota.txt',kind:'text',path:null,readonly:false,revision:0},text:'  # Literal\n<x> & fin'}
+ const docs={get:()=>record,records:new Map([['texto',record]])} as unknown as Documents
+ await expect(exportDocument(docs,'texto',{format:'pdf'})).resolves.toBe(join(directory,'nota.pdf'))
+ expect(captured.scripts.find(script=>script.startsWith('document.open()'))).toContain('plain-text-export')
+ expect(captured.scripts.find(script=>script.startsWith('document.open()'))).toContain('&lt;x&gt; &amp; fin')
+ expect(record.text).toBe('  # Literal\n<x> & fin')
+})
+it('PDF-1: el PDF de texto ignora HTML o SVG ajenos enviados por el renderer',async()=>{
+ directory=await mkdtemp(join(tmpdir(),'freya-pdf-text-payload-'));process.env.FREYALAB_TEST='1';process.env.FREYALAB_TEST_EXPORT_DIR=directory
+ const record={info:{id:'texto',name:'nota.txt',kind:'text',path:null,readonly:false,revision:0},text:'TEXTO_ACTUAL'}
+ const docs={get:()=>record,records:new Map([['texto',record]])} as unknown as Documents
+ await exportDocument(docs,'texto',{format:'pdf',html:'<p>AJENO</p>',svg:'<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><text>AJENO</text></svg>'})
+ const script=captured.scripts.find(script=>script.startsWith('document.open()'));expect(script).toContain('plain-text-export');expect(script).toContain('TEXTO_ACTUAL');expect(script).not.toContain('AJENO')
+})
+it.each(['revision','texto','cierre'] as const)('PDF-1: no publica texto si cambia %s durante la conversión',async change=>{
+ directory=await mkdtemp(join(tmpdir(),'freya-pdf-text-race-'));process.env.FREYALAB_TEST='1';process.env.FREYALAB_TEST_EXPORT_DIR=directory
+ const record={info:{id:'texto',name:'nota.txt',kind:'text',path:null,readonly:false,revision:0},text:'Texto original'},records=new Map([['texto',record]])
+ const docs={get:()=>record,records} as unknown as Documents
+ captured.onPrint=()=>{if(change==='revision')record.info.revision++;else if(change==='texto')record.text='Otro texto';else records.clear()}
+ await expect(exportDocument(docs,'texto',{format:'pdf',revision:0})).rejects.toThrow(/cambi[oó]|changed/i)
+ await expect(access(join(directory,'nota.pdf'))).rejects.toThrow()
+})
+it.each(['html','svg','png','docx','csv','tsv'] as const)('PDF-1: texto rechaza %s antes de preparar o publicar una copia',async format=>{
+ directory=await mkdtemp(join(tmpdir(),'freya-pdf-text-format-'));process.env.FREYALAB_TEST='1';process.env.FREYALAB_TEST_EXPORT_DIR=directory
+ const record={info:{id:'texto',name:'nota.txt',kind:'text',path:null,readonly:false,revision:0},text:'Texto original'}
+ const docs={get:()=>record,records:new Map([['texto',record]])} as unknown as Documents
+ await expect(exportDocument(docs,'texto',{format,html:'<p>Copia ajena</p>',svg:'<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>'})).rejects.toThrow(/operaci|operation/i)
+ expect(captured.scripts).toEqual([]);await expect(access(join(directory,'nota.'+format))).rejects.toThrow();expect(record.text).toBe('Texto original')
+})

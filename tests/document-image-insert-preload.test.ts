@@ -19,3 +19,10 @@ it('el error de inserción conserva el aviso de main sin el prefijo técnico de 
  native.invoke.mockRejectedValueOnce(new Error("Error invoking remote method 'freya': Error: No queda espacio para guardar la imagen."))
  await expect(api.insertImage('12345678-1234-4234-8234-123456789abc',{revision:0,from:0,to:0,mime:'image/png',data:new Uint8Array()})).rejects.toThrow(/^No queda espacio para guardar la imagen\.$/)
 })
+
+it('FMT1 selector y Emoji usan operaciones fijas sin recibir una ruta de archivo',async()=>{
+ const request={revision:0,from:0,to:0};native.invoke.mockResolvedValue(null)
+ expect(await api.chooseImage('12345678-1234-4234-8234-123456789abc',request)).toBeNull()
+ expect(native.invoke).toHaveBeenLastCalledWith('freya','chooseImage','12345678-1234-4234-8234-123456789abc',request)
+ await api.showEmojiPanel();expect(native.invoke).toHaveBeenLastCalledWith('freya','application:emoji')
+})

@@ -3,7 +3,7 @@ export interface ApplicationUiState {
  explorerFile?:boolean;canUndo?:boolean;canRedo?:boolean;canEdit?:boolean;hasSelection?:boolean;inCodeMirror?:boolean;modal?:boolean;csvView?:'table'|'text';analysis?:'open'|'active'
 }
 export interface ApplicationCommand {id:string;argument?:string|number}
-export interface ApplicationShortcut {id:string;label:string;accelerator:string|null;enabled:boolean}
+export interface ApplicationShortcut {id:string;label:string;accelerator:string|null;enabled:boolean;group?:string;markdown?:string;separator?:boolean;parent?:string;submenu?:boolean}
 export interface ApplicationShortcuts {platform:string;commands:ApplicationShortcut[]}
 
 export function formatApplicationShortcut(accelerator:string,platform:string):string{

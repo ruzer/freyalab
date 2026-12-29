@@ -137,7 +137,7 @@ test('APP-01: menú cambia de idioma y de documento, conserva Mermaid y la ayuda
  for(const locale of ['es','en'] as const){
   await page.evaluate(locale=>window.freya.setLanguage(locale),locale)
   dumps[locale]=await applicationMenuTree()
-  expect(dumps[locale].map(item=>item.label)).toEqual(process.platform==='darwin'?[locale==='es'?'FreyaLab':'FreyaLab',...(locale==='es'?['Archivo','Edición','Ver','Ir','Ventana','Ayuda']:['File','Edit','View','Go','Window','Help'])]:locale==='es'?['Archivo','Edición','Ver','Ir','Ventana','Ayuda']:['File','Edit','View','Go','Window','Help'])
+  expect(dumps[locale].map(item=>item.label)).toEqual(process.platform==='darwin'?[locale==='es'?'FreyaLab':'FreyaLab',...(locale==='es'?['Archivo','Edición','Formato','Insertar','Ver','Ir','Ventana','Ayuda']:['File','Edit','Format','Insert','View','Go','Window','Help'])]:locale==='es'?['Archivo','Edición','Formato','Insertar','Ver','Ir','Ventana','Ayuda']:['File','Edit','Format','Insert','View','Go','Window','Help'])
   const catalog=await page.evaluate(()=>window.freya.applicationShortcuts())
   for(const item of flatApplicationMenu(dumps[locale])){const command=catalog.commands.find(command=>command.id===item.id);if(command)expect(item.accelerator,`metadato ${item.id}`).toBe(command.accelerator)}
  }
